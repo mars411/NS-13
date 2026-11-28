@@ -181,7 +181,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /// Возвращает TRUE, если плиту после этого нужно переключить: вызывающий сам меняет свой casing_open.
 /proc/nsr_wrench_casing(obj/machinery/hull, mob/living/user, is_open)
 	if(is_open && !(locate(/obj/structure/submarine_reactor_plate) in range(1, hull)))
-		to_chat(user, SPAN_WARNING("The armour plate has to lie next to \the [hull] to bolt it back on."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "The armour plate has to lie next to \the [hull] to bolt it back on.", "Чтобы прикрутить плиту обратно, она должна лежать рядом с [hull].")))
 		return FALSE
 	hull.visible_message(SPAN_NOTICE("\The [user] starts [is_open ? "securing" : "unbolting"] the armour plate of \the [hull]."))
 	playsound(hull, NS_SND_WRENCH, 50, TRUE)
@@ -190,7 +190,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	if(is_open)
 		var/obj/structure/submarine_reactor_plate/plate = locate(/obj/structure/submarine_reactor_plate) in range(1, hull)
 		if(!plate)
-			to_chat(user, SPAN_WARNING("The armour plate is gone."))
+			to_chat(user, SPAN_WARNING(nsr_trf(user, "The armour plate is gone.", "Броневой плиты нет.")))
 			return FALSE
 		qdel(plate)
 	else
@@ -1496,7 +1496,12 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /obj/machinery/submarine_reactor_core/proc/act_alarm_mute(mob/user)
 	if(alarm_mute_level)
 		alarm_mute_level = 0
-	else if(alarm_level > 0 || has_unacked_alarm())
+	else
+		act_alarm_ack(user)
+
+/// Только подтвердить горящие тревоги и заглушить сирену, не возвращая её. Зовут лампа тревоги на столе и настенный маяк (ревизия 42).
+/obj/machinery/submarine_reactor_core/proc/act_alarm_ack(mob/user)
+	if(alarm_level > 0 || has_unacked_alarm())
 		acknowledge_alarms()
 	else if(user)
 		to_chat(user, SPAN_NOTICE(nsr_tr("No alarm is lit.", "Ни одна тревога не горит.")))
@@ -1670,7 +1675,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /// Сварка трещины. Заварить можно холодный сосуд без давления.
 /obj/machinery/submarine_reactor_core/proc/weld_leak(obj/item/tool, mob/living/user)
 	if(core_temperature > NSR_LEAK_REPAIR_TEMP || primary_pressure > NSR_LEAK_REPAIR_PRESSURE)
-		to_chat(user, SPAN_WARNING("The crack is too hot and under too much pressure to weld. Let the vessel cool below [NSR_LEAK_REPAIR_TEMP] C and drop below [NSR_LEAK_REPAIR_PRESSURE] bar first."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "The crack is too hot and under too much pressure to weld. Let the vessel cool below [NSR_LEAK_REPAIR_TEMP] C and drop below [NSR_LEAK_REPAIR_PRESSURE] bar first.", "Трещина слишком горячая и под слишком большим давлением для сварки. Дайте сосуду остыть ниже [NSR_LEAK_REPAIR_TEMP] C и сбросьте давление ниже [NSR_LEAK_REPAIR_PRESSURE] бар.")))
 		return TRUE
 	var/obj/item/weldingtool/welder = tool
 	if(!welder.remove_fuel(3, user))
@@ -1795,7 +1800,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /obj/machinery/atmospherics/unary/tank/submarine_reactor_steam_port/use_tool(obj/item/tool, mob/living/user, list/click_params)
 	// Порт приварен к сосуду: отвернуть его, как обычный бак, нельзя.
 	if(isWrench(tool))
-		to_chat(user, SPAN_WARNING("\The [src] is welded to the reactor vessel."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] is welded to the reactor vessel.", "[src] приварен к сосуду реактора.")))
 		return TRUE
 	return ..()
 
@@ -2064,16 +2069,16 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /obj/machinery/atmospherics/binary/submarine_feed_pump/use_tool(obj/item/tool, mob/living/user, list/click_params)
 	// Насос закреплён на палубе: отвернуть его гаечным ключом нельзя.
 	if(isWrench(tool))
-		to_chat(user, SPAN_WARNING("\The [src] is bolted to the deck."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] is bolted to the deck.", "[src] привинчен к палубе.")))
 		return TRUE
 	// Сгоревший мотор перематывают проводом, когда он остыл.
 	if(isCoil(tool) && burnt_out)
 		var/obj/item/stack/coil = tool
 		if(heat > NSR_PUMP_REPAIR_COOL)
-			to_chat(user, SPAN_WARNING("The motor of \the [src] is still too hot to touch. Let it cool down first."))
+			to_chat(user, SPAN_WARNING(nsr_trf(user, "The motor of \the [src] is still too hot to touch. Let it cool down first.", "Мотор [src] ещё слишком горячий, трогать нельзя. Дайте ему остыть.")))
 			return TRUE
 		if(coil.get_amount() < NSR_PUMP_REPAIR_WIRE)
-			to_chat(user, SPAN_WARNING("You need [NSR_PUMP_REPAIR_WIRE] pieces of cable to rewind the motor."))
+			to_chat(user, SPAN_WARNING(nsr_trf(user, "You need [NSR_PUMP_REPAIR_WIRE] pieces of cable to rewind the motor.", "Для перемотки мотора нужно кабеля: [NSR_PUMP_REPAIR_WIRE] шт.")))
 			return TRUE
 		user.visible_message(SPAN_NOTICE("\The [user] starts rewinding the burnt motor of \the [src]."))
 		if(!do_after(user, 6 SECONDS, src) || !burnt_out || !coil.use(NSR_PUMP_REPAIR_WIRE))
@@ -2201,7 +2206,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /// Включает и выключает автоматику. При включении регулятор подхватывает текущую скорость без рывка, при выключении скорость остаётся как есть.
 /obj/machinery/atmospherics/binary/submarine_feed_pump/proc/toggle_auto(mob/user)
 	if(burnt_out)
-		to_chat(user, SPAN_WARNING("The pump motor is burnt out."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "The pump motor is burnt out.", "Мотор насоса сгорел.")))
 		return
 	auto = !auto
 	auto_i = speed
@@ -2263,7 +2268,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /obj/machinery/atmospherics/unary/tank/submarine_feed_inlet/use_tool(obj/item/tool, mob/living/user, list/click_params)
 	// Порт приварен к сосуду: отвернуть его, как обычный бак, нельзя.
 	if(isWrench(tool))
-		to_chat(user, SPAN_WARNING("\The [src] is welded to the reactor vessel."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] is welded to the reactor vessel.", "[src] приварен к сосуду реактора.")))
 		return TRUE
 	return ..()
 

@@ -139,6 +139,18 @@ var/global/list/nsr_ru_table = list(
 	var/ru = nsr_ru_table[text]
 	return ru ? ru : text
 
+/// Фраза на языке конкретного игрока без побочных эффектов (nsr_lang_cur не трогает): для сообщений одному игроку там, где язык ещё не выставлен (ревизия 42).
+/proc/nsr_trf(mob/user, en, ru)
+	return nsr_lang_code(user) == "en" ? en : ru
+
+/// Русская строка в examine (ревизия 42): английское описание уже выведено родителем, русское идёт следующей строкой тем, у кого включён русский (как у частей стола).
+/proc/nsr_examine_ru(mob/user, text)
+	if(!user || !length(text))
+		return
+	nsr_lang_for(user)
+	if(nsr_is_ru())
+		to_chat(user, text)
+
 /// Выбор языка без пульта, в том числе в лобби: тот же язык у окон пультов и у голосовых оповещений.
 /client/verb/ns13_language()
 	set name = "NS-13 Language"

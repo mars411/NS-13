@@ -11,7 +11,7 @@
 
 /obj/machinery/rotating_alarm/submarine
 	name = "alarm beacon"
-	desc = "A rotating beacon wired to the alarm board of the plant. Amber means a warning, red means an alarm. The siren stays quiet once the alarm is acknowledged at the console."
+	desc = "A rotating beacon wired to the alarm board of the plant. Amber means a warning, red means an alarm. The siren stays quiet once the alarm is acknowledged at the console. Click the beacon to acknowledge the alarm."
 	/// "reactor" или "turbine": табло чего показывает маяк.
 	var/watch = "reactor"
 	/// Метка реактора (reactor_id) или турбины (turbine_id), за которой следит маяк.
@@ -31,6 +31,21 @@
 /obj/machinery/rotating_alarm/submarine/Destroy()
 	QDEL_NULL(horn_token)
 	return ..()
+
+/// Нажатие на маяк подтверждает тревоги своего блока и глушит сирену, как кнопка на пульте (ревизия 42).
+/obj/machinery/rotating_alarm/submarine/attack_hand(mob/user)
+	nsr_lang_for(user)
+	if(watch == "turbine")
+		for(var/obj/machinery/power/submarine_turbine_generator/G in GLOB.submarine_turbines)
+			if(!QDELETED(G) && G.turbine_id == unit_id)
+				G.act_ack(user)
+				break
+	else
+		for(var/obj/machinery/submarine_reactor_core/R in GLOB.submarine_reactors)
+			if(!QDELETED(R) && R.reactor_id == unit_id)
+				R.act_alarm_ack(user)
+				break
+	return TRUE
 
 /// Раз в такт машин смотрим на табло. Родительский Process здесь не зовём: он останавливает обработку.
 /obj/machinery/rotating_alarm/submarine/Process()

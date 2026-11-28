@@ -73,18 +73,18 @@
 	if(!user || user.incapacitated() || !user.Adjacent(src))
 		return
 	if(operating)
-		to_chat(user, SPAN_WARNING("\The [src] is already moving."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] is already moving.", "[src] уже движется.")))
 		return
 	if(wheel_user && wheel_user != user)
-		to_chat(user, SPAN_WARNING("\The [wheel_user] is already turning the wheel."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [wheel_user] is already turning the wheel.", "[wheel_user] уже крутит штурвал.")))
 		return
 	var/was_dense = density
 	if(!was_dense && (locate(/mob/living) in loc))
-		to_chat(user, SPAN_WARNING("Something is in the way of \the [src]."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "Something is in the way of \the [src].", "Что-то мешает [src].")))
 		return
 	user.visible_message(
 		SPAN_NOTICE("\The [user] starts turning the wheel of \the [src]."),
-		SPAN_NOTICE("You start turning the wheel of \the [src]. It is stiff and heavy."))
+		SPAN_NOTICE(nsr_trf(user, "You start turning the wheel of \the [src]. It is stiff and heavy.", "Вы начинаете вращать штурвал [src]. Он тугой и тяжёлый.")))
 	playsound(src, NS_SND_WRENCH, 60, TRUE)
 	add_fingerprint(user)
 	wheel_user = user

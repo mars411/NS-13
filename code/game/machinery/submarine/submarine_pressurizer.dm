@@ -122,7 +122,7 @@
 	auto = !auto
 	integral = 0
 	if(user)
-		to_chat(user, SPAN_NOTICE("Pressure automation [auto ? "on" : "off"]."))
+		to_chat(user, SPAN_NOTICE(nsr_trf(user, "Pressure automation [auto ? "on" : "off"].", "Автоматика давления [auto ? "включена" : "выключена"].")))
 
 /// Разовая работа нагревателей: электричество от щитка пропорционально нагреву.
 /obj/machinery/submarine_pressurizer/Process(wait)
@@ -148,8 +148,11 @@
 
 /obj/machinery/submarine_pressurizer/examine(mob/user, distance)
 	. = ..()
+	nsr_examine_ru(user, "Высокий сосуд над контуром реактора. Паровая подушка внутри держит воду реактора под давлением, чтобы она не кипела: электронагреватели поднимают давление, душ из более холодной воды снижает его, а предохранительный клапан стравливает излишек.")
 	if(distance <= 3 && core && !QDELETED(core))
-		to_chat(user, "Its gauge shows [round(core.primary_pressure)] bar and [round(core.pzr_level())]% water. The relief valve is [lowertext(get_relief_text())].")
+		nsr_lang_for(user)
+		var/relief_ru = get_relief_text() == "OPEN" ? "открыт" : (get_relief_text() == "CLOSED" ? "закрыт" : "отсечён")
+		to_chat(user, nsr_tr("Its gauge shows [round(core.primary_pressure)] bar and [round(core.pzr_level())]% water. The relief valve is [lowertext(get_relief_text())].", "Манометр показывает [round(core.primary_pressure)] бар и [round(core.pzr_level())]% воды. Предохранительный клапан [relief_ru]."))
 
 // ----------------------------------------------------------------------------
 // НАСОС ПОДПИТКИ
@@ -235,7 +238,7 @@
 	auto_i = setting
 	auto_text = ""
 	if(user)
-		to_chat(user, SPAN_NOTICE("Makeup automation [auto ? "on" : "off"]."))
+		to_chat(user, SPAN_NOTICE(nsr_trf(user, "Makeup automation [auto ? "on" : "off"].", "Автоматика подпитки [auto ? "включена" : "выключена"].")))
 
 /obj/machinery/submarine_makeup_pump/Process(wait)
 	// Родительский Process() не зовём: у /obj/machinery он возвращает PROCESS_KILL и остановил бы обработку.
@@ -260,5 +263,7 @@
 
 /obj/machinery/submarine_makeup_pump/examine(mob/user, distance)
 	. = ..()
+	nsr_examine_ru(user, "Небольшой насос высокого давления на баке с чистой водой. Закачивает воду в контур реактора, чтобы восполнить потери, или откачивает её при отрицательной уставке. Нужно электропитание.")
 	if(distance <= 3)
-		to_chat(user, "It is [lowertext(get_state_text())].")
+		nsr_lang_for(user)
+		to_chat(user, nsr_tr("It is [lowertext(get_state_text())].", "Состояние: [nsr_ru(get_state_text())]."))

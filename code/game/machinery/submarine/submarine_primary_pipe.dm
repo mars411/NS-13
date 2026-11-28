@@ -165,16 +165,16 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 	if(!isWelder(tool))
 		return ..()
 	if(get_current_health() >= health_max)
-		to_chat(user, SPAN_NOTICE("\The [src] is sound, there is nothing to weld."))
+		to_chat(user, SPAN_NOTICE(nsr_trf(user, "\The [src] is sound, there is nothing to weld.", "[src] цела, варить нечего.")))
 		return TRUE
 	var/obj/machinery/submarine_reactor_core/R = get_core()
 	if(R && (R.core_temperature > NSR_PIPE_REPAIR_TEMP || R.primary_pressure > NSR_PIPE_REPAIR_PRESSURE))
-		to_chat(user, SPAN_WARNING("The pipe is too hot and under too much pressure to weld. Let the circuit cool below [NSR_PIPE_REPAIR_TEMP] C and drop below [NSR_PIPE_REPAIR_PRESSURE] bar first."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "The pipe is too hot and under too much pressure to weld. Let the circuit cool below [NSR_PIPE_REPAIR_TEMP] C and drop below [NSR_PIPE_REPAIR_PRESSURE] bar first.", "Труба слишком горячая и под слишком большим давлением для сварки. Дайте контуру остыть ниже [NSR_PIPE_REPAIR_TEMP] C и сбросьте давление ниже [NSR_PIPE_REPAIR_PRESSURE] бар.")))
 		return TRUE
 	var/obj/item/weldingtool/welder = tool
 	if(!welder.remove_fuel(NSR_PIPE_WELD_FUEL, user))
 		return TRUE
-	user.visible_message(SPAN_NOTICE("\The [user] starts welding \the [src]."), SPAN_NOTICE("You start welding \the [src]."))
+	user.visible_message(SPAN_NOTICE("\The [user] starts welding \the [src]."), SPAN_NOTICE(nsr_trf(user, "You start welding \the [src].", "Вы начинаете варить [src].")))
 	playsound(src, NS_SND_WELD, 50, TRUE)
 	if(!do_after(user, NSR_PIPE_WELD_TIME, src))
 		return TRUE
@@ -182,18 +182,20 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 		return TRUE
 	restore_health(health_max, skip_can_restore_check = TRUE)
 	update_stage()
-	user.visible_message(SPAN_NOTICE("\The [user] welds \the [src] whole."), SPAN_NOTICE("You weld \the [src] whole."))
+	user.visible_message(SPAN_NOTICE("\The [user] welds \the [src] whole."), SPAN_NOTICE(nsr_trf(user, "You weld \the [src] whole.", "Вы заварили [src], теперь она цела.")))
 	playsound(src, NS_SND_BUILT, 50, TRUE)
 	return TRUE
 
 /obj/structure/submarine_primary_pipe/examine(mob/user, distance)
 	. = ..()
+	nsr_examine_ru(user, "Толстая стальная труба первого контура реактора. То, что течёт внутри, горячее и радиоактивное.")
+	nsr_lang_for(user)
 	if(leak_stage == 1)
-		to_chat(user, SPAN_WARNING("It has a crack and weeps hot, radioactive water."))
+		to_chat(user, SPAN_WARNING(nsr_tr("It has a crack and weeps hot, radioactive water.", "В ней трещина, из неё сочится горячая радиоактивная вода.")))
 	else if(leak_stage == 2)
-		to_chat(user, SPAN_DANGER("It has burst open. The primary circuit is losing its water here."))
+		to_chat(user, SPAN_DANGER(nsr_tr("It has burst open. The primary circuit is losing its water here.", "Она разорвана. Первый контур теряет здесь воду.")))
 	else if(get_current_health() < health_max)
-		to_chat(user, "It is dented but holds.")
+		to_chat(user, nsr_tr("It is dented but holds.", "Помята, но держится."))
 
 // ----------------------------------------------------------------------------
 // РАДИОАКТИВНАЯ ЛУЖА

@@ -1,0 +1,118 @@
+/*
+	РУССКИЕ ОПИСАНИЯ ПРЕДМЕТОВ ЭНЕРГОУСТАНОВКИ (ревизия 42)
+
+	Английский desc выводит родитель, русский идёт следующей строкой у тех, у кого включён русский (nsr_examine_ru, язык по ckey,
+	как у частей стола). Описания, которые меняются по ходу игры (снятая плита, износ стержня, содержимое мешка, нагрузка стенда),
+	собираются здесь по состоянию. У предметов, у которых examine уже был (парогенератор, насосы, труба, компенсатор, влагоотделитель),
+	русская строка добавлена в их examine. Названия предметов не переводятся: они одни на всех игроков.
+*/
+
+/obj/machinery/rotating_alarm/submarine/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Вращающийся маяк, подключённый к табло тревог установки. Жёлтый цвет означает предупреждение, красный аварию. Сирена молчит, когда тревогу подтвердили на пульте. Нажмите на маяк, чтобы подтвердить тревогу.")
+
+/obj/machinery/door/submarine_hatch/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Массивный подлодочный герметичный люк. Штурвал вращает запорный механизм: это небыстро, но питание не нужно.")
+
+/obj/item/submarine_ore_sack/examine(mob/user, distance)
+	. = ..()
+	nsr_lang_for(user)
+	if(nsr_is_ru())
+		var/list/parts = list()
+		for(var/type in nsr_ore_types)
+			if(ore[type] > 0)
+				var/list/info = nsr_ore_types[type]
+				parts += "[ore[type]] [info["ru"]]"
+		to_chat(user, "Мешок конкреций со дна: [length(parts) ? jointext(parts, ", ") : "пуст"]. Высыпьте его в центрифугу изотопов.")
+
+/obj/machinery/submarine_dredge/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Всасывающий манипулятор на килевом люке. Пока работает, сгребает конкреции со дна в бункер. Нажмите на него, чтобы открыть управление.")
+
+/obj/machinery/submarine_centrifuge/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Каскад ультрацентрифуг, который очищает конкреции со дна, разделяет изотопы и отливает ТВЭЛы. Высыпьте в него мешок конкреций, ТВЭЛ выходит спереди.")
+
+/obj/item/submarine_fuel_element/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Герметичный ТВЭЛ для реактора подлодки.")
+
+/obj/structure/closet/crate/submarine_fuel/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Свинцовый ящик с запасными ТВЭЛами и стержнями СУЗ для реактора.")
+
+/obj/item/submarine_control_rod/examine(mob/user, distance)
+	. = ..()
+	nsr_lang_for(user)
+	if(nsr_is_ru())
+		to_chat(user, "Борно-стальной стержень СУЗ для реактора подлодки. [wear >= NSR_ROD_JAM_WEAR ? "Изношен до предела и заклинит в приводе." : (wear >= NSR_ROD_WEAR_WARN ? "Сильно изношен: пора менять." : (wear > 0 ? "Есть износ." : "Новый."))]")
+
+/obj/structure/submarine_reactor_plate/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Тяжёлая свинцово-композитная броневая плита, снятая с секции реактора. Тащите её Ctrl+кликом. Оставьте плиту рядом с секцией и используйте на секции гаечный ключ, чтобы прикрутить её обратно.")
+
+/obj/machinery/submarine_reactor_section/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, casing_open ? "Броневая плита снята. Сквозь открытый каркас видны топливные каналы, трубы теплоносителя и голая стенка сосуда, излучение здесь намного сильнее. Прикрутите плиту обратно гаечным ключом." : "Тяжёлая секция сосуда реактора в свинцово-композитной броне. Броневая плита держится на болтах.")
+
+/obj/machinery/submarine_reactor_core/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, casing_open ? "Броневая плита ядра снята. Приводы стержней СУЗ, топливные каналы и трубы теплоносителя сосуда оголены, излучение здесь намного сильнее. Прикрутите плиту обратно гаечным ключом." : "Сердце подлодки. Вода кипит вокруг топливных стержней, а пар идёт к турбине.")
+
+/obj/machinery/atmospherics/unary/tank/submarine_reactor_steam_port/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Паровой выход сосуда реактора. Здесь выходит перегретый пар под высоким давлением.")
+
+/obj/machinery/atmospherics/unary/tank/submarine_feed_inlet/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Питательный вход сосуда реактора. Здесь кончается линия насоса.")
+
+/obj/machinery/atmospherics/pipe/simple/visible/submarine_water/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Метровый отрезок трубы с водой.")
+
+/obj/machinery/atmospherics/binary/submarine_condenser/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Охлаждает пар о холодное море за корпусом и превращает его обратно в воду. Пар входит сзади.")
+
+/obj/machinery/atmospherics/binary/submarine_feed_pump/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Гонит воду по трубе к сосуду реактора против давления пара. Нужно электропитание.")
+
+/obj/machinery/computer/submarine_reactor_console/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Тяжёлый пульт с кнопками стержней СУЗ, питательного насоса и аварийной защиты SCRAM. Стержни задают, сколько пара делает реактор, насос снабжает его водой, а SCRAM роняет все стержни разом.")
+
+/obj/machinery/atmospherics/binary/submarine_turbine_section/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Одна секция паровой турбины. Пар входит сзади, расширяется на лопатках и выходит холоднее и под меньшим давлением.")
+
+/obj/machinery/atmospherics/binary/submarine_relief_valve/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Пружинный клапан, который сбрасывает пар прямо в конденсатор, когда давление в линии слишком высокое. Красный маховик запирает его.")
+
+/obj/machinery/power/submarine_turbine_generator/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Тяжёлый генератор на одном валу с секциями турбины. Отдаёт ток в сеть, только пока вал вращается в рабочем окне.")
+
+/obj/machinery/power/submarine_load_bank/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Батарея резисторов, которая сжигает электричество в тепло. Нажмите на неё, чтобы изменить нагрузку. Испытательный стенд для турбины. Выставлено [load_w / 1000] кВт, потребляет [round(drawn / 1000, 0.1)] кВт.")
+
+/obj/machinery/computer/submarine_turbine_console/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Тяжёлый пульт паровой турбины: впускной клапан, регулятор оборотов, выключатель генератора, стопорный клапан и охлаждение конденсатора.")
+
+/obj/item/submarine_turbine_blade/examine(mob/user, distance)
+	. = ..()
+	if(istype(src, /obj/item/submarine_turbine_blade/small))
+		nsr_examine_ru(user, "Короткая кованая стальная лопатка для секции турбины высокого давления. Её нужно вставить в открытую секцию и приварить.")
+	else if(istype(src, /obj/item/submarine_turbine_blade/large))
+		nsr_examine_ru(user, "Длинная кованая стальная лопатка для секции турбины низкого давления. Её нужно вставить в открытую секцию и приварить.")
+	else
+		nsr_examine_ru(user, "Кованая стальная лопатка турбины. Её нужно вставить в открытую секцию и приварить.")
+
+/obj/decal/cleanable/submarine_coolant/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Теплоноситель первого контура. Он слабо светится, а счётчик Гейгера рядом не умолкает.")

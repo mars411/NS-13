@@ -241,7 +241,7 @@
 /// Рука у парогенератора: местный паровой клапан (то же, что кнопка на пульте реактора).
 /obj/machinery/submarine_steam_generator/physical_attack_hand(mob/user)
 	if(ruptured)
-		to_chat(user, SPAN_WARNING("\The [src] has burst, there is no valve left to turn."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] has burst, there is no valve left to turn.", "[src] разорван, вентиля больше нет.")))
 		return TRUE
 	set_steam_valve(!steam_valve_closed)
 	visible_message(SPAN_NOTICE("\The [user] [steam_valve_closed ? "closes" : "opens"] the steam valve of \the [src]."))
@@ -252,16 +252,16 @@
 	if(!isWelder(tool))
 		return ..()
 	if(ruptured)
-		to_chat(user, SPAN_WARNING("\The [src] has burst, there is nothing to weld here."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] has burst, there is nothing to weld here.", "[src] разорван, варить здесь нечего.")))
 		return TRUE
 	if(!tube_leak)
-		to_chat(user, SPAN_NOTICE("The tubes of \the [src] do not leak, there is nothing to plug."))
+		to_chat(user, SPAN_NOTICE(nsr_trf(user, "The tubes of \the [src] do not leak, there is nothing to plug.", "Трубки [src] не текут, глушить нечего.")))
 		return TRUE
 	if(tubes_plugged >= NSR_TUBE_PLUG_MAX)
-		to_chat(user, SPAN_WARNING("Too many tubes of \the [src] are plugged already: it would not heat the steam any more. It needs a new tube bundle."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "Too many tubes of \the [src] are plugged already: it would not heat the steam any more. It needs a new tube bundle.", "Слишком много трубок [src] уже заглушено: пар он больше не нагреет. Нужен новый трубный пучок.")))
 		return TRUE
 	if(!can_plug_tubes())
-		to_chat(user, SPAN_WARNING("The tubes are too hot or under pressure to plug. Cool the reactor below [NSR_LEAK_REPAIR_TEMP] C and let both circuits drop below [NSR_LEAK_REPAIR_PRESSURE] bar first."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "The tubes are too hot or under pressure to plug. Cool the reactor below [NSR_LEAK_REPAIR_TEMP] C and let both circuits drop below [NSR_LEAK_REPAIR_PRESSURE] bar first.", "Трубки слишком горячие или под давлением, заглушить нельзя. Остудите реактор ниже [NSR_LEAK_REPAIR_TEMP] C и сбросьте давление в обоих контурах ниже [NSR_LEAK_REPAIR_PRESSURE] бар.")))
 		return TRUE
 	var/obj/item/weldingtool/welder = tool
 	if(!welder.remove_fuel(5, user))
@@ -333,14 +333,16 @@
 
 /obj/machinery/submarine_steam_generator/examine(mob/user, distance)
 	. = ..()
+	nsr_examine_ru(user, "Высокий котёл. Горячая вода из контура реактора идёт по его трубкам и кипятит чистую воду с другой стороны: этот пар идёт в турбину.")
+	nsr_lang_for(user)
 	if(ruptured)
-		to_chat(user, SPAN_DANGER("It has burst. Steam is no longer made here."))
+		to_chat(user, SPAN_DANGER(nsr_tr("It has burst. Steam is no longer made here.", "Он разорван. Пар здесь больше не вырабатывается.")))
 	else if(distance <= 3)
-		to_chat(user, "Its gauge shows [round(coolant_level)]% water on the steam side and [round(steam_pressure, 0.1)] bar of steam. Its steam valve is [steam_valve_closed ? "CLOSED" : "open"]. Click it with an empty hand to turn the valve.")
+		to_chat(user, nsr_tr("Its gauge shows [round(coolant_level)]% water on the steam side and [round(steam_pressure, 0.1)] bar of steam. Its steam valve is [steam_valve_closed ? "CLOSED" : "open"]. Click it with an empty hand to turn the valve.", "Манометр показывает [round(coolant_level)]% воды на паровой стороне и [round(steam_pressure, 0.1)] бар пара. Паровой клапан [steam_valve_closed ? "ЗАКРЫТ" : "открыт"]. Нажмите на него пустой рукой, чтобы повернуть клапан."))
 		if(tube_leak)
-			to_chat(user, SPAN_WARNING("A tube inside it leaks: the water on the steam side is rising and it feels warm."))
+			to_chat(user, SPAN_WARNING(nsr_tr("A tube inside it leaks: the water on the steam side is rising and it feels warm.", "Трубка внутри течёт: вода на паровой стороне прибывает, а корпус тёплый.")))
 		if(tubes_plugged > 0)
-			to_chat(user, "[tubes_plugged]% of its tubes are plugged.")
+			to_chat(user, nsr_tr("[tubes_plugged]% of its tubes are plugged.", "Заглушено [tubes_plugged]% трубок."))
 
 // ----------------------------------------------------------------------------
 // ГЛАВНЫЙ ЦИРКУЛЯЦИОННЫЙ НАСОС ПЕРВИЧНОГО КОНТУРА
@@ -476,10 +478,10 @@
 	if(!isWrench(tool))
 		return ..()
 	if(wear <= 0 && !seized)
-		to_chat(user, SPAN_NOTICE("The bearings of \the [src] are fine."))
+		to_chat(user, SPAN_NOTICE(nsr_trf(user, "The bearings of \the [src] are fine.", "Подшипники [src] в порядке.")))
 		return TRUE
 	if(spin > 0 || (core && !QDELETED(core) && core.core_temperature > NSR_PPUMP_REPAIR_TEMP))
-		to_chat(user, SPAN_WARNING("The rotor still turns or the water is too hot to take the pump apart. Stop it and let the reactor cool below [NSR_PPUMP_REPAIR_TEMP] C."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "The rotor still turns or the water is too hot to take the pump apart. Stop it and let the reactor cool below [NSR_PPUMP_REPAIR_TEMP] C.", "Ротор ещё вращается или вода слишком горячая, чтобы разобрать насос. Остановите его и дайте реактору остыть ниже [NSR_PPUMP_REPAIR_TEMP] C.")))
 		return TRUE
 	user.visible_message(SPAN_NOTICE("\The [user] starts replacing the bearings of \the [src]."))
 	playsound(src, NS_SND_WRENCH, 50, TRUE)
@@ -493,9 +495,11 @@
 
 /obj/machinery/submarine_primary_pump/examine(mob/user, distance)
 	. = ..()
+	nsr_examine_ru(user, "Тяжёлый насос, гоняющий воду реактора по первому контуру. Нужно электропитание. Если он встал, вода всё равно ползёт естественной циркуляцией, но слишком медленно для полной мощности.")
 	if(distance <= 3)
-		to_chat(user, "It is [lowertext(get_state_text())], [get_rpm()] rpm.")
+		nsr_lang_for(user)
+		to_chat(user, nsr_tr("It is [lowertext(get_state_text())], [get_rpm()] rpm.", "Состояние: [nsr_ru(get_state_text())], [get_rpm()] об/мин."))
 		if(seized)
-			to_chat(user, SPAN_DANGER("The rotor is jammed. The bearings need replacing (wrench, pump stopped and cold)."))
+			to_chat(user, SPAN_DANGER(nsr_tr("The rotor is jammed. The bearings need replacing (wrench, pump stopped and cold).", "Ротор заклинило. Подшипники нужно заменить (гаечный ключ, насос остановлен и холоден).")))
 		else if(wear >= NSR_PPUMP_WEAR_WARN)
-			to_chat(user, SPAN_WARNING("It grinds and vibrates: the bearings are worn."))
+			to_chat(user, SPAN_WARNING(nsr_tr("It grinds and vibrates: the bearings are worn.", "Он скрежещет и вибрирует: подшипники изношены.")))

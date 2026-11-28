@@ -150,13 +150,15 @@
 	..()
 
 /obj/structure/reactor_part/button/scram/AltClick(mob/user)
+	// Возвращаем TRUE всегда: иначе ClickOn считает Alt-клик необработанным и дальше выполняет обычный клик, а он открывает крышку заново.
 	if(!in_range(src, user))
-		return
+		return TRUE
 	nsr_lang_for(user)
 	cover_open = !cover_open
 	update_icon()
 	playsound(src, 'sound/machines/click.ogg', 40, TRUE)
 	to_chat(user, SPAN_NOTICE(cover_open ? nsr_tr("You flip the protective cover up.", "Вы поднимаете защитную крышку.") : nsr_tr("You close the protective cover.", "Вы опускаете защитную крышку.")))
+	return TRUE
 
 /obj/structure/reactor_part/button/scram/press(mob/user, obj/machinery/submarine_reactor_core/R)
 	if(R.scrammed)
@@ -320,9 +322,25 @@
 /// Красная мигающая: есть неподтверждённая тревога.
 /obj/structure/reactor_part/lamp/alarm
 	name = "UNACKNOWLEDGED ALARM lamp"
-	desc = "A red lamp. Blinks while there are unacknowledged alarms on the annunciator."
-	ru_desc = "Красная лампа. Мигает, пока на табло есть неподтверждённые тревоги."
+	desc = "A red lamp. Blinks while there are unacknowledged alarms on the annunciator. Click it to acknowledge them and mute the siren."
+	ru_desc = "Красная лампа. Мигает, пока на табло есть неподтверждённые тревоги. Нажмите на неё, чтобы подтвердить их и заглушить сирену."
 	lit_color = "red_blink"
+
+/// Нажатие на лампу тревоги подтверждает тревоги и глушит сирену, но не возвращает её (ревизия 42).
+/obj/structure/reactor_part/lamp/alarm/attack_hand(mob/user)
+	acknowledge(user)
+	return TRUE
+
+/obj/structure/reactor_part/lamp/alarm/use_tool(obj/item/tool, mob/living/user, list/click_params)
+	SHOULD_CALL_PARENT(FALSE)
+	acknowledge(user)
+	return TRUE
+
+/obj/structure/reactor_part/lamp/alarm/proc/acknowledge(mob/user)
+	nsr_lang_for(user)
+	var/obj/machinery/submarine_reactor_core/R = find_unit()
+	if(R)
+		R.act_alarm_ack(user)
 
 /obj/structure/reactor_part/lamp/alarm/is_lit(obj/machinery/submarine_reactor_core/R)
 	return R.has_unacked_alarm()

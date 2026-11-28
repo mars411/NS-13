@@ -462,19 +462,19 @@
 	},
 /obj/structure/turbine_part/button/step/cool/down10{
 	pixel_x = -12;
-	pixel_y = 6
+	pixel_y = 7
 	},
 /obj/structure/turbine_part/button/step/cool/down1{
 	pixel_x = -4;
-	pixel_y = 6
+	pixel_y = 7
 	},
 /obj/structure/turbine_part/button/step/cool/up1{
 	pixel_x = 4;
-	pixel_y = 6
+	pixel_y = 7
 	},
 /obj/structure/turbine_part/button/step/cool/up10{
 	pixel_x = 12;
-	pixel_y = 6
+	pixel_y = 7
 	},
 /turf/simulated/floor/tiled,
 /area/constructionsite)
@@ -2574,8 +2574,8 @@ Zq
 Ze
 Pd
 Pa
+Pa
 Qg
-Ze
 Ze
 Ze
 Ze

@@ -460,8 +460,10 @@
 
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_separator/examine(mob/user, distance, infix, suffix)
 	. = ..()
+	nsr_examine_ru(user, "Отрезок трубы, который улавливает капли воды из пара между турбинами высокого и низкого давления. Его слив забивается накипью, чистить нужно отвёрткой.")
 	if(distance <= 2)
-		to_chat(user, "Its drain looks [clog < 0.25 ? "clean" : (clog < 0.6 ? "partly clogged" : "badly clogged")].")
+		nsr_lang_for(user)
+		to_chat(user, nsr_tr("Its drain looks [clog < 0.25 ? "clean" : (clog < 0.6 ? "partly clogged" : "badly clogged")].", "Слив выглядит [clog < 0.25 ? "чистым" : (clog < 0.6 ? "частично забитым" : "сильно забитым")]."))
 
 /obj/machinery/power/submarine_turbine_generator
 	/// Влагоотделитель этой турбины (если стоит), его находим сами.

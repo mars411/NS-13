@@ -183,13 +183,15 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	..()
 
 /obj/structure/turbine_part/button/stop/AltClick(mob/user)
+	// Возвращаем TRUE всегда: иначе ClickOn считает Alt-клик необработанным и дальше выполняет обычный клик, а он открывает крышку заново.
 	if(!in_range(src, user))
-		return
+		return TRUE
 	nsr_lang_for(user)
 	cover_open = !cover_open
 	update_icon()
 	playsound(src, 'sound/machines/click.ogg', 40, TRUE)
 	to_chat(user, SPAN_NOTICE(cover_open ? nsr_tr("You flip the protective cover up.", "Вы поднимаете защитную крышку.") : nsr_tr("You close the protective cover.", "Вы опускаете защитную крышку.")))
+	return TRUE
 
 /obj/structure/turbine_part/button/stop/press(mob/user, obj/machinery/power/submarine_turbine_generator/G)
 	var/obj/structure/turbine_part/panel/P = find_panel()
@@ -550,9 +552,25 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 /// Красная мигающая: есть неподтверждённая тревога.
 /obj/structure/turbine_part/lamp/alarm
 	name = "UNACKNOWLEDGED ALARM lamp"
-	desc = "A red lamp. Blinks while there are unacknowledged alarms on the annunciator."
-	ru_desc = "Красная лампа. Мигает, пока на табло есть неподтверждённые тревоги."
+	desc = "A red lamp. Blinks while there are unacknowledged alarms on the annunciator. Click it to acknowledge them."
+	ru_desc = "Красная лампа. Мигает, пока на табло есть неподтверждённые тревоги. Нажмите на неё, чтобы подтвердить их."
 	lit_color = "red_blink"
+
+/// Нажатие на лампу тревоги подтверждает тревоги, как жёлтая кнопка (ревизия 42).
+/obj/structure/turbine_part/lamp/alarm/attack_hand(mob/user)
+	acknowledge(user)
+	return TRUE
+
+/obj/structure/turbine_part/lamp/alarm/use_tool(obj/item/tool, mob/living/user, list/click_params)
+	SHOULD_CALL_PARENT(FALSE)
+	acknowledge(user)
+	return TRUE
+
+/obj/structure/turbine_part/lamp/alarm/proc/acknowledge(mob/user)
+	nsr_lang_for(user)
+	var/obj/machinery/power/submarine_turbine_generator/G = find_unit()
+	if(G)
+		G.act_ack(user)
 
 /obj/structure/turbine_part/lamp/alarm/is_lit(obj/machinery/power/submarine_turbine_generator/G)
 	return G.annunciator.has_unacked()
