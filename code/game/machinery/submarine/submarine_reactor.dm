@@ -13,7 +13,8 @@
 
 	КАК РАССТАВЛЯТЬ НА КАРТЕ (StrongDMM)
 	Четыре секции блоком 2x2: core, left_end, middle, right_end (какая где, не важно, они одинаковые).
-	Ядро находит секции в радиусе NSR_SECTION_LINK_RANGE тайлов (по умолчанию 3).
+	Ядро находит секции в радиусе NSR_SECTION_LINK_RANGE тайлов (по умолчанию 3), а питательный насос, входной порт и паровой порт
+	в радиусе NSR_PIPING_LINK_RANGE (по умолчанию 7, берётся ближайший подходящий): в просторном зале они стоят дальше от сосуда.
 	Пульт находит ядро по reactor_id (по умолчанию "main" у обоих), расстояние не важно.
 	Между пультом и залом реактора должно быть минимум две двери (требование ТЗ, это вопрос карты).
 
@@ -546,23 +547,27 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /// Ищет питательный насос рядом (с той же меткой реактора) и привязывает его. Возвращает TRUE, если насос найден.
 /obj/machinery/submarine_reactor_core/proc/find_feed_pump()
 	feed_pump = null
-	for(var/obj/machinery/atmospherics/binary/submarine_feed_pump/P in range(NSR_SECTION_LINK_RANGE, src))
+	for(var/obj/machinery/atmospherics/binary/submarine_feed_pump/P in range(NSR_PIPING_LINK_RANGE, src))
 		if(P.reactor_id != reactor_id)
 			continue
+		if(feed_pump && get_dist(P, src) >= get_dist(feed_pump, src))
+			continue
 		feed_pump = P
-		P.core = src
-		break
+	if(feed_pump)
+		feed_pump.core = src
 	return !!feed_pump
 
 /// Ищет входной порт питательной воды рядом (с той же меткой реактора) и привязывает его. Возвращает TRUE, если порт найден.
 /obj/machinery/submarine_reactor_core/proc/find_feed_inlet()
 	feed_inlet = null
-	for(var/obj/machinery/atmospherics/unary/tank/submarine_feed_inlet/P in range(NSR_SECTION_LINK_RANGE, src))
+	for(var/obj/machinery/atmospherics/unary/tank/submarine_feed_inlet/P in range(NSR_PIPING_LINK_RANGE, src))
 		if(P.reactor_id != reactor_id)
 			continue
+		if(feed_inlet && get_dist(P, src) >= get_dist(feed_inlet, src))
+			continue
 		feed_inlet = P
-		P.core = src
-		break
+	if(feed_inlet)
+		feed_inlet.core = src
 	return !!feed_inlet
 
 /// Питательный насос вливает в сосуд воду (в молях). Возвращает, сколько моль влезло.
@@ -593,12 +598,14 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	steam_port = null
 	if(two_circuit)
 		return FALSE
-	for(var/obj/machinery/atmospherics/unary/tank/submarine_reactor_steam_port/P in range(NSR_SECTION_LINK_RANGE, src))
+	for(var/obj/machinery/atmospherics/unary/tank/submarine_reactor_steam_port/P in range(NSR_PIPING_LINK_RANGE, src))
 		if(P.reactor_id != reactor_id)
 			continue
+		if(steam_port && get_dist(P, src) >= get_dist(steam_port, src))
+			continue
 		steam_port = P
-		P.core = src
-		break
+	if(steam_port)
+		steam_port.core = src
 	return !!steam_port
 
 /// Газ, в котором живёт пар реактора: газ порта на трубах или собственный газ запечатанного сосуда.
@@ -1775,7 +1782,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 // ----------------------------------------------------------------------------
 
 /// Выход пара из сосуда реактора. Садится на настоящие трубы Бэя: пока он есть, давление в нём и есть давление в сосуде.
-/// Ставить рядом с ядром (в радиусе NSR_SECTION_LINK_RANGE), поворачивать (dir) в сторону трубы.
+/// Ставить рядом с ядром (в радиусе NSR_PIPING_LINK_RANGE), поворачивать (dir) в сторону трубы.
 /obj/machinery/atmospherics/unary/tank/submarine_reactor_steam_port
 	name = "reactor steam port"
 	desc = "The steam outlet of the reactor vessel. Superheated steam leaves through here under high pressure."
@@ -1979,7 +1986,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 // ----------------------------------------------------------------------------
 
 /// Питательный насос. Двухпортовое устройство на водяной ветке: с тыла (против dir) всасывает воду, вперёд (по dir) качает её
-/// по водяной трубе к входному порту на сосуде. Стоит рядом с ядром (в радиусе NSR_SECTION_LINK_RANGE).
+/// по водяной трубе к входному порту на сосуде. Стоит рядом с ядром (в радиусе NSR_PIPING_LINK_RANGE).
 /// Подача падает с ростом давления в сосуде и доходит до нуля при NSR_FEED_PUMP_HEAD. Нужно электропитание: без него насос стоит.
 /// Питание берётся из щитка зоны через стандартную деталь (uncreated_component_parts по умолчанию), блэкаут его останавливает.
 /obj/machinery/atmospherics/binary/submarine_feed_pump
@@ -2246,7 +2253,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	network2.update = 1
 	return "RUNNING"
 
-/// Входной порт питательной воды. Приварен к сосуду рядом с ядром (в радиусе NSR_SECTION_LINK_RANGE), смотрит (dir) на водяную трубу.
+/// Входной порт питательной воды. Приварен к сосуду рядом с ядром (в радиусе NSR_PIPING_LINK_RANGE), смотрит (dir) на водяную трубу.
 /// Принимает воду из напорной трубы и сливает её в сосуд. Сколько сосуд готов принять, столько и уходит.
 /obj/machinery/atmospherics/unary/tank/submarine_feed_inlet
 	name = "reactor feedwater inlet"

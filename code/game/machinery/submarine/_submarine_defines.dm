@@ -324,6 +324,7 @@
 #define NSR_ROD_SLOW_MIN          0.3    // доля скорости у стержня на пределе износа
 #define NSR_VALVE_STEP            10     // шаг клапанов, процентов
 #define NSR_SECTION_LINK_RANGE    3      // радиус поиска секций от ядра, тайлов
+#define NSR_PIPING_LINK_RANGE     7      // радиус поиска питательного насоса, входного и парового порта от ядра, тайлов (ревизия 46: зал стал шире)
 #define NSR_CASING_TIME           (3 SECONDS)
 #define NSR_ALARM_REPEAT          (6 SECONDS)
 

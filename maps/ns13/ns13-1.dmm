@@ -604,12 +604,19 @@
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/reactor_hall)
 "be" = (
+/obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
+	dir = 8
+	},
+/obj/machinery/meter,
+/turf/simulated/floor/tiled,
+/area/ns13/deck3/reactor_hall)
+"bf" = (
 /obj/machinery/light/spot{
 	dir = 2
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/reactor_hall)
-"bf" = (
+"bg" = (
 /obj/structure/table/standard,
 /obj/item/paper/ns13/warning,
 /obj/structure/cable{
@@ -619,14 +626,42 @@
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/reactor_hall)
-"bg" = (
-/obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
+"bh" = (
+/obj/machinery/atmospherics/valve/open{
 	dir = 8
+	},
+/turf/simulated/floor/tiled,
+/area/ns13/deck3/reactor_hall)
+"bi" = (
+/obj/machinery/atmospherics/pipe/manifold/visible{
+	dir = 1
 	},
 /obj/machinery/meter,
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/reactor_hall)
-"bh" = (
+"bj" = (
+/obj/machinery/atmospherics/unary/tank/submarine_reactor_steam_port{
+	dir = 1
+	},
+/turf/simulated/floor/tiled,
+/area/ns13/deck3/reactor_hall)
+"bk" = (
+/obj/machinery/submarine_steam_generator,
+/turf/simulated/floor/tiled,
+/area/ns13/deck3/reactor_hall)
+"bl" = (
+/obj/structure/submarine_primary_pipe{
+	dir = 8
+	},
+/turf/simulated/floor/tiled,
+/area/ns13/deck3/reactor_hall)
+"bm" = (
+/obj/machinery/atmospherics/binary/submarine_feed_pump{
+	dir = 4
+	},
+/turf/simulated/floor/tiled,
+/area/ns13/deck3/reactor_hall)
+"bn" = (
 /obj/machinery/rotating_alarm/submarine/reactor{
 	dir = 2
 	},
@@ -637,66 +672,31 @@
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/reactor_hall)
-"bi" = (
-/obj/machinery/atmospherics/valve/open{
+"bo" = (
+/obj/structure/submarine_primary_pipe{
+	dir = 6
+	},
+/turf/simulated/floor/tiled,
+/area/ns13/deck3/reactor_hall)
+"bp" = (
+/obj/machinery/atmospherics/unary/tank/submarine_reactor_steam_port{
 	dir = 8
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/reactor_hall)
-"bj" = (
+"bq" = (
+/obj/structure/submarine_primary_pipe{
+	dir = 9
+	},
+/turf/simulated/floor/tiled,
+/area/ns13/deck3/reactor_hall)
+"br" = (
 /obj/structure/table/standard,
 /obj/item/paper/ns13/hall,
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
 	icon_state = "4-8"
-	},
-/turf/simulated/floor/tiled,
-/area/ns13/deck3/reactor_hall)
-"bk" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 1
-	},
-/obj/machinery/meter,
-/turf/simulated/floor/tiled,
-/area/ns13/deck3/reactor_hall)
-"bl" = (
-/obj/machinery/atmospherics/unary/tank/submarine_reactor_steam_port{
-	dir = 1
-	},
-/turf/simulated/floor/tiled,
-/area/ns13/deck3/reactor_hall)
-"bm" = (
-/obj/machinery/submarine_steam_generator,
-/turf/simulated/floor/tiled,
-/area/ns13/deck3/reactor_hall)
-"bn" = (
-/obj/structure/submarine_primary_pipe{
-	dir = 8
-	},
-/turf/simulated/floor/tiled,
-/area/ns13/deck3/reactor_hall)
-"bo" = (
-/obj/machinery/atmospherics/binary/submarine_feed_pump{
-	dir = 4
-	},
-/turf/simulated/floor/tiled,
-/area/ns13/deck3/reactor_hall)
-"bp" = (
-/obj/structure/submarine_primary_pipe{
-	dir = 6
-	},
-/turf/simulated/floor/tiled,
-/area/ns13/deck3/reactor_hall)
-"bq" = (
-/obj/machinery/atmospherics/unary/tank/submarine_reactor_steam_port{
-	dir = 8
-	},
-/turf/simulated/floor/tiled,
-/area/ns13/deck3/reactor_hall)
-"br" = (
-/obj/structure/submarine_primary_pipe{
-	dir = 9
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/reactor_hall)
@@ -2786,9 +2786,9 @@ aZ
 aV
 aZ
 aZ
-aW
-aZ
 be
+aZ
+bf
 aS
 OC
 OC
@@ -2818,10 +2818,10 @@ OC
 OC
 OC
 aS
-bf
+bg
 aZ
 aZ
-aV
+bh
 aZ
 aZ
 aW
@@ -2859,9 +2859,9 @@ aS
 bd
 aZ
 aZ
-aV
-aZ
-aZ
+bi
+bj
+bk
 aW
 aZ
 aZ
@@ -2899,8 +2899,8 @@ aZ
 aZ
 aV
 aZ
-aZ
-bg
+bl
+bm
 aZ
 bb
 aS
@@ -2932,12 +2932,12 @@ OC
 OC
 OC
 aS
-bh
-aZ
-aZ
-bi
-aZ
-aZ
+bn
+bo
+bk
+bp
+bo
+bq
 aW
 aZ
 aZ
@@ -2970,12 +2970,12 @@ OC
 OC
 OC
 aS
-bj
-aZ
-aZ
-bk
+br
 bl
-bm
+bl
+aZ
+bl
+aZ
 aW
 aZ
 aZ
@@ -3009,14 +3009,14 @@ OC
 OC
 aS
 bd
+bl
+bl
 aZ
+bl
 aZ
-aV
+aW
 aZ
-bn
-bo
-aZ
-be
+bf
 aS
 OC
 OC
@@ -3047,12 +3047,12 @@ OC
 OC
 aS
 bc
-bp
-bm
-bq
-bp
-br
-aW
+bl
+bs
+bt
+bu
+bv
+bw
 aZ
 aZ
 aS
@@ -3085,12 +3085,12 @@ OC
 OC
 aS
 bd
-bn
-bs
-bt
-bu
-bv
-bw
+bl
+bx
+by
+bz
+aZ
+aZ
 aZ
 aZ
 aS
@@ -3123,10 +3123,10 @@ OC
 OC
 aS
 ba
-bn
-bx
-by
-bz
+bl
+aZ
+aZ
+bl
 aZ
 aZ
 aZ
@@ -3206,7 +3206,7 @@ aZ
 aZ
 bF
 aZ
-be
+bf
 aS
 OC
 OC
