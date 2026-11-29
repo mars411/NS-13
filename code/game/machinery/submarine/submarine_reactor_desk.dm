@@ -15,7 +15,12 @@
 	toggle_auto_rods), что и окно пульта, поэтому поведение одинаковое.
 	Связь с реактором по reactor_id (по умолчанию "main").
 
-	Не сделано: насосы, подпитка, парогенераторы и клапаны со стола (они пока только в окне пульта), панель и провода, отдельные стержни.
+	Окно пульта (ревизия 49). Экранной консоли в БЩУ больше нет: клик по дисплею стола открывает то же полное окно (NanoUI) со всеми шкалами,
+	насосами, подпиткой, компенсатором давления, клапанами парогенераторов и стержнями по одному. Окно принадлежит скрытому пульту
+	(/obj/machinery/computer/submarine_reactor_console/desk), который дисплей создаёт сам на своей плите (прозрачный, не плотный, клики сквозь него проходят).
+	Краткое состояние текстом по-прежнему выдаёт осмотр дисплея вблизи.
+
+	Не сделано: насосы, подпитка, парогенераторы и клапаны физическими кнопками на столе (они пока только в окне), панель и провода, отдельные стержни.
 */
 
 /// Общая основа деталей стола реактора: метка реактора, поиск ядра, подпись на русском, обновление вида по таймеру.
@@ -373,7 +378,8 @@
 /// По клику (и в осмотре вблизи) выдаёт в чат полное состояние.
 /obj/structure/reactor_part/display
 	name = "reactor display"
-	desc = "A small display. It alternates between the core temperature (C) and the control rod position (%). Click it for the full status."
+	desc = "A small display. It alternates between the core temperature (C) and the control rod position (%). Click it to open the full reactor panel window; examine it from close up for a short status."
+	ru_desc = "Маленький дисплей. Показывает по очереди температуру ядра (C) и положение стержней (%). Нажмите на него, чтобы открыть полное окно пульта реактора; краткое состояние выдаёт осмотр вблизи."
 	icon_state = "disp_off"
 	shows_state = TRUE
 	maptext_width = 40
@@ -381,6 +387,34 @@
 	maptext_y = 10
 	var/show_rods = FALSE
 	var/shown_text = ""
+	/// Скрытый пульт на этой плите: его окно открывает клик по дисплею (ревизия 49).
+	var/obj/machinery/computer/submarine_reactor_console/desk/panel
+
+/// Окно пульта, которое принадлежит дисплею стола. Прозрачный и не плотный: на карте его не видно, клики проходят к деталям стола.
+/// Нужен вид (alpha 0, а не invisibility), потому что NanoUI проверяет, что пульт в поле зрения игрока.
+/obj/machinery/computer/submarine_reactor_console/desk
+	name = "reactor panel"
+	alpha = 0
+	mouse_opacity = 0
+	density = FALSE
+	anchored = TRUE
+
+/obj/structure/reactor_part/display/Initialize()
+	. = ..()
+	panel = new(get_turf(src))
+	panel.reactor_id = reactor_id
+
+/obj/structure/reactor_part/display/Destroy()
+	QDEL_NULL(panel)
+	return ..()
+
+/// Открыть полное окно пульта. Нет связи с реактором или нет скрытого пульта: вместо окна короткий текст.
+/obj/structure/reactor_part/display/proc/open_panel(mob/user)
+	if(!find_unit() || !panel || QDELETED(panel))
+		to_chat(user, status_lines(user))
+		return
+	playsound(src, 'sound/machines/click.ogg', 40, TRUE)
+	panel.interface_interact(user)
 
 /obj/structure/reactor_part/display/refresh()
 	var/obj/machinery/submarine_reactor_core/R = find_unit()
@@ -419,7 +453,12 @@
 	return jointext(L, "\n")
 
 /obj/structure/reactor_part/display/attack_hand(mob/user)
-	to_chat(user, status_lines(user))
+	open_panel(user)
+	return TRUE
+
+/obj/structure/reactor_part/display/use_tool(obj/item/tool, mob/living/user, list/click_params)
+	SHOULD_CALL_PARENT(FALSE)
+	open_panel(user)
 	return TRUE
 
 /obj/structure/reactor_part/display/examine(mob/user, distance)

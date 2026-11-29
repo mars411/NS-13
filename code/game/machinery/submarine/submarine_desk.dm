@@ -9,7 +9,7 @@
 	- кнопки (/obj/structure/turbine_part/button): ПОДТВЕРДИТЬ ТРЕВОГИ, СБРОС СТОПОРНОГО КЛАПАНА, АВАРИЙНЫЙ ОСТАНОВ под защитной крышкой;
 	- тумблеры (/obj/structure/turbine_part/toggle): АВТОМАТ ГЕНЕРАТОРА и РЕГУЛЯТОР ОБОРОТОВ, стоят вверху, когда включено;
 	- лампы (/obj/structure/turbine_part/lamp): стопорный клапан закрыт, автомат замкнут, непринятая тревога (мигает), защита отключена;
-	- дисплей (/obj/structure/turbine_part/display): обороты и мощность на самом экране, полные данные по клику;
+	- дисплей (/obj/structure/turbine_part/display): обороты и мощность на самом экране; клик открывает полное окно пульта турбины (ревизия 49: экранной консоли в БЩУ больше нет, окно принадлежит скрытому /obj/machinery/computer/submarine_turbine_console/desk), краткое состояние даёт осмотр вблизи;
 	- сервисная панель (/obj/structure/turbine_part/panel, ревизия 37) на ножке стола: отвёртка открывает, кусачки и мультитул работают с тремя проводами
 	  (цепь аварийного останова, индикация, кардридер), ЕМАГ закорачивает кардридер; рядом ключ ОБХОД ЗАЩИТЫ (/toggle/bypass) с тем же допуском, что и на экранном пульте.
 
@@ -593,12 +593,15 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 /// По клику (и в осмотре вблизи) выдаёт в чат полное состояние.
 /obj/structure/turbine_part/display
 	name = "turbine display"
-	desc = "A small display. It alternates between the turbine shaft speed (rpm, digits only) and the electric output (kW). Click it for the full status."
+	desc = "A small display. It alternates between the turbine shaft speed (rpm, digits only) and the electric output (kW). Click it to open the full turbine panel window; examine it from close up for a short status."
+	ru_desc = "Маленький дисплей. Показывает по очереди обороты вала (об/мин, только цифры) и выдачу (кВт). Нажмите на него, чтобы открыть полное окно пульта турбины; краткое состояние выдаёт осмотр вблизи."
 	icon_state = "disp_off"
 	shows_state = TRUE
 	maptext_width = 40
 	maptext_x = -4
 	maptext_y = 10
+	/// Скрытый пульт на этой плите: его окно открывает клик по дисплею (ревизия 49).
+	var/obj/machinery/computer/submarine_turbine_console/desk/panel
 	/// Что показывать сейчас: обороты или мощность. Меняется на каждом такте, в одну строку на экран больше не влезает.
 	var/show_power = FALSE
 	/// Что сейчас показано, чтобы не перерисовывать без нужды.
@@ -648,8 +651,50 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 		L += SPAN_WARNING(nsr_tr("The automatic protection is OFF.", "Автоматическая защита ОТКЛЮЧЕНА."))
 	return jointext(L, "\n")
 
+/// Окно пульта, которое принадлежит дисплею стола (ревизия 49). Прозрачный и не плотный, клики проходят к деталям стола.
+/// Допуск для обхода защиты спрашивает у сервисной панели стола, чтобы ЕМАГ и провода стола действовали и на окно.
+/obj/machinery/computer/submarine_turbine_console/desk
+	name = "turbine panel"
+	alpha = 0
+	mouse_opacity = 0
+	density = FALSE
+	anchored = TRUE
+	var/obj/structure/turbine_part/display/owner
+
+/obj/machinery/computer/submarine_turbine_console/desk/can_bypass(mob/user)
+	var/obj/structure/turbine_part/panel/P = owner ? owner.find_panel() : null
+	if(P)
+		return P.can_bypass(user)
+	return ..()
+
+/obj/structure/turbine_part/display/Initialize()
+	. = ..()
+	panel = new(get_turf(src))
+	panel.turbine_id = turbine_id
+	panel.owner = src
+
+/obj/structure/turbine_part/display/Destroy()
+	if(panel)
+		panel.owner = null
+	QDEL_NULL(panel)
+	return ..()
+
+/// Открыть полное окно пульта. Нет турбины, нет скрытого пульта или оборван провод индикации: вместо окна короткий текст.
+/obj/structure/turbine_part/display/proc/open_panel(mob/user)
+	var/obj/structure/turbine_part/panel/P = find_panel()
+	if(!find_unit() || !panel || QDELETED(panel) || (P && P.lamp_cut))
+		to_chat(user, status_lines(user))
+		return
+	playsound(src, 'sound/machines/click.ogg', 40, TRUE)
+	panel.interface_interact(user)
+
 /obj/structure/turbine_part/display/attack_hand(mob/user)
-	to_chat(user, status_lines(user))
+	open_panel(user)
+	return TRUE
+
+/obj/structure/turbine_part/display/use_tool(obj/item/tool, mob/living/user, list/click_params)
+	SHOULD_CALL_PARENT(FALSE)
+	open_panel(user)
 	return TRUE
 
 /obj/structure/turbine_part/display/examine(mob/user, distance)
