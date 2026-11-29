@@ -19,6 +19,9 @@
 	около -25...-30 дБ). В ревизии 35 мы перекодировали их как есть, и автор гула в игре не услышал. Теперь каждый файл
 	усилен до средней громкости около -26 дБ (ffmpeg -ac 1 -af volume=<усиление> -c:a libvorbis -q:a 1; усиление 28...32 дБ
 	от оригинального wav, пик остаётся ниже -11 дБ, обрезания нет). Если гул громковат или тиховат, меняйте NS_LIGHT_HUM_VOLUME.
+
+	Ревизия 45. Автор и после 40 гула не услышал. Файлы проверены (средняя -26 дБ, пик -12 дБ, 5 секунд), поэтому громкость в игре поднята с 30 до 50, а для поиска причины добавлена команда «NS-13 Hum Test» (вкладка OOC): она показывает, работает ли цикл, сколько ламп рядом горит,
+	включена ли у игрока настройка «Play ambience» (без неё гул молчит), не глух ли он, какое давление воздуха (при низком звук тише), и проигрывает два пробных звука.
 */
 
 // Константы вынесены в _submarine_defines.dm: Dream Maker подключает файлы по алфавиту, и макрос должен быть известен до первого использования.
@@ -56,6 +59,45 @@ var/global/datum/light_hum/light_hum_loop
 	var/hum_sound = pick(sounds)
 	for(var/obj/machinery/light/L as anything in hummers)
 		playsound(L, hum_sound, NS_LIGHT_HUM_VOLUME, 0, NS_LIGHT_HUM_EXTRARANGE, is_ambiance = 1)
+
+/// Проверка гула (ревизия 45): говорит, что видит цикл, и проигрывает два пробных звука. Нужна, потому что с сервера не видно,
+/// слышит ли игрок гул: лампы могут не гудеть из-за настройки «Play ambience», глухоты, низкого давления воздуха или удалённости.
+/client/verb/ns13_hum_test()
+	set name = "NS-13 Hum Test"
+	set category = "OOC"
+	set desc = "Check why the lamp hum may be inaudible and play two test sounds."
+
+	if(!mob)
+		return
+	var/mob/M = mob
+	var/turf/T = get_turf(M)
+	if(!T)
+		return
+	nsr_lang_for(M)
+	var/lamps_in_range = 0
+	var/lamps_on = 0
+	var/obj/machinery/light/nearest
+	for(var/obj/machinery/light/L in range(NS_LIGHT_HUM_RANGE, T))
+		lamps_in_range++
+		if(L.on)
+			lamps_on++
+			if(!nearest || get_dist(L, T) < get_dist(nearest, T))
+				nearest = L
+	var/ambience = M.get_preference_value(/datum/client_preference/play_ambiance) == GLOB.PREF_YES
+	var/datum/gas_mixture/env = T.return_air()
+	var/pressure = env ? round(env.return_pressure()) : 0
+	var/near_text_en = nearest ? "[get_dist(nearest, T)] tiles away" : "none"
+	var/near_text_ru = nearest ? "в [get_dist(nearest, T)] клетках" : "нет"
+	to_chat(src, SPAN_NOTICE(nsr_tr(
+		"Lamp hum check: hum loop [light_hum_loop ? "running" : "NOT running"]; lamps within [NS_LIGHT_HUM_RANGE] tiles: [lamps_in_range] ([lamps_on] lit); nearest lit lamp: [near_text_en]; setting 'Play ambience': [ambience ? "on" : "OFF (this silences the hum)"]; hearing: [M.get_sound_volume_multiplier() ? "normal" : "DEAF"]; air pressure here: [pressure] kPa (below 101 the sound gets quieter).",
+		"Проверка гула ламп: цикл гула [light_hum_loop ? "работает" : "НЕ работает"]; ламп в радиусе [NS_LIGHT_HUM_RANGE] клеток: [lamps_in_range] (горит [lamps_on]); ближайшая горящая лампа: [near_text_ru]; настройка «Play ambience»: [ambience ? "включена" : "ВЫКЛЮЧЕНА (из-за неё гула не слышно)"]; слух: [M.get_sound_volume_multiplier() ? "нормальный" : "ГЛУХОЙ"]; давление воздуха здесь: [pressure] кПа (ниже 101 звук тише).")))
+	to_chat(src, SPAN_NOTICE(nsr_tr(
+		"Test sound 1 plays now (plain sound at full volume). Test sound 2 plays in 6 seconds exactly as a lamp plays the hum, from the nearest lit lamp. Tell me which of them you heard.",
+		"Пробный звук 1 играет сейчас (обычный звук на полной громкости). Пробный звук 2 через 6 секунд точно так, как гудит лампа, от ближайшей горящей лампы. Скажите, какие из них слышно.")))
+	M.playsound_local(T, 'sound/machines/lights/buzz1.ogg', 100, 0)
+	sleep(60)
+	if(nearest && !QDELETED(nearest))
+		playsound(nearest, 'sound/machines/lights/buzz2.ogg', NS_LIGHT_HUM_VOLUME, 0, NS_LIGHT_HUM_EXTRARANGE, is_ambiance = 1)
 
 /// Лампа зовёт это при создании: первая запускает общий цикл, остальные ничего не делают.
 /proc/light_hum_ensure()
