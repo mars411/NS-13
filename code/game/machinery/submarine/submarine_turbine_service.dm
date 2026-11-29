@@ -111,18 +111,18 @@
 	return (stage == NST_STAGE_HP) ? NST_REBUILD_STEEL_HP : NST_REBUILD_STEEL_LP
 
 /// Перестройка: чего ещё не хватает (текст), пустая строка, если всё есть.
-/obj/machinery/atmospherics/binary/submarine_turbine_section/proc/rebuild_missing()
+/obj/machinery/atmospherics/binary/submarine_turbine_section/proc/rebuild_missing(ru = FALSE)
 	var/list/missing = list()
 	var/steel_left = rebuild_steel_needed() - rebuild_steel
 	if(steel_left > 0)
-		missing += "[steel_left] more steel"
+		missing += ru ? "ещё стали: [steel_left]" : "[steel_left] more steel"
 	if(rebuild_blades < NST_ROWS)
-		missing += "[NST_ROWS - rebuild_blades] more [stage == NST_STAGE_HP ? "small" : "large"] blade(s)"
+		missing += ru ? "ещё [stage == NST_STAGE_HP ? "коротких" : "длинных"] лопаток: [NST_ROWS - rebuild_blades]" : "[NST_ROWS - rebuild_blades] more [stage == NST_STAGE_HP ? "small" : "large"] blade(s)"
 	if(!rebuild_pipe)
-		missing += "a pipe"
+		missing += ru ? "труба" : "a pipe"
 	if(!rebuild_sensor)
-		missing += "a scanning module"
-	return english_list(missing, "", " and ", ", ")
+		missing += ru ? "сканирующий модуль" : "a scanning module"
+	return ru ? english_list(missing, "", " и ", ", ", ", ") : english_list(missing, "", " and ", ", ")
 
 /// Описание секции при осмотре зависит от состояния обслуживания.
 /obj/machinery/atmospherics/binary/submarine_turbine_section/proc/update_service_desc()
@@ -142,35 +142,35 @@
 /obj/machinery/atmospherics/binary/submarine_turbine_section/proc/service_safe(mob/user)
 	var/obj/machinery/power/submarine_turbine_generator/G = find_generator()
 	if(G && G.rpm >= NST_SERVICE_STOP_RPM)
-		to_chat(user, SPAN_WARNING("The shaft is still turning ([round(G.rpm)] rpm). Wait for it to stop."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "The shaft is still turning ([round(G.rpm)] rpm). Wait for it to stop.", "Вал ещё вращается ([round(G.rpm)] об/мин). Дождитесь остановки.")))
 		return FALSE
 	var/pressure = max(air1.return_pressure(), air2.return_pressure())
 	if(pressure > NST_SERVICE_MAX_KPA)
-		to_chat(user, SPAN_WARNING("The section is still under pressure ([round(pressure / NSR_KPA_PER_BAR, 0.1)] bar). Bleed the steam off first."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "The section is still under pressure ([round(pressure / NSR_KPA_PER_BAR, 0.1)] bar). Bleed the steam off first.", "Секция ещё под давлением ([round(pressure / NSR_KPA_PER_BAR, 0.1)] бар). Сначала стравите пар.")))
 		return FALSE
 	return TRUE
 
 /obj/machinery/atmospherics/binary/submarine_turbine_section/proc/toggle_cover(mob/user)
 	if(cover_open)
 		if(unwelded > 0)
-			to_chat(user, SPAN_WARNING("The new blades are only tacked in place. Weld them first."))
+			to_chat(user, SPAN_WARNING(nsr_trf(user, "The new blades are only tacked in place. Weld them first.", "Новые лопатки только прихвачены. Сначала приварите их.")))
 			return TRUE
-		user.visible_message(SPAN_NOTICE("\The [user] starts bolting the cover back onto \the [src]."))
+		user.nsr_visible(SPAN_NOTICE("\The [user] starts bolting the cover back onto \the [src]."), SPAN_NOTICE("[user] начинает прикручивать крышку обратно на [src]."))
 		if(!do_after(user, NST_TIME_COVER, src) || !cover_open)
 			return TRUE
 		cover_open = FALSE
 		update_service_desc()
-		user.visible_message(SPAN_NOTICE("\The [user] bolts the cover back onto \the [src]."))
+		user.nsr_visible(SPAN_NOTICE("\The [user] bolts the cover back onto \the [src]."), SPAN_NOTICE("[user] прикручивает крышку обратно на [src]."))
 		playsound(src, NS_SND_WRENCH, 50, TRUE)
 		return TRUE
 	if(!service_safe(user))
 		return TRUE
-	user.visible_message(SPAN_NOTICE("\The [user] starts unbolting the cover of \the [src]."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] starts unbolting the cover of \the [src]."), SPAN_NOTICE("[user] начинает откручивать крышку [src]."))
 	if(!do_after(user, NST_TIME_COVER, src) || cover_open || !service_safe(user))
 		return TRUE
 	cover_open = TRUE
 	update_service_desc()
-	user.visible_message(SPAN_NOTICE("\The [user] unbolts the cover of \the [src] and lifts it off."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] unbolts the cover of \the [src] and lifts it off."), SPAN_NOTICE("[user] откручивает крышку [src] и снимает её."))
 	playsound(src, NS_SND_WRENCH, 50, TRUE)
 	return TRUE
 
@@ -196,10 +196,10 @@
 /// Вставляет лопасть вместо самого изношенного ряда (при снятой крышке).
 /obj/machinery/atmospherics/binary/submarine_turbine_section/proc/fit_blade(obj/item/submarine_turbine_blade/blade, mob/user)
 	if(!cover_open)
-		to_chat(user, SPAN_WARNING("The cover is on. Unbolt it with a wrench first."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "The cover is on. Unbolt it with a wrench first.", "Крышка на месте. Сначала открутите её гаечным ключом.")))
 		return TRUE
 	if(blade.blade_stage != blade_kind())
-		to_chat(user, SPAN_WARNING("That blade does not fit here: this section takes [stage == NST_STAGE_HP ? "small" : "large"] blades."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "That blade does not fit here: this section takes [stage == NST_STAGE_HP ? "small" : "large"] blades.", "Эта лопатка сюда не подходит: секции нужны [stage == NST_STAGE_HP ? "короткие" : "длинные"] лопатки.")))
 		return TRUE
 	var/worst = 0
 	var/lowest = NST_BLADE_WORN
@@ -208,9 +208,9 @@
 			lowest = rows[i]
 			worst = i
 	if(!worst)
-		to_chat(user, SPAN_NOTICE("All the blade rows of \the [src] are in good shape, there is nothing to replace."))
+		to_chat(user, SPAN_NOTICE(nsr_trf(user, "All the blade rows of \the [src] are in good shape, there is nothing to replace.", "Все ряды лопаток [src] в порядке, менять нечего.")))
 		return TRUE
-	user.visible_message(SPAN_NOTICE("\The [user] starts fitting a new blade into row [worst] of \the [src]."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] starts fitting a new blade into row [worst] of \the [src]."), SPAN_NOTICE("[user] начинает вставлять новую лопатку в ряд [worst] секции [src]."))
 	if(!do_after(user, NST_TIME_BLADE, src) || !cover_open || rows[worst] >= NST_BLADE_WORN)
 		return TRUE
 	if(!user.unEquip(blade, src))
@@ -220,8 +220,8 @@
 	unwelded++
 	update_health()
 	update_service_desc()
-	user.visible_message(SPAN_NOTICE("\The [user] fits a new blade into row [worst] of \the [src]."))
-	to_chat(user, SPAN_NOTICE("The blade is only tacked in place. Weld it before closing the cover."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] fits a new blade into row [worst] of \the [src]."), SPAN_NOTICE("[user] вставляет новую лопатку в ряд [worst] секции [src]."))
+	to_chat(user, SPAN_NOTICE(nsr_trf(user, "The blade is only tacked in place. Weld it before closing the cover.", "Лопатка только прихвачена. Приварите её, прежде чем закрывать крышку.")))
 	return TRUE
 
 /// Приваривает вставленные лопасти.
@@ -231,13 +231,13 @@
 	var/obj/item/weldingtool/welder = tool
 	if(!welder.remove_fuel(2, user))
 		return TRUE
-	user.visible_message(SPAN_NOTICE("\The [user] starts welding the new blades of \the [src] in place."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] starts welding the new blades of \the [src] in place."), SPAN_NOTICE("[user] начинает приваривать новые лопатки [src]."))
 	playsound(src, NS_SND_WELD, 50, TRUE)
 	if(!do_after(user, NST_TIME_WELD, src) || !cover_open || unwelded <= 0)
 		return TRUE
 	unwelded = 0
 	update_service_desc()
-	user.visible_message(SPAN_NOTICE("\The [user] welds the new blades of \the [src] in place."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] welds the new blades of \the [src] in place."), SPAN_NOTICE("[user] приваривает новые лопатки [src]."))
 	return TRUE
 
 /// Все работы с секцией: крышка, лопасти, сварка, перестройка. Возвращает TRUE, если инструмент использован.
@@ -259,27 +259,27 @@
 		if(!wreck_cleared)
 			if(!welder.remove_fuel(3, user))
 				return TRUE
-			user.visible_message(SPAN_NOTICE("\The [user] starts cutting the wreckage out of \the [src]."))
+			user.nsr_visible(SPAN_NOTICE("\The [user] starts cutting the wreckage out of \the [src]."), SPAN_NOTICE("[user] начинает вырезать обломки из [src]."))
 			playsound(src, NS_SND_WELD, 50, TRUE)
 			if(!do_after(user, NST_TIME_CUT_WRECK, src) || wreck_cleared)
 				return TRUE
 			wreck_cleared = TRUE
 			update_service_desc()
-			user.visible_message(SPAN_NOTICE("\The [user] cuts the wreckage out of \the [src]."))
-			to_chat(user, SPAN_NOTICE("To rebuild it you still need: [rebuild_missing()]. Then weld it all together."))
+			user.nsr_visible(SPAN_NOTICE("\The [user] cuts the wreckage out of \the [src]."), SPAN_NOTICE("[user] вырезает обломки из [src]."))
+			to_chat(user, SPAN_NOTICE(nsr_trf(user, "To rebuild it you still need: [rebuild_missing()]. Then weld it all together.", "Для перестройки ещё нужно: [rebuild_missing(TRUE)]. Потом сварите всё вместе.")))
 			return TRUE
 		var/missing = rebuild_missing()
 		if(missing)
-			to_chat(user, SPAN_WARNING("The section is not ready to be welded together. Still missing: [missing]."))
+			to_chat(user, SPAN_WARNING(nsr_trf(user, "The section is not ready to be welded together. Still missing: [missing].", "Секция не готова к сварке. Ещё не хватает: [rebuild_missing(TRUE)].")))
 			return TRUE
 		if(!welder.remove_fuel(5, user))
 			return TRUE
-		user.visible_message(SPAN_NOTICE("\The [user] starts welding the rebuilt rotor of \the [src] together."))
+		user.nsr_visible(SPAN_NOTICE("\The [user] starts welding the rebuilt rotor of \the [src] together."), SPAN_NOTICE("[user] начинает сваривать перестроенный ротор [src]."))
 		playsound(src, NS_SND_WELD, 50, TRUE)
 		if(!do_after(user, NST_TIME_REBUILD_FINAL, src) || !broken || rebuild_missing())
 			return TRUE
 		finish_rebuild()
-		user.visible_message(SPAN_NOTICE("\The [user] finishes rebuilding \the [src]."))
+		user.nsr_visible(SPAN_NOTICE("\The [user] finishes rebuilding \the [src]."), SPAN_NOTICE("[user] заканчивает перестройку [src]."))
 		return TRUE
 	// Всё остальное принимается только после того, как обломки вырезаны.
 	var/is_steel = FALSE
@@ -292,53 +292,53 @@
 	if(!is_steel && !is_blade && !is_pipe && !is_sensor)
 		return FALSE
 	if(!wreck_cleared)
-		to_chat(user, SPAN_WARNING("The wreckage is still in the way. Cut it out with a welder first."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "The wreckage is still in the way. Cut it out with a welder first.", "Обломки ещё мешают. Сначала вырежьте их сваркой.")))
 		return TRUE
 	if(is_steel)
 		var/need = rebuild_steel_needed() - rebuild_steel
 		if(need <= 0)
-			to_chat(user, SPAN_NOTICE("\The [src] already has all the steel it needs."))
+			to_chat(user, SPAN_NOTICE(nsr_trf(user, "\The [src] already has all the steel it needs.", "В [src] уже достаточно стали.")))
 			return TRUE
 		var/obj/item/stack/material/steel_stack = tool
 		var/amount = min(need, steel_stack.get_amount())
-		user.visible_message(SPAN_NOTICE("\The [user] starts laying steel into \the [src]."))
+		user.nsr_visible(SPAN_NOTICE("\The [user] starts laying steel into \the [src]."), SPAN_NOTICE("[user] начинает закладывать сталь в [src]."))
 		if(!do_after(user, NST_TIME_REBUILD_PART, src) || !steel_stack.use(amount))
 			return TRUE
 		rebuild_steel += amount
 	else if(is_blade)
 		var/obj/item/submarine_turbine_blade/blade = tool
 		if(blade.blade_stage != blade_kind())
-			to_chat(user, SPAN_WARNING("That blade does not fit here: this section takes [stage == NST_STAGE_HP ? "small" : "large"] blades."))
+			to_chat(user, SPAN_WARNING(nsr_trf(user, "That blade does not fit here: this section takes [stage == NST_STAGE_HP ? "small" : "large"] blades.", "Эта лопатка сюда не подходит: секции нужны [stage == NST_STAGE_HP ? "короткие" : "длинные"] лопатки.")))
 			return TRUE
 		if(rebuild_blades >= NST_ROWS)
-			to_chat(user, SPAN_NOTICE("\The [src] already has all [NST_ROWS] blade rows."))
+			to_chat(user, SPAN_NOTICE(nsr_trf(user, "\The [src] already has all [NST_ROWS] blade rows.", "В [src] уже есть все [NST_ROWS] рядов лопаток.")))
 			return TRUE
-		user.visible_message(SPAN_NOTICE("\The [user] starts fitting a blade into the rotor of \the [src]."))
+		user.nsr_visible(SPAN_NOTICE("\The [user] starts fitting a blade into the rotor of \the [src]."), SPAN_NOTICE("[user] начинает вставлять лопатку в ротор [src]."))
 		if(!do_after(user, NST_TIME_REBUILD_PART, src) || !user.unEquip(blade, src))
 			return TRUE
 		qdel(blade)
 		rebuild_blades++
 	else if(is_pipe)
 		if(rebuild_pipe)
-			to_chat(user, SPAN_NOTICE("\The [src] already has its pipe."))
+			to_chat(user, SPAN_NOTICE(nsr_trf(user, "\The [src] already has its pipe.", "В [src] труба уже есть.")))
 			return TRUE
-		user.visible_message(SPAN_NOTICE("\The [user] starts fitting a pipe into \the [src]."))
+		user.nsr_visible(SPAN_NOTICE("\The [user] starts fitting a pipe into \the [src]."), SPAN_NOTICE("[user] начинает вставлять трубу в [src]."))
 		if(!do_after(user, NST_TIME_REBUILD_PART, src) || !user.unEquip(tool, src))
 			return TRUE
 		qdel(tool)
 		rebuild_pipe = TRUE
 	else
 		if(rebuild_sensor)
-			to_chat(user, SPAN_NOTICE("\The [src] already has a scanning module."))
+			to_chat(user, SPAN_NOTICE(nsr_trf(user, "\The [src] already has a scanning module.", "В [src] сканирующий модуль уже стоит.")))
 			return TRUE
-		user.visible_message(SPAN_NOTICE("\The [user] starts installing a scanning module into \the [src]."))
+		user.nsr_visible(SPAN_NOTICE("\The [user] starts installing a scanning module into \the [src]."), SPAN_NOTICE("[user] начинает ставить сканирующий модуль в [src]."))
 		if(!do_after(user, NST_TIME_REBUILD_PART, src) || !user.unEquip(tool, src))
 			return TRUE
 		qdel(tool)
 		rebuild_sensor = TRUE
 	update_service_desc()
 	var/missing = rebuild_missing()
-	to_chat(user, missing ? SPAN_NOTICE("Still needed: [missing].") : SPAN_NOTICE("Everything is in place. Weld it all together."))
+	to_chat(user, missing ? SPAN_NOTICE(nsr_trf(user, "Still needed: [missing].", "Ещё нужно: [rebuild_missing(TRUE)].")) : SPAN_NOTICE(nsr_trf(user, "Everything is in place. Weld it all together.", "Всё на месте. Сварите всё вместе.")))
 	return TRUE
 
 /// Секция перестроена: все ряды новые, датчик стоит, пар снова идёт.
@@ -375,7 +375,7 @@
 		return
 	overloaded = TRUE
 	repair_caps = 0
-	visible_message(SPAN_DANGER("The generator windings flash over and \the [src] goes dead with a smell of burnt insulation!"))
+	nsr_visible(SPAN_DANGER("The generator windings flash over and \the [src] goes dead with a smell of burnt insulation!"), SPAN_DANGER("Обмотки генератора пробивает, и [src] глохнет с запахом горелой изоляции!"))
 	playsound(src, NS_SND_SPARKS, 70, TRUE)
 
 /// Текст для пульта и осмотра: что нужно для ремонта. ru: по-русски (для пульта).
@@ -390,29 +390,29 @@
 	if(overloaded)
 		if(istype(tool, /obj/item/stock_parts/capacitor))
 			if(repair_caps >= NST_GEN_REPAIR_CAPS)
-				to_chat(user, SPAN_NOTICE("The generator has all the capacitors it needs. It needs [NST_GEN_REPAIR_WIRE] pieces of cable now."))
+				to_chat(user, SPAN_NOTICE(nsr_trf(user, "The generator has all the capacitors it needs. It needs [NST_GEN_REPAIR_WIRE] pieces of cable now.", "В генераторе уже все нужные конденсаторы. Теперь нужно кабеля: [NST_GEN_REPAIR_WIRE] шт.")))
 				return TRUE
-			user.visible_message(SPAN_NOTICE("\The [user] starts swapping a burnt capacitor in \the [src]."))
+			user.nsr_visible(SPAN_NOTICE("\The [user] starts swapping a burnt capacitor in \the [src]."), SPAN_NOTICE("[user] начинает менять сгоревший конденсатор в [src]."))
 			if(!do_after(user, NST_TIME_GEN_REPAIR, src) || !overloaded || !user.unEquip(tool, src))
 				return TRUE
 			qdel(tool)
 			repair_caps++
-			to_chat(user, SPAN_NOTICE("Still needed: [repair_missing()]."))
+			to_chat(user, SPAN_NOTICE(nsr_trf(user, "Still needed: [repair_missing()].", "Ещё нужно: [repair_missing(TRUE)].")))
 			return TRUE
 		if(isCoil(tool))
 			if(repair_caps < NST_GEN_REPAIR_CAPS)
-				to_chat(user, SPAN_WARNING("Swap the burnt capacitors first. Still needed: [repair_missing()]."))
+				to_chat(user, SPAN_WARNING(nsr_trf(user, "Swap the burnt capacitors first. Still needed: [repair_missing()].", "Сначала замените сгоревшие конденсаторы. Ещё нужно: [repair_missing(TRUE)].")))
 				return TRUE
 			var/obj/item/stack/cable_coil/coil = tool
 			if(coil.get_amount() < NST_GEN_REPAIR_WIRE)
-				to_chat(user, SPAN_WARNING("You need [NST_GEN_REPAIR_WIRE] pieces of cable to rewind the windings."))
+				to_chat(user, SPAN_WARNING(nsr_trf(user, "You need [NST_GEN_REPAIR_WIRE] pieces of cable to rewind the windings.", "Для перемотки обмоток нужно кабеля: [NST_GEN_REPAIR_WIRE] шт.")))
 				return TRUE
-			user.visible_message(SPAN_NOTICE("\The [user] starts rewinding the windings of \the [src]."))
+			user.nsr_visible(SPAN_NOTICE("\The [user] starts rewinding the windings of \the [src]."), SPAN_NOTICE("[user] начинает перематывать обмотки [src]."))
 			if(!do_after(user, NST_TIME_GEN_REPAIR, src) || !overloaded || !coil.use(NST_GEN_REPAIR_WIRE))
 				return TRUE
 			overloaded = FALSE
 			repair_caps = 0
-			user.visible_message(SPAN_NOTICE("\The [user] rewinds the windings of \the [src]. It hums again."))
+			user.nsr_visible(SPAN_NOTICE("\The [user] rewinds the windings of \the [src]. It hums again."), SPAN_NOTICE("[user] перематывает обмотки [src]. Он снова гудит."))
 			playsound(src, NS_SND_BUILT, 50, TRUE)
 			return TRUE
 	return ..()
@@ -445,16 +445,16 @@
 	if(isScrewdriver(tool))
 		var/pressure = parent ? parent.air.return_pressure() : 0
 		if(pressure > NST_SERVICE_MAX_KPA)
-			to_chat(user, SPAN_WARNING("The drain cover is under pressure ([round(pressure / NSR_KPA_PER_BAR, 0.1)] bar). Bleed the steam off first."))
+			to_chat(user, SPAN_WARNING(nsr_trf(user, "The drain cover is under pressure ([round(pressure / NSR_KPA_PER_BAR, 0.1)] bar). Bleed the steam off first.", "Крышка слива под давлением ([round(pressure / NSR_KPA_PER_BAR, 0.1)] бар). Сначала стравите пар.")))
 			return TRUE
 		if(clog <= 0.01)
-			to_chat(user, SPAN_NOTICE("The drain of \the [src] is clean."))
+			to_chat(user, SPAN_NOTICE(nsr_trf(user, "The drain of \the [src] is clean.", "Слив [src] чистый.")))
 			return TRUE
-		user.visible_message(SPAN_NOTICE("\The [user] starts cleaning the drain of \the [src]."))
+		user.nsr_visible(SPAN_NOTICE("\The [user] starts cleaning the drain of \the [src]."), SPAN_NOTICE("[user] начинает чистить слив [src]."))
 		if(!do_after(user, NST_TIME_SEP_CLEAN, src))
 			return TRUE
 		clog = 0
-		user.visible_message(SPAN_NOTICE("\The [user] cleans the drain of \the [src]."))
+		user.nsr_visible(SPAN_NOTICE("\The [user] cleans the drain of \the [src]."), SPAN_NOTICE("[user] чистит слив [src]."))
 		return TRUE
 	return ..()
 

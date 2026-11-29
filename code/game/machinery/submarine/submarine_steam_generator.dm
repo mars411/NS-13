@@ -221,7 +221,7 @@
 	if(tube_leak)
 		return
 	tube_leak = TRUE
-	visible_message(SPAN_DANGER("Something bursts inside \the [src] with a muffled bang, and its gauge starts to climb!"))
+	nsr_visible(SPAN_DANGER("Something bursts inside \the [src] with a muffled bang, and its gauge starts to climb!"), SPAN_DANGER("Внутри [src] с глухим хлопком что-то лопается, и стрелка манометра ползёт вверх!"))
 	playsound(src, NS_SND_RELIEF, 60, TRUE)
 
 /// Заражённый парогенератор фонит (первичная вода радиоактивна). Зовёт ядро.
@@ -244,7 +244,7 @@
 		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] has burst, there is no valve left to turn.", "[src] разорван, вентиля больше нет.")))
 		return TRUE
 	set_steam_valve(!steam_valve_closed)
-	visible_message(SPAN_NOTICE("\The [user] [steam_valve_closed ? "closes" : "opens"] the steam valve of \the [src]."))
+	nsr_visible(SPAN_NOTICE("\The [user] [steam_valve_closed ? "closes" : "opens"] the steam valve of \the [src]."), SPAN_NOTICE("[user] [steam_valve_closed ? "закрывает" : "открывает"] паровой клапан [src]."))
 	return TRUE
 
 /// Сварка: глушение текущих трубок. Возможно, пока реактор холодный и оба контура без давления. Заглушённые трубки не греют и не текут, остальные уже слабые.
@@ -266,14 +266,14 @@
 	var/obj/item/weldingtool/welder = tool
 	if(!welder.remove_fuel(5, user))
 		return TRUE
-	user.visible_message(SPAN_NOTICE("\The [user] starts plugging the leaking tubes of \the [src]."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] starts plugging the leaking tubes of \the [src]."), SPAN_NOTICE("[user] начинает глушить текущие трубки [src]."))
 	playsound(src, NS_SND_WELD, 50, TRUE)
 	if(!do_after(user, NSR_TUBE_PLUG_TIME, src) || !tube_leak || !can_plug_tubes())
 		return TRUE
 	tube_leak = FALSE
 	tubes_plugged = min(NSR_TUBE_PLUG_MAX, tubes_plugged + NSR_TUBE_PLUG_STEP)
 	tube_damage = NSR_TUBE_PLUG_DAMAGE
-	user.visible_message(SPAN_NOTICE("\The [user] plugs the leaking tubes of \the [src]."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] plugs the leaking tubes of \the [src]."), SPAN_NOTICE("[user] заглушает текущие трубки [src]."))
 	playsound(src, NS_SND_BUILT, 50, TRUE)
 	return TRUE
 
@@ -303,7 +303,7 @@
 	steam_flow = 0
 	heat_transfer = 0
 	queue_icon_update()
-	visible_message(SPAN_DANGER("\The [src] ruptures violently!"))
+	nsr_visible(SPAN_DANGER("\The [src] ruptures violently!"), SPAN_DANGER("[src] с силой разрывается!"))
 	var/datum/gas_mixture/released = get_steam_air().remove_ratio(1)
 	var/turf/here = get_turf(src)
 	if(here && released)
@@ -470,7 +470,7 @@
 		return
 	seized = TRUE
 	speed = 0
-	visible_message(SPAN_DANGER("\The [src] shrieks, shudders and seizes up!"))
+	nsr_visible(SPAN_DANGER("\The [src] shrieks, shudders and seizes up!"), SPAN_DANGER("[src] визжит, содрогается и заклинивает!"))
 	playsound(src, NS_SND_TRIP, 80, TRUE)
 
 /// Замена подшипников гаечным ключом: насос стоит (ротор встал), первичная вода холоднее NSR_PPUMP_REPAIR_TEMP. Износ сбрасывается, заклинивание снимается.
@@ -483,13 +483,13 @@
 	if(spin > 0 || (core && !QDELETED(core) && core.core_temperature > NSR_PPUMP_REPAIR_TEMP))
 		to_chat(user, SPAN_WARNING(nsr_trf(user, "The rotor still turns or the water is too hot to take the pump apart. Stop it and let the reactor cool below [NSR_PPUMP_REPAIR_TEMP] C.", "Ротор ещё вращается или вода слишком горячая, чтобы разобрать насос. Остановите его и дайте реактору остыть ниже [NSR_PPUMP_REPAIR_TEMP] C.")))
 		return TRUE
-	user.visible_message(SPAN_NOTICE("\The [user] starts replacing the bearings of \the [src]."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] starts replacing the bearings of \the [src]."), SPAN_NOTICE("[user] начинает менять подшипники [src]."))
 	playsound(src, NS_SND_WRENCH, 50, TRUE)
 	if(!do_after(user, NSR_PPUMP_REPAIR_TIME, src) || spin > 0)
 		return TRUE
 	wear = 0
 	seized = FALSE
-	user.visible_message(SPAN_NOTICE("\The [user] replaces the bearings of \the [src]."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] replaces the bearings of \the [src]."), SPAN_NOTICE("[user] меняет подшипники [src]."))
 	playsound(src, NS_SND_BUILT, 50, TRUE)
 	return TRUE
 

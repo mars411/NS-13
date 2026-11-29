@@ -114,7 +114,7 @@
 		relief_open = TRUE
 	if(relief_open && !was_open)
 		playsound(src, NS_SND_RELIEF, 60, TRUE)
-		visible_message(SPAN_WARNING("The relief valve of \the [src] opens with a hiss."))
+		nsr_visible(SPAN_WARNING("The relief valve of \the [src] opens with a hiss."), SPAN_WARNING("Предохранительный клапан [src] открывается с шипением."))
 	return relief_open
 
 /// Включает или выключает автоматику давления. user может быть null.

@@ -155,7 +155,7 @@ var/global/list/nsr_centrifuge_recipes = list(
 		return
 	if(hopper_total() >= NSR_DREDGE_CAPACITY)
 		set_running(FALSE)
-		visible_message(SPAN_NOTICE("\The [src] shuts down: the hopper is full."))
+		nsr_visible(SPAN_NOTICE("\The [src] shuts down: the hopper is full."), SPAN_NOTICE("[src] останавливается: бункер полон."))
 		SSnano.update_uis(src)
 		return
 	progress += clamp(wait / 10, 0.5, 5)
@@ -313,7 +313,7 @@ var/global/list/nsr_centrifuge_recipes = list(
 	if(!moved)
 		to_chat(user, SPAN_WARNING(nsr_tr("Nothing goes in: the sack is empty or \the [src] is full of that material.", "Ничего не помещается: мешок пуст или центрифуга уже полна этого сырья.")))
 		return TRUE
-	user.visible_message(SPAN_NOTICE("\The [user] pours \a [sack] into \the [src]."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] pours \a [sack] into \the [src]."), SPAN_NOTICE("[user] высыпает [sack] в [src]."))
 	playsound(src, 'sound/effects/rustle1.ogg', 40, TRUE)
 	sack.update_label()
 	if(sack.total() <= 0)
@@ -355,7 +355,7 @@ var/global/list/nsr_centrifuge_recipes = list(
 	var/product_type = recipe["product"]
 	new product_type(out)
 	playsound(src, 'sound/machines/ping.ogg', 50, TRUE)
-	visible_message(SPAN_NOTICE("\The [src] pings and pushes out a fuel element."))
+	nsr_visible(SPAN_NOTICE("\The [src] pings and pushes out a fuel element."), SPAN_NOTICE("[src] звякает и выталкивает ТВЭЛ."))
 
 /obj/machinery/submarine_centrifuge/Process(wait)
 	if(!job)

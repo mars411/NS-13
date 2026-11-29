@@ -458,7 +458,7 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	var/datum/effect/spark_spread/spark = new /datum/effect/spark_spread
 	spark.set_up(3, 1, src)
 	spark.start()
-	to_chat(user, SPAN_NOTICE("You short out the ID reader of \the [src]."))
+	to_chat(user, SPAN_NOTICE(nsr_trf(user, "You short out the ID reader of \the [src].", "Вы закорачиваете считыватель ID у [src].")))
 	log_and_message_admins("emagged the ID reader of turbine desk '[turbine_id]'.", user)
 	return 1
 
@@ -467,7 +467,7 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	if(isScrewdriver(tool))
 		panel_open = !panel_open
 		update_icon()
-		user.visible_message("[user] [panel_open ? "opens" : "closes"] the service panel of \the [src].", "You [panel_open ? "open" : "close"] the service panel of \the [src].")
+		user.nsr_visible("[user] [panel_open ? "opens" : "closes"] the service panel of \the [src].", "[user] [panel_open ? "открывает" : "закрывает"] сервисную панель [src].", "You [panel_open ? "open" : "close"] the service panel of \the [src].", "Вы [panel_open ? "открываете" : "закрываете"] сервисную панель [src].")
 		playsound(src, 'sound/items/Screwdriver.ogg', 50, TRUE)
 		return TRUE
 	if(panel_open && (isWirecutter(tool) || isMultitool(tool) || istype(tool, /obj/item/device/assembly/signaler)))

@@ -86,7 +86,17 @@
 
 /obj/machinery/atmospherics/binary/submarine_turbine_section/examine(mob/user, distance)
 	. = ..()
-	nsr_examine_ru(user, "Одна секция паровой турбины. Пар входит сзади, расширяется на лопатках и выходит холоднее и под меньшим давлением.")
+	var/base_ru = "Одна секция паровой турбины. Пар входит сзади, расширяется на лопатках и выходит холоднее и под меньшим давлением."
+	if(broken)
+		if(!wreck_cleared)
+			nsr_examine_ru(user, "[base_ru] Это груда обломков: ротор разорван. Вырежьте обломки сваркой, чтобы начать перестройку.")
+		else
+			var/missing_ru = rebuild_missing(TRUE)
+			nsr_examine_ru(user, missing_ru ? "[base_ru] Обломки вырезаны. Для перестройки ещё нужно: [missing_ru]. Потом сварите всё вместе." : "[base_ru] Всё для перестройки на месте. Сварите всё вместе.")
+	else if(cover_open)
+		nsr_examine_ru(user, "[base_ru] Смотровая крышка снята, видны ряды лопаток[unwelded ? ". Новые лопатки только прихвачены, их нужно приварить" : ""]. Верните крышку на место гаечным ключом.")
+	else
+		nsr_examine_ru(user, base_ru)
 
 /obj/machinery/atmospherics/binary/submarine_relief_valve/examine(mob/user, distance)
 	. = ..()

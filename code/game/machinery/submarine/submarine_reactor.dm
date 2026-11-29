@@ -183,7 +183,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	if(is_open && !(locate(/obj/structure/submarine_reactor_plate) in range(1, hull)))
 		to_chat(user, SPAN_WARNING(nsr_trf(user, "The armour plate has to lie next to \the [hull] to bolt it back on.", "Чтобы прикрутить плиту обратно, она должна лежать рядом с [hull].")))
 		return FALSE
-	hull.visible_message(SPAN_NOTICE("\The [user] starts [is_open ? "securing" : "unbolting"] the armour plate of \the [hull]."))
+	hull.nsr_visible(SPAN_NOTICE("\The [user] starts [is_open ? "securing" : "unbolting"] the armour plate of \the [hull]."), SPAN_NOTICE("[user] начинает [is_open ? "закреплять" : "откручивать"] броневую плиту [hull]."))
 	playsound(hull, NS_SND_WRENCH, 50, TRUE)
 	if(!do_after(user, NSR_CASING_TIME, hull))
 		return FALSE
@@ -195,7 +195,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		qdel(plate)
 	else
 		new /obj/structure/submarine_reactor_plate(get_turf(user))
-	hull.visible_message(SPAN_NOTICE("\The [user] [is_open ? "secures" : "removes"] the armour plate of \the [hull]."))
+	hull.nsr_visible(SPAN_NOTICE("\The [user] [is_open ? "secures" : "removes"] the armour plate of \the [hull]."), SPAN_NOTICE("[user] [is_open ? "закрепляет" : "снимает"] броневую плиту [hull]."))
 	return TRUE
 
 // ----------------------------------------------------------------------------
@@ -811,13 +811,13 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	if(reason)
 		to_chat(user, SPAN_WARNING(reason))
 		return TRUE
-	user.visible_message(SPAN_NOTICE("\The [user] starts lowering \a [E] into \the [hull]."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] starts lowering \a [E] into \the [hull]."), SPAN_NOTICE("[user] начинает опускать [E] в [hull]."))
 	if(!do_after(user, NSR_FUEL_SWAP_TIME, src) || fuel_swap_block_reason() || fuel_elements[slot] || !user.unEquip(E, src))
 		return TRUE
 	fuel_elements[slot] = E
 	update_fuel_stats()
 	playsound(src, NS_SND_WRENCH, 40, TRUE)
-	user.visible_message(SPAN_NOTICE("\The [user] lowers \a [E] into the fuel channel of \the [hull]."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] lowers \a [E] into the fuel channel of \the [hull]."), SPAN_NOTICE("[user] опускает [E] в топливный канал [hull]."))
 	to_chat(user, SPAN_NOTICE(nsr_tr("Fuel channel [slot] ([fuel_slot_label(slot)]) loaded.", "Канал ТВЭЛа [slot] ([fuel_slot_label(slot)]) заряжен.")))
 	return TRUE
 
@@ -852,7 +852,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	var/obj/item/submarine_fuel_element/pick = fuel_elements[slot]
 	if(!pick)
 		return TRUE
-	user.visible_message(SPAN_NOTICE("\The [user] starts prying \a [pick] out of \the [hull]."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] starts prying \a [pick] out of \the [hull]."), SPAN_NOTICE("[user] начинает вытаскивать ломом [pick] из [hull]."))
 	if(!do_after(user, NSR_FUEL_SWAP_TIME, src) || fuel_swap_block_reason() || fuel_elements[slot] != pick)
 		return TRUE
 	fuel_elements[slot] = null
@@ -860,7 +860,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	user.put_in_hands(pick)
 	update_fuel_stats()
 	playsound(src, NS_SND_WRENCH, 40, TRUE)
-	user.visible_message(SPAN_NOTICE("\The [user] pries \a [pick] out of \the [hull]."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] pries \a [pick] out of \the [hull]."), SPAN_NOTICE("[user] вытаскивает ломом [pick] из [hull]."))
 	return TRUE
 
 /obj/machinery/submarine_reactor_core/proc/is_dead()
@@ -939,7 +939,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		rod_target[i] = 0
 	update_rod_averages()
 	playsound(src, NS_SND_SCRAM, 60, FALSE)
-	audible_message(SPAN_WARNING("\The [src] drops its control rods with a heavy clunk."))
+	nsr_audible(SPAN_WARNING("\The [src] drops its control rods with a heavy clunk."), SPAN_WARNING("[src] со стуком роняет стержни СУЗ."))
 	queue_icon_update()
 	return TRUE
 
@@ -1159,7 +1159,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	var/new_wear = min(100, old_wear + amount)
 	rod_wear[index] = new_wear
 	if(old_wear < NSR_ROD_JAM_WEAR && new_wear >= NSR_ROD_JAM_WEAR)
-		audible_message(SPAN_DANGER("A control rod drive of \the [src] grinds and seizes."))
+		nsr_audible(SPAN_DANGER("A control rod drive of \the [src] grinds and seizes."), SPAN_DANGER("Привод стержня СУЗ в [src] скрежещет и заклинивает."))
 
 /// Износ от потока: стержень, глубже сидящий в зоне, поглощает больше нейтронов и изнашивается быстрее.
 /obj/machinery/submarine_reactor_core/proc/wear_rods_by_flux(dt)
@@ -1189,7 +1189,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	if(!choice || QDELETED(user) || QDELETED(new_rod) || user.incapacitated() || !user.Adjacent(hull))
 		return TRUE
 	var/index = options[choice]
-	user.visible_message(SPAN_NOTICE("\The [user] starts swapping a control rod drive of \the [src]."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] starts swapping a control rod drive of \the [src]."), SPAN_NOTICE("[user] начинает менять стержень СУЗ в [src]."))
 	if(!do_after(user, NSR_FUEL_SWAP_TIME, src) || fuel_swap_block_reason() || QDELETED(new_rod) || !user.unEquip(new_rod, src))
 		return TRUE
 	var/obj/item/submarine_control_rod/old_rod = new /obj/item/submarine_control_rod(get_turf(user))
@@ -1198,7 +1198,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	qdel(new_rod)
 	user.put_in_hands(old_rod)
 	playsound(src, NS_SND_WRENCH, 40, TRUE)
-	user.visible_message(SPAN_NOTICE("\The [user] swaps a control rod of \the [src]."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] swaps a control rod of \the [src]."), SPAN_NOTICE("[user] меняет стержень СУЗ в [src]."))
 	queue_icon_update()
 	return TRUE
 
@@ -1587,11 +1587,11 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		heard = TRUE
 		playsound(C, alarm_sound, volume, FALSE)
 		if(announce)
-			C.audible_message(SPAN_WARNING("\The [C] emits a warning tone."))
+			C.nsr_audible(SPAN_WARNING("\The [C] emits a warning tone."), SPAN_WARNING("[C] издаёт предупреждающий сигнал."))
 	if(!heard)
 		playsound(src, alarm_sound, volume, FALSE)
 		if(announce)
-			audible_message(SPAN_WARNING("\The [src] emits a warning tone."))
+			nsr_audible(SPAN_WARNING("\The [src] emits a warning tone."), SPAN_WARNING("[src] издаёт предупреждающий сигнал."))
 
 /obj/machinery/submarine_reactor_core/proc/emit_radiation()
 	// Заражённые парогенераторы фонят сами по себе (ревизия 17).
@@ -1668,7 +1668,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		return
 	leaking = TRUE
 	primary_pressure = max(1, primary_pressure * 0.6)
-	visible_message(SPAN_DANGER("\The [src] cracks with a bang, and water sprays from the vessel under pressure!"))
+	nsr_visible(SPAN_DANGER("\The [src] cracks with a bang, and water sprays from the vessel under pressure!"), SPAN_DANGER("[src] с грохотом трескается, и вода под давлением бьёт из сосуда!"))
 	playsound(src, NS_SND_RELIEF, 80, TRUE)
 	sound_alarm(NS_SND_TRIP, 80)
 
@@ -1680,14 +1680,14 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	var/obj/item/weldingtool/welder = tool
 	if(!welder.remove_fuel(3, user))
 		return TRUE
-	user.visible_message(SPAN_NOTICE("\The [user] starts welding the crack in \the [src]."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] starts welding the crack in \the [src]."), SPAN_NOTICE("[user] начинает заваривать трещину в [src]."))
 	playsound(src, NS_SND_WELD, 50, TRUE)
 	if(!do_after(user, NSR_LEAK_WELD_TIME, src) || !leaking)
 		return TRUE
 	if(core_temperature > NSR_LEAK_REPAIR_TEMP || primary_pressure > NSR_LEAK_REPAIR_PRESSURE)
 		return TRUE
 	leaking = FALSE
-	user.visible_message(SPAN_NOTICE("\The [user] welds the crack in \the [src] shut."))
+	user.nsr_visible(SPAN_NOTICE("\The [user] welds the crack in \the [src] shut."), SPAN_NOTICE("[user] заваривает трещину в [src]."))
 	playsound(src, NS_SND_BUILT, 50, TRUE)
 	return TRUE
 
@@ -1700,7 +1700,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	steam_pressure = 0
 	steam_flow = 0
 	queue_icon_update()
-	visible_message(SPAN_DANGER("\The [src] ruptures violently!"))
+	nsr_visible(SPAN_DANGER("\The [src] ruptures violently!"), SPAN_DANGER("[src] с силой разрывается!"))
 	// Весь пар сосуда вырывается в помещение.
 	var/datum/gas_mixture/released = get_steam_air().remove_ratio(1)
 	var/turf/here = get_turf(src)
@@ -1720,9 +1720,9 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	queue_icon_update()
 	sound_alarm(NS_SND_TRIP, 100)
 	if(energy < NSR_BLAST_MIN)
-		visible_message(SPAN_DANGER("\The [src] collapses into a glowing molten mass!"))
+		nsr_visible(SPAN_DANGER("\The [src] collapses into a glowing molten mass!"), SPAN_DANGER("[src] оседает раскалённой расплавленной массой!"))
 		return
-	visible_message(SPAN_DANGER("\The [src] collapses into a molten mass, and the water around it flashes into steam in one blast!"))
+	nsr_visible(SPAN_DANGER("\The [src] collapses into a molten mass, and the water around it flashes into steam in one blast!"), SPAN_DANGER("[src] оседает расплавленной массой, и вода вокруг мгновенно вспыхивает паром одним взрывом!"))
 	var/turf/here = get_turf(src)
 	if(here)
 		explosion(here, blast_range)
@@ -2080,13 +2080,13 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		if(coil.get_amount() < NSR_PUMP_REPAIR_WIRE)
 			to_chat(user, SPAN_WARNING(nsr_trf(user, "You need [NSR_PUMP_REPAIR_WIRE] pieces of cable to rewind the motor.", "Для перемотки мотора нужно кабеля: [NSR_PUMP_REPAIR_WIRE] шт.")))
 			return TRUE
-		user.visible_message(SPAN_NOTICE("\The [user] starts rewinding the burnt motor of \the [src]."))
+		user.nsr_visible(SPAN_NOTICE("\The [user] starts rewinding the burnt motor of \the [src]."), SPAN_NOTICE("[user] начинает перематывать сгоревший мотор [src]."))
 		if(!do_after(user, 6 SECONDS, src) || !burnt_out || !coil.use(NSR_PUMP_REPAIR_WIRE))
 			return TRUE
 		burnt_out = FALSE
 		heat = 0
 		color = initial(color)
-		user.visible_message(SPAN_NOTICE("\The [user] rewinds the motor of \the [src]."))
+		user.nsr_visible(SPAN_NOTICE("\The [user] rewinds the motor of \the [src]."), SPAN_NOTICE("[user] перематывает мотор [src]."))
 		playsound(src, NS_SND_BUILT, 50, TRUE)
 		return TRUE
 	return ..()
@@ -2100,7 +2100,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	auto_i = 0
 	auto_text = ""
 	color = "#4a3a3a"
-	visible_message(SPAN_DANGER("The motor of \the [src] burns out with a bang and a puff of smoke!"))
+	nsr_visible(SPAN_DANGER("The motor of \the [src] burns out with a bang and a puff of smoke!"), SPAN_DANGER("Мотор [src] сгорает с хлопком и клубом дыма!"))
 	playsound(src, NS_SND_TRIP, 70, TRUE)
 	QDEL_NULL(sound_token)
 
@@ -2121,7 +2121,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		burn_out()
 	else if(heat >= NSR_PUMP_HEAT_WARN && world.time >= next_heat_message)
 		next_heat_message = world.time + 15 SECONDS
-		visible_message(SPAN_WARNING("The motor of \the [src] whines and smells of hot varnish."))
+		nsr_visible(SPAN_WARNING("The motor of \the [src] whines and smells of hot varnish."), SPAN_WARNING("Мотор [src] воет и пахнет горячим лаком."))
 
 /obj/machinery/atmospherics/binary/submarine_feed_pump/update_underlays()
 	if(..())

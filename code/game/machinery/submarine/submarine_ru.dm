@@ -33,6 +33,10 @@ var/global/list/nsr_ru_table = list(
 	"NOMINAL" = "НОРМА",
 	// Причины SCRAM и условия защиты
 	"MANUAL" = "ВРУЧНУЮ",
+	"EMERGENCY STOP" = "АВАРИЙНЫЙ ОСТАНОВ",
+	"CONDENSER PRESSURE" = "ДАВЛЕНИЕ В КОНДЕНСАТОРЕ",
+	"PROTECTION RELAY" = "РЕЛЕ ЗАЩИТЫ",
+	"DESK RELAY" = "РЕЛЕ СТОЛА",
 	"HIGH CORE TEMP" = "ВЫСОКАЯ ТЕМПЕРАТУРА ЯДРА",
 	"HIGH STEAM PRESSURE" = "ВЫСОКОЕ ДАВЛЕНИЕ ПАРА",
 	"HIGH PRIMARY PRESSURE" = "ВЫСОКОЕ ДАВЛЕНИЕ ПЕРВОГО КОНТУРА",
@@ -142,6 +146,35 @@ var/global/list/nsr_ru_table = list(
 /// Фраза на языке конкретного игрока без побочных эффектов (nsr_lang_cur не трогает): для сообщений одному игроку там, где язык ещё не выставлен (ревизия 42).
 /proc/nsr_trf(mob/user, en, ru)
 	return nsr_lang_code(user) == "en" ? en : ru
+
+/// Русский текст по таблице без привязки к языку игрока (для сообщений, где язык выбирается отдельно у каждого зрителя). Неизвестное возвращает как есть.
+/proc/nsr_ru_of(text)
+	var/ru = nsr_ru_table[text]
+	return ru ? ru : text
+
+/// Сообщение всем, кто видит источник, каждому на его языке (ревизия 43). Как visible_message, но парой «английский, русский».
+/// self_en и self_ru: что видит сам действующий, если источник это моб (иначе общий текст).
+/atom/proc/nsr_visible(en, ru, self_en = null, self_ru = null, range = world.view)
+	set waitfor = FALSE
+	var/list/mobs = list()
+	var/list/objs = list()
+	get_mobs_and_objs_in_view_fast(get_turf(src), range, mobs, objs, null)
+	for(var/m in mobs)
+		var/mob/M = m
+		var/ru_view = nsr_lang_code(M) != "en"
+		if(M == src && self_en)
+			M.show_message(ru_view ? self_ru : self_en, VISIBLE_MESSAGE)
+		else if(M.see_invisible >= invisibility)
+			M.show_message(ru_view ? ru : en, VISIBLE_MESSAGE)
+
+/// То же для звука: слышат все в радиусе, каждый на своём языке.
+/atom/proc/nsr_audible(en, ru, range = world.view)
+	var/list/mobs = list()
+	var/list/objs = list()
+	get_mobs_and_objs_in_view_fast(get_turf(src), range, mobs, objs, null)
+	for(var/m in mobs)
+		var/mob/M = m
+		M.show_message(nsr_lang_code(M) != "en" ? ru : en, 2, null, 1)
 
 /// Русская строка в examine (ревизия 42): английское описание уже выведено родителем, русское идёт следующей строкой тем, у кого включён русский (как у частей стола).
 /proc/nsr_examine_ru(mob/user, text)

@@ -402,7 +402,7 @@ var/global/list/nst_tab_alarms = list(
 		return TRUE
 	// Сама секция закреплена на фундаменте: отвернуть её гаечным ключом нельзя (ключом снимают только крышку).
 	if(isWrench(tool))
-		to_chat(user, SPAN_WARNING("\The [src] is bolted to its foundation."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] is bolted to its foundation.", "[src] прикручена к фундаменту.")))
 		return TRUE
 	return ..()
 
@@ -471,7 +471,7 @@ var/global/list/nst_tab_alarms = list(
 		return TRUE
 	if(world.time >= next_shake_message)
 		next_shake_message = world.time + 8 SECONDS
-		visible_message(SPAN_DANGER("\The [src] shakes violently and screams on the blades!"))
+		nsr_visible(SPAN_DANGER("\The [src] shakes violently and screams on the blades!"), SPAN_DANGER("[src] сильно трясётся и воет на лопатках!"))
 		playsound(src, NS_SND_TRIP, 50, TRUE)
 	return FALSE
 
@@ -495,7 +495,7 @@ var/global/list/nst_tab_alarms = list(
 	rebuild_pipe = FALSE
 	rebuild_sensor = FALSE
 	color = "#443a33"
-	visible_message(SPAN_DANGER("A blade tears loose and \the [src] bursts apart in a cloud of steam!"))
+	nsr_visible(SPAN_DANGER("A blade tears loose and \the [src] bursts apart in a cloud of steam!"), SPAN_DANGER("Лопатка срывается, и [src] разлетается облаком пара!"))
 	var/turf/here = get_turf(src)
 	if(here)
 		// Весь газ секции вырывается в помещение (клубы пара). Остальной газ труб выйдет через лопнувшие рядом трубы, если взрыв их сломает.
@@ -566,9 +566,9 @@ var/global/list/nst_tab_alarms = list(
 /obj/machinery/atmospherics/binary/submarine_relief_valve/physical_attack_hand(mob/user)
 	locked_shut = !locked_shut
 	if(locked_shut)
-		visible_message(SPAN_NOTICE("\The [user] locks \the [src] shut."))
+		nsr_visible(SPAN_NOTICE("\The [user] locks \the [src] shut."), SPAN_NOTICE("[user] запирает [src]."))
 	else
-		visible_message(SPAN_NOTICE("\The [user] unlocks \the [src]."))
+		nsr_visible(SPAN_NOTICE("\The [user] unlocks \the [src]."), SPAN_NOTICE("[user] отпирает [src]."))
 	playsound(src, NS_SND_WRENCH, 40, TRUE)
 	return TRUE
 
@@ -766,7 +766,7 @@ var/global/list/nst_tab_alarms = list(
 	breaker_closed = FALSE
 	last_output = 0
 	trip_reason = reason
-	visible_message(SPAN_WARNING("The generator breaker trips open ([reason])!"))
+	nsr_visible(SPAN_WARNING("The generator breaker trips open ([reason])!"), SPAN_WARNING("Автомат генератора размыкается ([nsr_ru_of(reason)])!"))
 	playsound(src, NS_SND_TRIP, 60, TRUE)
 	// Защитный сброс нагрузки на ходу бьёт по ресурсу лопастей (как любой цикл); ручное отключение и срабатывание от удара не считаются.
 	if(reason == "OVERSPEED" || reason == "UNDERSPEED")
@@ -791,11 +791,11 @@ var/global/list/nst_tab_alarms = list(
 		to_chat(user, SPAN_WARNING(nsr_tr("Cannot connect: the shaft must be within [NST_RPM_SYNC_LO]-[NST_RPM_SYNC_HI] rpm (now [round(rpm_now)]).", "Нельзя подключить: вал должен быть в пределах [NST_RPM_SYNC_LO]-[NST_RPM_SYNC_HI] об/мин (сейчас [round(rpm_now)]).")))
 		return FALSE
 	if(!powernet)
-		to_chat(user, SPAN_WARNING("Cannot connect: there is no grid cable under the generator."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "Cannot connect: there is no grid cable under the generator.", "Нельзя подключить: под генератором нет кабеля сети.")))
 		return FALSE
 	breaker_closed = TRUE
 	trip_reason = ""
-	visible_message(SPAN_NOTICE("The generator breaker closes with a heavy clunk."))
+	nsr_visible(SPAN_NOTICE("The generator breaker closes with a heavy clunk."), SPAN_NOTICE("Автомат генератора замыкается с тяжёлым щелчком."))
 	playsound(src, NS_SND_BREAKER, 40, TRUE)
 	return TRUE
 
@@ -804,7 +804,7 @@ var/global/list/nst_tab_alarms = list(
 		return
 	stop_tripped = TRUE
 	stop_reason = reason
-	visible_message(SPAN_DANGER("The turbine stop valve slams shut ([reason])!"))
+	nsr_visible(SPAN_DANGER("The turbine stop valve slams shut ([reason])!"), SPAN_DANGER("Стопорный клапан турбины захлопывается ([nsr_ru_of(reason)])!"))
 	playsound(src, NS_SND_TRIP, 80, TRUE)
 	add_cycle()
 
@@ -877,15 +877,15 @@ var/global/list/nst_tab_alarms = list(
 	if(!stop_tripped)
 		return TRUE
 	if(shaft_rpm() >= NST_RPM_STOP_RESET)
-		to_chat(user, SPAN_WARNING("Cannot reset the stop valve: the shaft must slow below [NST_RPM_STOP_RESET] rpm first."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "Cannot reset the stop valve: the shaft must slow below [NST_RPM_STOP_RESET] rpm first.", "Нельзя сбросить стопорный клапан: вал должен замедлиться ниже [NST_RPM_STOP_RESET] об/мин.")))
 		return FALSE
 	if(lp2 && !QDELETED(lp2) && lp2.air2.return_pressure() / NSR_KPA_PER_BAR > NST_COND_TRIP_BAR * 0.5)
-		to_chat(user, SPAN_WARNING("Cannot reset the stop valve: the pressure at the condenser is still too high. Cool it down first."))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "Cannot reset the stop valve: the pressure at the condenser is still too high. Cool it down first.", "Нельзя сбросить стопорный клапан: давление у конденсатора ещё слишком высокое. Сначала остудите его.")))
 		return FALSE
 	stop_tripped = FALSE
 	stop_reason = ""
 	admission = 0
-	visible_message(SPAN_NOTICE("The turbine stop valve is reset and the admission valve is closed."))
+	nsr_visible(SPAN_NOTICE("The turbine stop valve is reset and the admission valve is closed."), SPAN_NOTICE("Стопорный клапан турбины сброшен, впускная заслонка закрыта."))
 	return TRUE
 
 /// Повреждения от оборотов выше NST_RPM_DAMAGE и разрушение секций на NST_RPM_EXPLODE. Возвращает TRUE, если что-то разрушилось.
@@ -913,7 +913,7 @@ var/global/list/nst_tab_alarms = list(
 	var/rows_new = max(0, count_lost_rows() - rows_before)
 	if(rows_new > 0)
 		shaft_energy *= NST_ROW_LOSS_KEEP ** rows_new
-		visible_message(SPAN_DANGER("A bang from inside the turbine: a row of blades has torn loose!"))
+		nsr_visible(SPAN_DANGER("A bang from inside the turbine: a row of blades has torn loose!"), SPAN_DANGER("Хлопок внутри турбины: ряд лопаток сорвало!"))
 		playsound(src, NS_SND_TRIP, 70, TRUE)
 		if(!wrecked)
 			open_breaker("BLADE LOST")
@@ -997,7 +997,7 @@ var/global/list/nst_tab_alarms = list(
 		playsound(src, heavy ? NS_SND_VIBRATION_HEAVY : NS_SND_VIBRATION, heavy ? 45 : 30, FALSE, 4)
 	if(world.time >= next_vib_message)
 		next_vib_message = world.time + 12 SECONDS
-		visible_message(SPAN_WARNING("The whole turbine rattles on its mounts."))
+		nsr_visible(SPAN_WARNING("The whole turbine rattles on its mounts."), SPAN_WARNING("Вся турбина дребезжит на креплениях."))
 
 /// Мягкая тряска экрана: короткие сдвиги картинки на пару пикселей (стоковый shake_camera прыгает на целые тайлы, для вибрации он слишком резкий).
 /mob/proc/nst_gentle_shake(duration, pixels)
@@ -1189,7 +1189,7 @@ var/global/list/nst_tab_alarms = list(
 /obj/machinery/power/submarine_load_bank/physical_attack_hand(mob/user)
 	step_index = (step_index % length(load_steps)) + 1
 	load_w = load_steps[step_index]
-	visible_message(SPAN_NOTICE("\The [user] sets \the [src] to [load_w / 1000] kW."))
+	nsr_visible(SPAN_NOTICE("\The [user] sets \the [src] to [load_w / 1000] kW."), SPAN_NOTICE("[user] выставляет [src] на [load_w / 1000] кВт."))
 	playsound(src, NS_SND_BREAKER, 40, TRUE)
 	update_desc()
 	return TRUE
@@ -1271,7 +1271,7 @@ var/global/list/nst_tab_alarms = list(
 	var/datum/effect/spark_spread/spark = new /datum/effect/spark_spread
 	spark.set_up(3, 1, src)
 	spark.start()
-	to_chat(user, SPAN_NOTICE("You short out the ID reader of \the [src]."))
+	to_chat(user, SPAN_NOTICE(nsr_trf(user, "You short out the ID reader of \the [src].", "Вы закорачиваете считыватель ID у [src].")))
 	log_and_message_admins("emagged the ID reader of turbine panel '[turbine_id]'.", user)
 	return 1
 
@@ -1279,7 +1279,7 @@ var/global/list/nst_tab_alarms = list(
 /obj/machinery/computer/submarine_turbine_console/use_tool(obj/item/tool, mob/living/user, list/click_params)
 	if(isScrewdriver(tool))
 		panel_open = !panel_open
-		user.visible_message("[user] [panel_open ? "opens" : "closes"] the maintenance panel of \the [src].", "You [panel_open ? "open" : "close"] the maintenance panel of \the [src].")
+		user.nsr_visible("[user] [panel_open ? "opens" : "closes"] the maintenance panel of \the [src].", "[user] [panel_open ? "открывает" : "закрывает"] панель обслуживания [src].", "You [panel_open ? "open" : "close"] the maintenance panel of \the [src].", "Вы [panel_open ? "открываете" : "закрываете"] панель обслуживания [src].")
 		playsound(src, 'sound/items/Screwdriver.ogg', 50, TRUE)
 		return TRUE
 	if(panel_open && (isWirecutter(tool) || isMultitool(tool) || istype(tool, /obj/item/device/assembly/signaler)))

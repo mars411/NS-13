@@ -86,16 +86,16 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 	if(silent)
 		return
 	if(new_stage == 2)
-		visible_message(SPAN_DANGER("\The [src] bursts open! Radioactive water and steam gush out of it!"))
+		nsr_visible(SPAN_DANGER("\The [src] bursts open! Radioactive water and steam gush out of it!"), SPAN_DANGER("[src] разрывается! Из неё хлещут радиоактивная вода и пар!"))
 		playsound(src, NS_SND_RELIEF, 90, TRUE)
 		var/obj/machinery/submarine_reactor_core/R = get_core()
 		if(R)
 			R.sound_alarm(NS_SND_TRIP, 80)
 	else if(new_stage == 1 && old_stage == 0)
-		visible_message(SPAN_WARNING("\The [src] cracks and starts to weep hot water."))
+		nsr_visible(SPAN_WARNING("\The [src] cracks and starts to weep hot water."), SPAN_WARNING("В [src] появляется трещина, и из неё начинает сочиться горячая вода."))
 		playsound(src, NS_SND_SPARKS, 40, TRUE)
 	else if(new_stage == 0)
-		visible_message(SPAN_NOTICE("\The [src] is sound again."))
+		nsr_visible(SPAN_NOTICE("\The [src] is sound again."), SPAN_NOTICE("[src] снова цела."))
 
 /obj/structure/submarine_primary_pipe/proc/update_look()
 	switch(leak_stage)
@@ -174,7 +174,7 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 	var/obj/item/weldingtool/welder = tool
 	if(!welder.remove_fuel(NSR_PIPE_WELD_FUEL, user))
 		return TRUE
-	user.visible_message(SPAN_NOTICE("\The [user] starts welding \the [src]."), SPAN_NOTICE(nsr_trf(user, "You start welding \the [src].", "Вы начинаете варить [src].")))
+	user.nsr_visible(SPAN_NOTICE("\The [user] starts welding \the [src]."), SPAN_NOTICE("[user] начинает варить [src]."), SPAN_NOTICE("You start welding \the [src]."), SPAN_NOTICE("Вы начинаете варить [src]."))
 	playsound(src, NS_SND_WELD, 50, TRUE)
 	if(!do_after(user, NSR_PIPE_WELD_TIME, src))
 		return TRUE
@@ -182,7 +182,7 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 		return TRUE
 	restore_health(health_max, skip_can_restore_check = TRUE)
 	update_stage()
-	user.visible_message(SPAN_NOTICE("\The [user] welds \the [src] whole."), SPAN_NOTICE(nsr_trf(user, "You weld \the [src] whole.", "Вы заварили [src], теперь она цела.")))
+	user.nsr_visible(SPAN_NOTICE("\The [user] welds \the [src] whole."), SPAN_NOTICE("[user] заваривает [src]."), SPAN_NOTICE("You weld \the [src] whole."), SPAN_NOTICE("Вы заварили [src], теперь она цела."))
 	playsound(src, NS_SND_BUILT, 50, TRUE)
 	return TRUE
 
