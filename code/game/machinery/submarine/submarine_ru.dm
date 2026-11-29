@@ -12,7 +12,7 @@
 	Шаблонов два: submarine_*_panel.tmpl (русский) и submarine_*_panel_en.tmpl (английский). Правка вида пульта делается в обоих.
 */
 
-#define NSR_LANG_DEFAULT "ru"
+// Константы вынесены в _submarine_defines.dm: Dream Maker подключает файлы по алфавиту, и макрос должен быть известен до первого использования.
 
 /// Язык пультов по ckey игрока: "en" или "ru". Нет записи: NSR_LANG_DEFAULT.
 var/global/list/nsr_lang_pref = list()

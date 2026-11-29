@@ -14,9 +14,7 @@
 	Все числа ЧЕРНОВЫЕ и лежат в блоке #define ниже.
 */
 
-#define HATCH_TURN_TIME   (2 SECONDS) // сколько крутить штурвал, прежде чем дверь начнёт двигаться
-#define HATCH_OPEN_SOUND  NS_SND_HATCH_OPEN
-#define HATCH_CLOSE_SOUND NS_SND_HATCH_CLOSE
+// Константы вынесены в _submarine_defines.dm: Dream Maker подключает файлы по алфавиту, и макрос должен быть известен до первого использования.
 
 /obj/machinery/door/submarine_hatch
 	name = "pressure hatch"

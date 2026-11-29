@@ -17,27 +17,7 @@
 	Все числа ЧЕРНОВЫЕ. Сами секции и генератор лежат в submarine_turbine.dm, здесь их дополнения (DM позволяет дописывать тип в другом файле).
 */
 
-#define NST_BLADE_STEEL_SMALL     2      // листов стали на малую лопасть (по ответу автора)
-#define NST_BLADE_STEEL_LARGE     5      // листов стали на большую лопасть
-#define NST_REBUILD_STEEL_HP      20     // листов стали на перестройку секции высокого давления
-#define NST_REBUILD_STEEL_LP      10     // листов стали на перестройку секции низкого давления
-#define NST_SERVICE_MAX_KPA       150    // кПа: при большем давлении в секции крышку не открыть
-#define NST_SERVICE_STOP_RPM      100    // об/мин: при больших оборотах вала крышку не открыть
-#define NST_COVER_LEAK            0.25   // доля газа секции в секунду, которая уходит в помещение, если в секцию со снятой крышкой пустили пар
-#define NST_BLADE_WORN            0.95   // ряд лучше этого заменять незачем
-#define NST_TIME_COVER            3 SECONDS
-#define NST_TIME_BLADE            6 SECONDS
-#define NST_TIME_WELD             6 SECONDS
-#define NST_TIME_CUT_WRECK        10 SECONDS
-#define NST_TIME_REBUILD_PART     4 SECONDS
-#define NST_TIME_REBUILD_FINAL    10 SECONDS
-#define NST_GEN_REPAIR_CAPS       3      // конденсаторов на ремонт перегруженного генератора
-#define NST_GEN_REPAIR_WIRE       10     // кусков провода на ремонт генератора
-#define NST_TIME_GEN_REPAIR       6 SECONDS
-#define NST_SEP_CLOG_RATE         0.00005 // доля засорения слива в секунду при работающей турбине (около 18% в час)
-#define NST_SEP_WET_CLEAN         0.4    // множитель эрозии у секций низкого давления с чистым влагоотделителем
-#define NST_SEP_WET_CLOGGED       1.3    // то же с полностью засорённым сливом (хуже, чем совсем без влагоотделителя, где множитель 1)
-#define NST_TIME_SEP_CLEAN        5 SECONDS
+// Константы вынесены в _submarine_defines.dm: Dream Maker подключает файлы по алфавиту, и макрос должен быть известен до первого использования.
 
 // ----------------------------------------------------------------------------
 // ЛОПАСТИ
