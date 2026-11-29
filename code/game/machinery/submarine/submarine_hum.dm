@@ -4,7 +4,7 @@
 	Пожелание автора: лампы гудят, как в NuPhase. Там это делает общий механизм composite_sound, в NS-13 его нет,
 	поэтому здесь лёгкая версия под одну задачу.
 
-	Как работает. Один общий таймер раз в NS_LIGHT_HUM_LENGTH десятых секунды берёт случайную запись из четырёх
+	Как работает. Одна общая подсистема (SSlight_hum) раз в NS_LIGHT_HUM_LENGTH десятых секунды берёт случайную запись из четырёх
 	и проигрывает её от каждой включённой лампы, которая стоит рядом с клиентом (в радиусе NS_LIGHT_HUM_RANGE клеток).
 	Лампы далеко от игроков ничего не делают, так что стоимость растёт с числом игроков, а не ламп.
 	Записи идут как «ambiance»: игрок, отключивший фоновые звуки в настройках, гула не слышит.
@@ -22,28 +22,33 @@
 
 	Ревизия 45. Автор и после 40 гула не услышал. Файлы проверены (средняя -26 дБ, пик -12 дБ, 5 секунд), поэтому громкость в игре поднята с 30 до 50, а для поиска причины добавлена команда «NS-13 Hum Test» (вкладка OOC): она показывает, работает ли цикл, сколько ламп рядом горит,
 	включена ли у игрока настройка «Play ambience» (без неё гул молчит), не глух ли он, какое давление воздуха (при низком звук тише), и проигрывает два пробных звука.
+
+	Ревизия 47. Автор услышал оба пробных звука, а сам гул нет. Причина в цикле: он сидел на таймере TIMER_LOOP, а стоковый SStimer стирает
+	всю очередь, если проход закончился на сработавшем таймере (LIST_RESIZE(queue, 0)), вместе с только что перепоставленным таймером гула.
+	Цикл теперь отдельная подсистема SSlight_hum, команда проверки показывает, сколько раз она сработала и сколько ламп играло в последний раз.
 */
 
 // Константы вынесены в _submarine_defines.dm: Dream Maker подключает файлы по алфавиту, и макрос должен быть известен до первого использования.
 
-/// Общий для всех ламп цикл гула. Создаётся при первой лампе и дальше живёт сам.
-var/global/datum/light_hum/light_hum_loop
+/// Подсистема гула (ревизия 47). Раньше цикл сидел на таймере с TIMER_LOOP, но у стокового /datum/controller/subsystem/timer есть
+/// ошибка: если после прохода в очереди были только сработавшие таймеры, он делает LIST_RESIZE(queue, 0) и стирает ещё и заново
+/// поставленные в этом же проходе, в том числе сам повторяющийся таймер гула. В тихой комнате (лаборатория, мало других таймеров)
+/// гул срабатывал один раз и умирал. Отдельная подсистема от таймера не зависит.
+SUBSYSTEM_DEF(light_hum)
+	name = "Light Hum"
+	flags = SS_NO_INIT
+	wait = NS_LIGHT_HUM_LENGTH
 
-/datum/light_hum
 	var/list/sounds = list('sound/machines/lights/buzz1.ogg', 'sound/machines/lights/buzz2.ogg', 'sound/machines/lights/buzz3.ogg', 'sound/machines/lights/buzz4.ogg')
-	var/timer_id
+	/// Сколько ламп играло в последний раз (для UpdateStat и команды проверки).
+	var/lamps_last = 0
 
-/datum/light_hum/New()
-	..()
-	timer_id = addtimer(new Callback(src, PROC_REF(hum)), NS_LIGHT_HUM_LENGTH, TIMER_LOOP | TIMER_STOPPABLE)
+/datum/controller/subsystem/light_hum/UpdateStat(time)
+	if (PreventUpdateStat(time))
+		return ..()
+	..("[lamps_last] lamps")
 
-/datum/light_hum/Destroy()
-	if(timer_id)
-		deltimer(timer_id)
-		timer_id = null
-	return ..()
-
-/datum/light_hum/proc/hum()
+/datum/controller/subsystem/light_hum/fire(resumed, no_mc_tick)
 	var/list/hummers = list()
 	for(var/mob/M in GLOB.player_list)
 		if(!M.client)
@@ -54,7 +59,8 @@ var/global/datum/light_hum/light_hum_loop
 		for(var/obj/machinery/light/L in range(NS_LIGHT_HUM_RANGE, T))
 			if(L.on)
 				hummers |= L
-	if(!length(hummers))
+	lamps_last = length(hummers)
+	if(!lamps_last)
 		return
 	var/hum_sound = pick(sounds)
 	for(var/obj/machinery/light/L as anything in hummers)
@@ -89,8 +95,8 @@ var/global/datum/light_hum/light_hum_loop
 	var/near_text_en = nearest ? "[get_dist(nearest, T)] tiles away" : "none"
 	var/near_text_ru = nearest ? "в [get_dist(nearest, T)] клетках" : "нет"
 	to_chat(src, SPAN_NOTICE(nsr_tr(
-		"Lamp hum check: hum loop [light_hum_loop ? "running" : "NOT running"]; lamps within [NS_LIGHT_HUM_RANGE] tiles: [lamps_in_range] ([lamps_on] lit); nearest lit lamp: [near_text_en]; setting 'Play ambience': [ambience ? "on" : "OFF (this silences the hum)"]; hearing: [M.get_sound_volume_multiplier() ? "normal" : "DEAF"]; air pressure here: [pressure] kPa (below 101 the sound gets quieter).",
-		"Проверка гула ламп: цикл гула [light_hum_loop ? "работает" : "НЕ работает"]; ламп в радиусе [NS_LIGHT_HUM_RANGE] клеток: [lamps_in_range] (горит [lamps_on]); ближайшая горящая лампа: [near_text_ru]; настройка «Play ambience»: [ambience ? "включена" : "ВЫКЛЮЧЕНА (из-за неё гула не слышно)"]; слух: [M.get_sound_volume_multiplier() ? "нормальный" : "ГЛУХОЙ"]; давление воздуха здесь: [pressure] кПа (ниже 101 звук тише).")))
+		"Lamp hum check: hum subsystem [SSlight_hum.times_fired ? "fired [SSlight_hum.times_fired] times, last [round((world.time - SSlight_hum.last_fire) / 10)] s ago, [SSlight_hum.lamps_last] lamps played" : "has NOT fired yet"]; lamps within [NS_LIGHT_HUM_RANGE] tiles: [lamps_in_range] ([lamps_on] lit); nearest lit lamp: [near_text_en]; setting 'Play ambience': [ambience ? "on" : "OFF (this silences the hum)"]; hearing: [M.get_sound_volume_multiplier() ? "normal" : "DEAF"]; air pressure here: [pressure] kPa (below 101 the sound gets quieter).",
+		"Проверка гула ламп: подсистема гула [SSlight_hum.times_fired ? "сработала [SSlight_hum.times_fired] раз, последний раз [round((world.time - SSlight_hum.last_fire) / 10)] с назад, играло ламп: [SSlight_hum.lamps_last]" : "ещё НЕ срабатывала"]; ламп в радиусе [NS_LIGHT_HUM_RANGE] клеток: [lamps_in_range] (горит [lamps_on]); ближайшая горящая лампа: [near_text_ru]; настройка «Play ambience»: [ambience ? "включена" : "ВЫКЛЮЧЕНА (из-за неё гула не слышно)"]; слух: [M.get_sound_volume_multiplier() ? "нормальный" : "ГЛУХОЙ"]; давление воздуха здесь: [pressure] кПа (ниже 101 звук тише).")))
 	to_chat(src, SPAN_NOTICE(nsr_tr(
 		"Test sound 1 plays now (plain sound at full volume). Test sound 2 plays in 6 seconds exactly as a lamp plays the hum, from the nearest lit lamp. Tell me which of them you heard.",
 		"Пробный звук 1 играет сейчас (обычный звук на полной громкости). Пробный звук 2 через 6 секунд точно так, как гудит лампа, от ближайшей горящей лампы. Скажите, какие из них слышно.")))
@@ -98,8 +104,3 @@ var/global/datum/light_hum/light_hum_loop
 	sleep(60)
 	if(nearest && !QDELETED(nearest))
 		playsound(nearest, 'sound/machines/lights/buzz2.ogg', NS_LIGHT_HUM_VOLUME, 0, NS_LIGHT_HUM_EXTRARANGE, is_ambiance = 1)
-
-/// Лампа зовёт это при создании: первая запускает общий цикл, остальные ничего не делают.
-/proc/light_hum_ensure()
-	if(!light_hum_loop)
-		light_hum_loop = new /datum/light_hum()
