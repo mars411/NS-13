@@ -359,6 +359,192 @@
 	},
 /turf/simulated/floor/tiled,
 /area/constructionsite)
+"Aa" = (
+/obj/structure/turbine_desk{
+	dir = 2;
+	pixel_y = 6
+	},
+/obj/structure/reactor_part/button/step/ppump{
+	amount = -10;
+	pixel_x = -12;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/step/ppump{
+	amount = -1;
+	pixel_x = -4;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/step/ppump{
+	amount = 1;
+	pixel_x = 4;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/step/ppump{
+	amount = 10;
+	pixel_x = 12;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/toggle/boost{
+	pixel_x = 0;
+	pixel_y = 9
+	},
+/turf/simulated/floor/tiled,
+/area/constructionsite)
+"Ab" = (
+/obj/structure/turbine_desk{
+	dir = 2;
+	pixel_y = 6
+	},
+/obj/structure/reactor_part/button/step/feed{
+	amount = -10;
+	pixel_x = -12;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/step/feed{
+	amount = -1;
+	pixel_x = -4;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/step/feed{
+	amount = 1;
+	pixel_x = 4;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/step/feed{
+	amount = 10;
+	pixel_x = 12;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/toggle/feed_auto{
+	pixel_x = 0;
+	pixel_y = 9
+	},
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled,
+/area/constructionsite)
+"Ac" = (
+/obj/structure/turbine_desk{
+	dir = 2;
+	pixel_y = 6
+	},
+/obj/structure/reactor_part/button/step/heater{
+	amount = -10;
+	pixel_x = -12;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/step/heater{
+	amount = -1;
+	pixel_x = -4;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/step/heater{
+	amount = 1;
+	pixel_x = 4;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/step/heater{
+	amount = 10;
+	pixel_x = 12;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/toggle/pzr_auto{
+	pixel_x = -8;
+	pixel_y = 9
+	},
+/obj/structure/reactor_part/toggle/pzr_relief{
+	pixel_x = 8;
+	pixel_y = 9
+	},
+/turf/simulated/floor/tiled,
+/area/constructionsite)
+"Ad" = (
+/obj/structure/turbine_desk{
+	dir = 2;
+	pixel_y = 6
+	},
+/obj/structure/reactor_part/button/step/spray{
+	amount = -10;
+	pixel_x = -12;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/step/spray{
+	amount = -1;
+	pixel_x = -4;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/step/spray{
+	amount = 1;
+	pixel_x = 4;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/step/spray{
+	amount = 10;
+	pixel_x = 12;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/toggle/pzr_block{
+	pixel_x = 0;
+	pixel_y = 9
+	},
+/turf/simulated/floor/tiled,
+/area/constructionsite)
+"Ae" = (
+/obj/structure/turbine_desk{
+	dir = 2;
+	pixel_y = 6
+	},
+/obj/structure/reactor_part/button/step/makeup{
+	amount = -10;
+	pixel_x = -12;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/step/makeup{
+	amount = -1;
+	pixel_x = -4;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/step/makeup{
+	amount = 1;
+	pixel_x = 4;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/step/makeup{
+	amount = 10;
+	pixel_x = 12;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/toggle/makeup_auto{
+	pixel_x = -8;
+	pixel_y = 9
+	},
+/obj/structure/reactor_part/button/makeup_stop{
+	pixel_x = 8;
+	pixel_y = 9
+	},
+/turf/simulated/floor/tiled,
+/area/constructionsite)
+"Af" = (
+/obj/structure/turbine_desk{
+	dir = 2;
+	pixel_y = 6
+	},
+/obj/structure/reactor_part/toggle/sg_valve{
+	n = 1;
+	pixel_x = -8;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/toggle/sg_valve{
+	n = 2;
+	pixel_x = 8;
+	pixel_y = -2
+	},
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled,
+/area/constructionsite)
 "Bk" = (
 /obj/machinery/rotating_alarm/submarine/reactor{
 	dir = 2
@@ -2096,12 +2282,12 @@ OC
 OC
 OC
 Zq
-Zj
-Ze
+Rq
+Tb
 Bm
 Ze
 Ze
-Ze
+Tc
 Zn
 Zq
 mZ
@@ -2130,7 +2316,7 @@ OC
 OC
 OC
 Zq
-Tc
+Aa
 Ze
 Ze
 Ze
@@ -2164,13 +2350,13 @@ OC
 OC
 OC
 Zq
-Zj
+Ab
 Ze
 Rq
 Ze
 Dw
 Ze
-Ze
+Th
 Zq
 mZ
 cg
@@ -2198,7 +2384,7 @@ OC
 OC
 OC
 Zq
-Th
+Ac
 Ze
 Rw
 Ze
@@ -2232,7 +2418,7 @@ OC
 OC
 OC
 Zq
-Ze
+Ad
 Ze
 Re
 Ze
@@ -2266,7 +2452,7 @@ OC
 OC
 OC
 Zq
-Tb
+Ae
 Ze
 Rr
 Ze
@@ -2300,7 +2486,7 @@ OC
 OC
 OC
 Zq
-Zj
+Af
 Ze
 Rs
 Ze
@@ -2334,7 +2520,7 @@ OC
 OC
 OC
 Zq
-Ze
+Rt
 Bq
 Rt
 Ze

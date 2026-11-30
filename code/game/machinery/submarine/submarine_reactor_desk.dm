@@ -20,7 +20,11 @@
 	(/obj/machinery/computer/submarine_reactor_console/desk), который дисплей создаёт сам на своей плите (прозрачный, не плотный, клики сквозь него проходят).
 	Краткое состояние текстом по-прежнему выдаёт осмотр дисплея вблизи.
 
-	Не сделано: насосы, подпитка, парогенераторы и клапаны физическими кнопками на столе (они пока только в окне), панель и провода, отдельные стержни.
+	Вспомогательный стол (ревизия 50, у северной стены БЩУ): кнопки шага главного насоса, питательного насоса, нагревателей и впрыска компенсатора и насоса подпитки
+	(подтипы /obj/structure/reactor_part/button/step), остановка подпитки, тумблеры форсажа, автоматик питания, давления и подпитки, предохранительного и отсечного клапанов
+	компенсатора, паровых клапанов двух парогенераторов (подтипы /obj/structure/reactor_part/toggle). Действия общие с окном (act_* в ядре).
+
+	Не сделано: уставки автоматик (стержни, давление, подпитка, уровень питания) и стержни по одному только в окне (клик по дисплею), панель и провода стола.
 */
 
 /// Общая основа деталей стола реактора: метка реактора, поиск ядра, подпись на русском, обновление вида по таймеру.
@@ -204,6 +208,89 @@
 	icon_state = "btn_green"
 
 // ----------------------------------------------------------------------------
+// ВСПОМОГАТЕЛЬНЫЙ СТОЛ (ревизия 50): насосы, подпитка, компенсатор давления
+// ----------------------------------------------------------------------------
+
+/// Кнопка шага для агрегатов: главный насос, питательный насос, нагреватели и впрыск компенсатора, насос подпитки.
+/// Шаг (amount, со знаком) задаётся на карте. Зелёная прибавляет, жёлтая убавляет. Действие общее с окном пульта (act_* в ядре).
+/obj/structure/reactor_part/button/step
+	name = "step button"
+	desc = "A button that changes a setting by a fixed step."
+	cooldown = 4
+	icon_state = "btn_amber"
+	var/amount = 1
+	/// Подпись агрегата: для имени кнопки и сообщения при нажатии.
+	var/label = "Setting"
+	var/label_ru = "Параметр"
+
+/obj/structure/reactor_part/button/step/Initialize()
+	. = ..()
+	icon_state = amount > 0 ? "btn_green" : "btn_amber"
+	name = "[uppertext(label)] [amount > 0 ? "+" : ""][amount]% button"
+	ru_desc = "Кнопка шага: [label_ru], [amount > 0 ? "+" : ""][amount] %. Зелёная прибавляет, жёлтая убавляет."
+
+/// Выполнить шаг. Возвращает новое значение в процентах при успехе, иначе null. Язык игрока уже выбран, реактор жив.
+/obj/structure/reactor_part/button/step/proc/do_step(mob/user, obj/machinery/submarine_reactor_core/R)
+	return null
+
+/obj/structure/reactor_part/button/step/press(mob/user, obj/machinery/submarine_reactor_core/R)
+	var/value = do_step(user, R)
+	if(!isnull(value))
+		to_chat(user, SPAN_NOTICE(nsr_tr("[label]: [value] %.", "[label_ru]: [value] %.")))
+
+/obj/structure/reactor_part/button/step/ppump
+	label = "Main coolant pump"
+	label_ru = "Главный насос"
+
+/obj/structure/reactor_part/button/step/ppump/do_step(mob/user, obj/machinery/submarine_reactor_core/R)
+	if(R.act_primary_pump(user, amount))
+		return round(R.primary_pump.speed)
+
+/obj/structure/reactor_part/button/step/feed
+	label = "Feedwater pump"
+	label_ru = "Питательный насос"
+
+/obj/structure/reactor_part/button/step/feed/do_step(mob/user, obj/machinery/submarine_reactor_core/R)
+	if(R.act_feed_pump(user, amount))
+		return round(R.feed_pump.speed)
+
+/obj/structure/reactor_part/button/step/heater
+	label = "Pressurizer heaters"
+	label_ru = "Нагреватели компенсатора"
+
+/obj/structure/reactor_part/button/step/heater/do_step(mob/user, obj/machinery/submarine_reactor_core/R)
+	if(R.act_pzr_manual(user, "heater", amount))
+		return round(R.pressurizer.heater)
+
+/obj/structure/reactor_part/button/step/spray
+	label = "Pressurizer spray"
+	label_ru = "Впрыск компенсатора"
+
+/obj/structure/reactor_part/button/step/spray/do_step(mob/user, obj/machinery/submarine_reactor_core/R)
+	if(R.act_pzr_manual(user, "spray", amount))
+		return round(R.pressurizer.spray)
+
+/// Насос подпитки: от -100 (сброс из контура) до +100 (подача в контур).
+/obj/structure/reactor_part/button/step/makeup
+	label = "Makeup pump"
+	label_ru = "Насос подпитки"
+
+/obj/structure/reactor_part/button/step/makeup/do_step(mob/user, obj/machinery/submarine_reactor_core/R)
+	if(R.act_makeup_move(user, amount))
+		return round(R.makeup_pump.setting)
+
+/// Остановить насос подпитки (красная).
+/obj/structure/reactor_part/button/makeup_stop
+	name = "MAKEUP PUMP STOP button"
+	desc = "A red button. Stops the makeup pump (setting 0). It does nothing while the makeup automation is on."
+	ru_desc = "Красная кнопка. Останавливает насос подпитки (уставка 0). Не действует при включённой автоматике подпитки."
+	icon_state = "btn_red"
+
+/obj/structure/reactor_part/button/makeup_stop/press(mob/user, obj/machinery/submarine_reactor_core/R)
+	if(R.act_makeup_stop(user))
+		to_chat(user, SPAN_NOTICE(nsr_tr("The makeup pump is stopped.", "Насос подпитки остановлен.")))
+
+// ----------------------------------------------------------------------------
 // ТУМБЛЕРЫ (ревизия 39)
 // ----------------------------------------------------------------------------
 
@@ -285,6 +372,100 @@
 
 /obj/structure/reactor_part/toggle/rods_auto/flip(mob/user, obj/machinery/submarine_reactor_core/R)
 	R.toggle_auto_rods(user)
+
+/// Форсаж: вверху включён.
+/obj/structure/reactor_part/toggle/boost
+	name = "OVERDRIVE switch"
+	desc = "A toggle switch. Up means the overdrive is on: more heat from the same rods, a smaller margin. It cannot be switched on while the reactor is damaged or tripped."
+	ru_desc = "Тумблер. Вверху форсаж включён: больше тепла от тех же стержней, меньше запас. Нельзя включить при повреждённом или остановленном реакторе."
+
+/obj/structure/reactor_part/toggle/boost/is_on(obj/machinery/submarine_reactor_core/R)
+	return R.boost
+
+/obj/structure/reactor_part/toggle/boost/flip(mob/user, obj/machinery/submarine_reactor_core/R)
+	R.toggle_boost(user)
+
+/// Автоматика питательного насоса: вверху включена.
+/obj/structure/reactor_part/toggle/feed_auto
+	name = "FEEDWATER AUTOMATION switch"
+	desc = "A toggle switch. Up means the feedwater pump holds the steam generator water level by itself. Switch it off to set the pump speed by hand."
+	ru_desc = "Тумблер. Вверху питательный насос сам держит уровень воды в парогенераторах. Выключите, чтобы задать скорость вручную."
+
+/obj/structure/reactor_part/toggle/feed_auto/is_on(obj/machinery/submarine_reactor_core/R)
+	return R.feed_pump && R.feed_pump.auto
+
+/obj/structure/reactor_part/toggle/feed_auto/flip(mob/user, obj/machinery/submarine_reactor_core/R)
+	R.act_feed_auto(user)
+
+/// Автоматика давления компенсатора: вверху включена.
+/obj/structure/reactor_part/toggle/pzr_auto
+	name = "PRESSURE AUTOMATION switch"
+	desc = "A toggle switch. Up means the pressurizer holds the primary pressure by itself with the heaters and the spray. Switch it off to set them by hand."
+	ru_desc = "Тумблер. Вверху компенсатор сам держит давление первого контура нагревателями и впрыском. Выключите, чтобы задать их вручную."
+
+/obj/structure/reactor_part/toggle/pzr_auto/is_on(obj/machinery/submarine_reactor_core/R)
+	return R.pressurizer && R.pressurizer.auto
+
+/obj/structure/reactor_part/toggle/pzr_auto/flip(mob/user, obj/machinery/submarine_reactor_core/R)
+	R.act_pzr_auto(user)
+
+/// Предохранительный клапан компенсатора, вручную: вверху поднят (стравливает давление).
+/obj/structure/reactor_part/toggle/pzr_relief
+	name = "RELIEF VALVE switch"
+	desc = "A toggle switch. Up means the pressurizer relief valve is lifted by hand and vents the primary circuit. It does not work while the block valve is closed."
+	ru_desc = "Тумблер. Вверху предохранительный клапан компенсатора поднят вручную и стравливает давление первого контура. Не работает при закрытом отсечном клапане."
+
+/obj/structure/reactor_part/toggle/pzr_relief/is_on(obj/machinery/submarine_reactor_core/R)
+	return R.pressurizer && R.pressurizer.relief_manual
+
+/obj/structure/reactor_part/toggle/pzr_relief/flip(mob/user, obj/machinery/submarine_reactor_core/R)
+	R.act_pzr_relief(user)
+
+/// Отсечной клапан предохранительного: вверху открыт, внизу закрыт (клапан отсечён, поднять его нельзя).
+/obj/structure/reactor_part/toggle/pzr_block
+	name = "RELIEF BLOCK VALVE switch"
+	desc = "A toggle switch. Up means the block valve in front of the pressurizer relief valve is open, down means it is closed and the relief valve is isolated."
+	ru_desc = "Тумблер. Вверху отсечной клапан перед предохранительным клапаном компенсатора открыт, внизу закрыт, и предохранительный клапан отсечён."
+
+/obj/structure/reactor_part/toggle/pzr_block/is_on(obj/machinery/submarine_reactor_core/R)
+	return R.pressurizer && !R.pressurizer.block_closed
+
+/obj/structure/reactor_part/toggle/pzr_block/flip(mob/user, obj/machinery/submarine_reactor_core/R)
+	R.act_pzr_block(user)
+
+/// Автоматика подпитки: вверху включена.
+/obj/structure/reactor_part/toggle/makeup_auto
+	name = "MAKEUP AUTOMATION switch"
+	desc = "A toggle switch. Up means the makeup pump holds the primary circuit water level by itself. Switch it off to set the pump by hand."
+	ru_desc = "Тумблер. Вверху насос подпитки сам держит уровень воды первого контура. Выключите, чтобы задать насос вручную."
+
+/obj/structure/reactor_part/toggle/makeup_auto/is_on(obj/machinery/submarine_reactor_core/R)
+	return R.makeup_pump && R.makeup_pump.auto
+
+/obj/structure/reactor_part/toggle/makeup_auto/flip(mob/user, obj/machinery/submarine_reactor_core/R)
+	R.act_makeup_auto(user)
+
+/// Паровой клапан парогенератора с номером n (по порядку у ядра): вверху открыт.
+/obj/structure/reactor_part/toggle/sg_valve
+	name = "STEAM VALVE switch"
+	desc = "A toggle switch. Up means the steam generator steam valve is open, down means it is closed and the generator is cut off from the steam line."
+	ru_desc = "Тумблер. Вверху паровой клапан парогенератора открыт, внизу закрыт и парогенератор отрезан от паровой линии."
+	/// Номер парогенератора по порядку в списке ядра.
+	var/n = 1
+
+/obj/structure/reactor_part/toggle/sg_valve/Initialize()
+	. = ..()
+	name = "STEAM GENERATOR [n] STEAM VALVE switch"
+
+/obj/structure/reactor_part/toggle/sg_valve/is_on(obj/machinery/submarine_reactor_core/R)
+	var/obj/machinery/submarine_steam_generator/G = R.steam_gen_by_number(n)
+	return G && !G.steam_valve_closed
+
+/obj/structure/reactor_part/toggle/sg_valve/flip(mob/user, obj/machinery/submarine_reactor_core/R)
+	if(!R.steam_gen_by_number(n))
+		to_chat(user, SPAN_WARNING(nsr_tr("There is no steam generator [n] on this reactor.", "У этого реактора нет парогенератора [n].")))
+		return
+	R.act_sg_valve(user, n)
 
 // ----------------------------------------------------------------------------
 // ЛАМПЫ

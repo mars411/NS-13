@@ -1026,6 +1026,118 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		return "TWO-CIRCUIT ONLY"
 	return ""
 
+/// Общие действия оператора (ревизия 50). Их зовут и окно пульта (OnTopic консоли), и кнопки со столов БЩУ, поэтому ответы одинаковы.
+/// Язык игрока (nsr_lang_for) уже выбран вызывающим. Возвращают TRUE, если значение действительно изменилось или переключилось.
+/obj/machinery/submarine_reactor_core/proc/act_primary_pump(mob/user, amount)
+	if(!primary_pump)
+		to_chat(user, SPAN_WARNING(nsr_tr("No main coolant pump is connected.", "Главный циркуляционный насос не подключён.")))
+	else if(primary_pump.seized)
+		to_chat(user, SPAN_WARNING(nsr_tr("The main coolant pump rotor is jammed. The bearings have to be replaced on site.", "Ротор главного насоса заклинило. Подшипники нужно заменить на месте.")))
+	else if(amount in list(-10, -1, 1, 10))
+		primary_pump.speed = clamp(primary_pump.speed + amount, 0, 100)
+		return TRUE
+	return FALSE
+
+/obj/machinery/submarine_reactor_core/proc/act_feed_pump(mob/user, amount)
+	if(!feed_pump)
+		to_chat(user, SPAN_WARNING(nsr_tr("No feedwater pump is connected.", "Питательный насос не подключён.")))
+	else if(feed_pump.auto)
+		to_chat(user, SPAN_WARNING(nsr_tr("The pump is in automatic mode. Switch the automation off to set its speed by hand.", "Насос в автоматическом режиме. Выключите автоматику, чтобы задать скорость вручную.")))
+	else if(amount in list(-10, -1, 1, 10))
+		feed_pump.speed = clamp(feed_pump.speed + amount, 0, 100)
+		return TRUE
+	return FALSE
+
+/obj/machinery/submarine_reactor_core/proc/act_feed_auto(mob/user)
+	if(!feed_pump)
+		to_chat(user, SPAN_WARNING(nsr_tr("No feedwater pump is connected.", "Питательный насос не подключён.")))
+		return FALSE
+	feed_pump.toggle_auto(user)
+	return TRUE
+
+/// what: "heater" (нагреватели компенсатора) или "spray" (впрыск).
+/obj/machinery/submarine_reactor_core/proc/act_pzr_manual(mob/user, what, amount)
+	if(!pressurizer)
+		to_chat(user, SPAN_WARNING(nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён.")))
+	else if(pressurizer.auto)
+		to_chat(user, SPAN_WARNING(nsr_tr("The pressure automation is on. Switch it off to set the heaters and the spray by hand.", "Включена автоматика давления. Выключите её, чтобы задать нагреватели и впрыск вручную.")))
+	else if(amount in list(-10, -1, 1, 10))
+		if(what == "heater")
+			pressurizer.heater = clamp(pressurizer.heater + amount, 0, 100)
+		else
+			pressurizer.spray = clamp(pressurizer.spray + amount, 0, 100)
+		return TRUE
+	return FALSE
+
+/obj/machinery/submarine_reactor_core/proc/act_pzr_auto(mob/user)
+	if(!pressurizer)
+		to_chat(user, SPAN_WARNING(nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён.")))
+		return FALSE
+	pressurizer.toggle_auto(user)
+	return TRUE
+
+/obj/machinery/submarine_reactor_core/proc/act_pzr_relief(mob/user)
+	if(!pressurizer)
+		to_chat(user, SPAN_WARNING(nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён.")))
+	else if(pressurizer.block_closed)
+		to_chat(user, SPAN_WARNING(nsr_tr("The relief valve is isolated by its block valve.", "Предохранительный клапан отсечён своим отсечным клапаном.")))
+	else
+		pressurizer.relief_manual = !pressurizer.relief_manual
+		return TRUE
+	return FALSE
+
+/obj/machinery/submarine_reactor_core/proc/act_pzr_block(mob/user)
+	if(!pressurizer)
+		to_chat(user, SPAN_WARNING(nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён.")))
+		return FALSE
+	pressurizer.block_closed = !pressurizer.block_closed
+	if(pressurizer.block_closed)
+		pressurizer.relief_manual = FALSE
+	return TRUE
+
+/obj/machinery/submarine_reactor_core/proc/act_makeup_move(mob/user, amount)
+	if(!makeup_pump)
+		to_chat(user, SPAN_WARNING(nsr_tr("No makeup pump is connected.", "Насос подпитки не подключён.")))
+	else if(makeup_pump.auto)
+		to_chat(user, SPAN_WARNING(nsr_tr("The makeup automation is on. Switch it off to set the pump by hand.", "Включена автоматика подпитки. Выключите её, чтобы задать насос вручную.")))
+	else if(amount in list(-10, -1, 1, 10))
+		makeup_pump.setting = clamp(makeup_pump.setting + amount, -100, 100)
+		return TRUE
+	return FALSE
+
+/obj/machinery/submarine_reactor_core/proc/act_makeup_stop(mob/user)
+	if(makeup_pump && makeup_pump.auto)
+		to_chat(user, SPAN_WARNING(nsr_tr("The makeup automation is on. Switch it off to set the pump by hand.", "Включена автоматика подпитки. Выключите её, чтобы задать насос вручную.")))
+	else if(makeup_pump)
+		makeup_pump.setting = 0
+		return TRUE
+	return FALSE
+
+/obj/machinery/submarine_reactor_core/proc/act_makeup_auto(mob/user)
+	if(!makeup_pump)
+		to_chat(user, SPAN_WARNING(nsr_tr("No makeup pump is connected.", "Насос подпитки не подключён.")))
+		return FALSE
+	makeup_pump.toggle_auto(user)
+	return TRUE
+
+/// n считается по порядку в steam_gens. Возвращает парогенератор с этим номером или null.
+/obj/machinery/submarine_reactor_core/proc/steam_gen_by_number(n)
+	var/count = 0
+	for(var/obj/machinery/submarine_steam_generator/G in steam_gens)
+		count++
+		if(count == n)
+			return G
+
+/obj/machinery/submarine_reactor_core/proc/act_sg_valve(mob/user, n)
+	var/obj/machinery/submarine_steam_generator/target_sg = steam_gen_by_number(n)
+	if(!target_sg)
+		return FALSE
+	if(target_sg.ruptured)
+		to_chat(user, SPAN_WARNING(nsr_tr("The steam generator is ruptured.", "Парогенератор разорван.")))
+		return FALSE
+	target_sg.set_steam_valve(!target_sg.steam_valve_closed)
+	return TRUE
+
 /// Включает и выключает форсаж. Включать можно только при исправном реакторе в режиме двух контуров, выключить можно всегда.
 /obj/machinery/submarine_reactor_core/proc/toggle_boost(mob/user)
 	if(!boost)
@@ -2672,73 +2784,27 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 			else
 				R.adjust_rod(rod, rod_amount)
 		if("pump_move")
-			var/pump_amount = text2num(href_list["amount"])
-			if(!R.feed_pump)
-				to_chat(user, SPAN_WARNING(nsr_tr("No feedwater pump is connected.", "Питательный насос не подключён.")))
-			else if(R.feed_pump.auto)
-				to_chat(user, SPAN_WARNING(nsr_tr("The pump is in automatic mode. Switch the automation off to set its speed by hand.", "Насос в автоматическом режиме. Выключите автоматику, чтобы задать скорость вручную.")))
-			else if(pump_amount in list(-10, -1, 1, 10))
-				R.feed_pump.speed = clamp(R.feed_pump.speed + pump_amount, 0, 100)
+			R.act_feed_pump(user, text2num(href_list["amount"]))
 		if("ppump_move")
-			var/pp_amount = text2num(href_list["amount"])
-			if(!R.primary_pump)
-				to_chat(user, SPAN_WARNING(nsr_tr("No main coolant pump is connected.", "Главный циркуляционный насос не подключён.")))
-			else if(R.primary_pump.seized)
-				to_chat(user, SPAN_WARNING(nsr_tr("The main coolant pump rotor is jammed. The bearings have to be replaced on site.", "Ротор главного насоса заклинило. Подшипники нужно заменить на месте.")))
-			else if(pp_amount in list(-10, -1, 1, 10))
-				R.primary_pump.speed = clamp(R.primary_pump.speed + pp_amount, 0, 100)
+			R.act_primary_pump(user, text2num(href_list["amount"]))
 		if("pzr_heater", "pzr_spray")
-			var/pz_amount = text2num(href_list["amount"])
-			if(!R.pressurizer)
-				to_chat(user, SPAN_WARNING(nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён.")))
-			else if(R.pressurizer.auto)
-				to_chat(user, SPAN_WARNING(nsr_tr("The pressure automation is on. Switch it off to set the heaters and the spray by hand.", "Включена автоматика давления. Выключите её, чтобы задать нагреватели и впрыск вручную.")))
-			else if(pz_amount in list(-10, -1, 1, 10))
-				if(action == "pzr_heater")
-					R.pressurizer.heater = clamp(R.pressurizer.heater + pz_amount, 0, 100)
-				else
-					R.pressurizer.spray = clamp(R.pressurizer.spray + pz_amount, 0, 100)
+			R.act_pzr_manual(user, action == "pzr_heater" ? "heater" : "spray", text2num(href_list["amount"]))
 		if("pzr_auto")
-			if(!R.pressurizer)
-				to_chat(user, SPAN_WARNING(nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён.")))
-			else
-				R.pressurizer.toggle_auto(user)
+			R.act_pzr_auto(user)
 		if("pzr_set")
 			var/set_amount = text2num(href_list["amount"])
 			if(R.pressurizer && (set_amount in list(-5, -1, 1, 5)))
 				R.pressurizer.setpoint = clamp(R.pressurizer.setpoint + set_amount, NSR_PZR_SET_MIN, NSR_PZR_SET_MAX)
 		if("pzr_relief")
-			if(!R.pressurizer)
-				to_chat(user, SPAN_WARNING(nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён.")))
-			else if(R.pressurizer.block_closed)
-				to_chat(user, SPAN_WARNING(nsr_tr("The relief valve is isolated by its block valve.", "Предохранительный клапан отсечён своим отсечным клапаном.")))
-			else
-				R.pressurizer.relief_manual = !R.pressurizer.relief_manual
+			R.act_pzr_relief(user)
 		if("pzr_block")
-			if(!R.pressurizer)
-				to_chat(user, SPAN_WARNING(nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён.")))
-			else
-				R.pressurizer.block_closed = !R.pressurizer.block_closed
-				if(R.pressurizer.block_closed)
-					R.pressurizer.relief_manual = FALSE
+			R.act_pzr_block(user)
 		if("makeup_move")
-			var/mk_amount = text2num(href_list["amount"])
-			if(!R.makeup_pump)
-				to_chat(user, SPAN_WARNING(nsr_tr("No makeup pump is connected.", "Насос подпитки не подключён.")))
-			else if(R.makeup_pump.auto)
-				to_chat(user, SPAN_WARNING(nsr_tr("The makeup automation is on. Switch it off to set the pump by hand.", "Включена автоматика подпитки. Выключите её, чтобы задать насос вручную.")))
-			else if(mk_amount in list(-10, -1, 1, 10))
-				R.makeup_pump.setting = clamp(R.makeup_pump.setting + mk_amount, -100, 100)
+			R.act_makeup_move(user, text2num(href_list["amount"]))
 		if("makeup_stop")
-			if(R.makeup_pump && R.makeup_pump.auto)
-				to_chat(user, SPAN_WARNING(nsr_tr("The makeup automation is on. Switch it off to set the pump by hand.", "Включена автоматика подпитки. Выключите её, чтобы задать насос вручную.")))
-			else if(R.makeup_pump)
-				R.makeup_pump.setting = 0
+			R.act_makeup_stop(user)
 		if("makeup_auto")
-			if(!R.makeup_pump)
-				to_chat(user, SPAN_WARNING(nsr_tr("No makeup pump is connected.", "Насос подпитки не подключён.")))
-			else
-				R.makeup_pump.toggle_auto(user)
+			R.act_makeup_auto(user)
 		if("makeup_auto_set")
 			var/mk_set_amount = text2num(href_list["amount"])
 			if(R.makeup_pump && (mk_set_amount in list(-5, -1, 1, 5)))
@@ -2754,10 +2820,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		if("rps_toggle")
 			R.act_rps_toggle(user)
 		if("pump_auto")
-			if(!R.feed_pump)
-				to_chat(user, SPAN_WARNING(nsr_tr("No feedwater pump is connected.", "Питательный насос не подключён.")))
-			else
-				R.feed_pump.toggle_auto(user)
+			R.act_feed_auto(user)
 		if("pump_auto_set")
 			var/level_amount = text2num(href_list["amount"])
 			if(R.feed_pump && (level_amount in list(-5, -1, 1, 5)))
@@ -2777,20 +2840,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		if("alarm_mute")
 			R.act_alarm_mute(user)
 		if("sg_valve")
-			var/sg_n = text2num(href_list["n"])
-			var/obj/machinery/submarine_steam_generator/target_sg
-			var/sg_count = 0
-			for(var/obj/machinery/submarine_steam_generator/G in R.steam_gens)
-				sg_count++
-				if(sg_count == sg_n)
-					target_sg = G
-					break
-			if(!target_sg)
-				return TOPIC_HANDLED
-			if(target_sg.ruptured)
-				to_chat(user, SPAN_WARNING(nsr_tr("The steam generator is ruptured.", "Парогенератор разорван.")))
-			else
-				target_sg.set_steam_valve(!target_sg.steam_valve_closed)
+			R.act_sg_valve(user, text2num(href_list["n"]))
 		if("scram")
 			R.scram()
 		if("reset")
