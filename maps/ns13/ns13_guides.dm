@@ -16,7 +16,7 @@
 	name = "deck 3: start-up"
 	info = {"\[large\]\[b\]Reactor: start-up\[/b\]\[/large\]
 \[hr\]
-0. If the boat is dark, start with emergency power: the generator room is south of the main corridor (see the paper on its table). The whole start-up chain needs about 28 kW, so one generator at output 2 is enough.
+0. If the boat is dark, start with emergency power: the generator room is south of the main corridor (see the paper on its table). The whole start-up chain needs about 28 kW, so one generator at output 2 is enough. The four lead battery banks in the battery bay (west end of the corridor) start half charged and carry the grid for a while by themselves; once the turbine generator runs they charge back up.
 1. Click the small display on the first slab of the reactor desk in the control room: it opens the reactor panel window (all gauges, pumps, rods).
 2. Set the feedwater pump to about 100%. It fills the two steam generators with water. The pump needs power from the APC.
 3. Check that the main coolant pump runs (primary flow 100%). It drives the reactor water through the steam generators. If it is stopped, raise its speed.
@@ -88,8 +88,8 @@ Overfill the primary circuit with the makeup pump and the vessel bursts. If the 
 \[hr\]
 1. Bring the reactor up first: rods at about 40-60%, the feedwater pump running. The steam comes through the gap in the east wall.
 2. Click a turbine panel (one stands next to the reactor panel in the control room, one here in the turbine hall). Keep the speed governor ON at 7500 rpm: it opens the admission valve slowly by itself.
-3. Watch the shaft speed. At 5000-10000 rpm the governor connects the generator by itself after 5 s (with the governor off, click Close breaker yourself): the generator now feeds the test load bank.
-4. Touch the load bank to change the load from 0 to 200 kW. The generator follows the load; the rods decide how much power the plant can make, about 2.4 kW per 1% of rods.
+3. Watch the shaft speed. At 5000-10000 rpm the governor connects the generator by itself after 5 s (with the governor off, click Close breaker yourself): the generator now feeds the boat grid, the battery banks and the test load bank.
+4. The generator follows the whole grid load: the boat, the batteries charging (up to 100 kW) and the test load bank, which you can step from 0 to 200 kW by touching it. The rods decide how much power the plant can make, about 2.4 kW per 1% of rods.
 5. The red relief valve dumps steam straight to the condenser above 40 bar. Touch it to lock it shut.
 6. The stop valve slams shut by itself at 11000 rpm. It can be reset only below 6000 rpm.
 7. The autolathe in the south-west corner makes turbine blades from steel (two stacks of steel lie on the table beside it, spare blades on the other table). The blade service procedure is described on the turbine panel."}
@@ -110,13 +110,16 @@ Dropping the load with the governor OFF can do exactly that. Lock the relief val
 3. The generators feed the main cable run along the corridor and through it the APC of every room. The cables run under the floor plates, under the doors too.
 4. The reactor start-up chain needs about 28 kW: the main pump 8, the feedwater pump 5, the pressurizer heaters 12, the makeup pump 3. One generator at output 2 covers it, the lights and the rest of the boat need more.
 5. A sheet lasts about 96 s at output 1, half of that at output 2: the loaded stack runs about 40 minutes. Load more sheets in time.
-6. The turbine generator feeds only the load bank in the turbine hall for now. Linking it to the boat grid comes with the battery stage."}
+6. The turbine generator is on the same grid as the generators, the APCs and the battery banks. Once it runs, it covers the boat and charges the batteries, so the emergency generators can be switched off."}
 
 /obj/item/paper/ns13/battery
 	name = "deck 3: battery bay"
-	info = {"\[large\]\[b\]Battery bay (placeholder)\[/b\]\[/large\]
+	info = {"\[large\]\[b\]Battery bay\[/b\]\[/large\]
 \[hr\]
-The lead-acid battery banks go here, far from the reactor. The crates stand in for them until the battery stage is built."}
+1. Four lead battery banks stand along the north wall, far from the reactor (the crates along the south wall are placeholders for the rest). Each holds 3 kWh and starts half charged: together about 6 kWh, a few minutes of the boat's whole load.
+2. The banks sit on the main grid. They charge from whatever the generators make beyond the load (up to 25 kW each) and give current back, up to 100 kW each, when the generators cannot keep up. With the reactor down and the emergency generators off, they run dry.
+3. Click a bank to open its window: it shows the charge and lets you set the charge and discharge rates or switch either off. Examine it for a quick charge reading.
+4. A bank that runs dry does not stop the plant by itself, but the APC of every room then lives on the generators alone."}
 
 /obj/item/paper/ns13/algae
 	name = "deck 3: algae bay"
