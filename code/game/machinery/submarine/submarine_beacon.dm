@@ -6,7 +6,7 @@
 	(у реактора это заглушка сигнала, у турбины подтверждение плиток табло): лампа продолжает гореть до конца аварии.
 	Лампе не нужно питание: это аварийная лампа с автономной подсветкой. Ставится на карте на пол у стены, dir как у стоковой лампы
 	(лампа смотрит в сторону dir, висит на противоположной стене). Реактор находится по reactor_id, турбина по turbine_id.
-	Спрайт и звук временные (стоковые).
+	Спрайт временный (стоковый). Сирены (ревизия 52): реакторная клаксон, турбинная три гудка, из NuPhase-2026.
 */
 
 /obj/machinery/rotating_alarm/submarine
@@ -83,6 +83,6 @@
 			else
 				set_on()
 	if(horn && !horn_token)
-		horn_token = GLOB.sound_player.PlayLoopingSound(src, "nsb_\ref[src]", NS_SND_BEACON_HORN, volume = 40, range = 10, falloff = 3, prefer_mute = TRUE)
+		horn_token = GLOB.sound_player.PlayLoopingSound(src, "nsb_\ref[src]", (watch == "turbine") ? NS_SND_BEACON_HORN_TURBINE : NS_SND_BEACON_HORN_REACTOR, volume = 40, range = 10, falloff = 3, prefer_mute = TRUE)
 	else if(!horn && horn_token)
 		QDEL_NULL(horn_token)

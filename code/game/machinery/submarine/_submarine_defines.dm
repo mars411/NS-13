@@ -7,8 +7,10 @@
 // Тревоги и защиты
 #define NS_SND_ALARM_WARN       'sound/machines/submarine/ann_soft.ogg'    // реактор: тревога первой ступени
 #define NS_SND_ALARM_CRIT       'sound/machines/submarine/ann_crit.ogg'    // реактор: критическая тревога (повторяется)
+#define NS_SND_ALARM_PRESSURE   'sound/machines/submarine/overpressure_overheat.ogg' // реактор: тревога по давлению или температуре (вместо ann_soft, на критической ступени вслед за ann_crit)
 #define NS_SND_SCRAM            'sound/machines/buzz-two.ogg'              // стержни сброшены
 #define NS_SND_TRIP             'sound/machines/warning-buzzer.ogg'        // сработала защита, поломка, разрушение
+#define NS_SND_DENIED           'sound/machines/submarine/denial.ogg'      // кнопка или тумблер стола отказали (автоматика включена, насос заклинило и т.п.)
 // Турбина
 #define NS_SND_TURBINE_START    'sound/machines/submarine/turbine_start.ogg' // раскрутка (один раз при разгоне)
 #define NS_SND_TURBINE_LOOP     'sound/machines/submarine/turbine_loop.ogg'  // гул работы (петля, громкость по оборотам)
@@ -20,12 +22,14 @@
 #define NS_SND_PUMP_LOOP        'sound/machines/pump.ogg'
 #define NS_SND_HATCH_OPEN       'sound/machines/blastdoor_open.ogg'
 #define NS_SND_HATCH_CLOSE      'sound/machines/blastdoor_close.ogg'
+#define NS_SND_HATCH_BLOCKED    'sound/machines/submarine/buzzer.ogg'      // гермодверь не двигается (в проёме кто-то стоит)
 #define NS_SND_WRENCH           'sound/items/Ratchet.ogg'
 #define NS_SND_WELD             'sound/items/Welder.ogg'
 #define NS_SND_BUILT            'sound/items/Deconstruct.ogg'              // что-то собрано, починено
 #define NS_SND_RELIEF           'sound/machines/hiss.ogg'                  // предохранительный клапан компенсатора открылся
 #define NS_SND_SPARKS           'sound/effects/sparks4.ogg'
-#define NS_SND_BEACON_HORN      'sound/obj/machinery/rotating_alarm/supermatter.ogg' // сирена маяка тревог, временно сирена суперматерии из стока (зацикленная)
+#define NS_SND_BEACON_HORN_REACTOR 'sound/machines/submarine/foklaxonb.ogg' // сирена маяка реактора: клаксон (зацикленная, звучит при красной тревоге, пока не подтверждена)
+#define NS_SND_BEACON_HORN_TURBINE 'sound/machines/submarine/evac.ogg'      // сирена маяка турбины: три коротких гудка, чтобы в БЩУ отличать от реакторной (зацикленная)
 
 // Язык голосовых оповещений (см. submarine_announce.dm): личная настройка игрока, та же, что у окон пультов (nsr_lang_pref, по умолчанию NSR_LANG_DEFAULT).
 #define NS_ANNOUNCE_LANG_RU "ru"
@@ -327,6 +331,8 @@
 #define NSR_PIPING_LINK_RANGE     7      // радиус поиска питательного насоса, входного и парового порта от ядра, тайлов (ревизия 46: зал стал шире)
 #define NSR_CASING_TIME           (3 SECONDS)
 #define NSR_ALARM_REPEAT          (6 SECONDS)
+/// Через сколько после ann_crit звучит сигнал давления или температуры (длина ann_crit 1,25 с).
+#define NSR_ALARM_FOLLOWUP        14
 
 // Провода пульта турбины (ревизия 33): биты для /datum/wires/submarine_turbine_console
 #define NST_WIRE_ACCESS           1      // кардридер: оборвать = доступ не проверяется, импульс = 30 секунд подходит любая карта

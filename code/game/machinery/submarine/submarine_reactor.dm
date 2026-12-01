@@ -1026,13 +1026,20 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		return "TWO-CIRCUIT ONLY"
 	return ""
 
+/// Отказ действия оператора (ревизия 52): предупреждение в чат и короткий сигнал отказа там, где стоит игрок (стол или окно пульта). Игрока может не быть (вызов из кода).
+/obj/machinery/submarine_reactor_core/proc/refuse(mob/user, message)
+	if(!user)
+		return
+	to_chat(user, SPAN_WARNING(message))
+	playsound(get_turf(user), NS_SND_DENIED, 35, FALSE)
+
 /// Общие действия оператора (ревизия 50). Их зовут и окно пульта (OnTopic консоли), и кнопки со столов БЩУ, поэтому ответы одинаковы.
 /// Язык игрока (nsr_lang_for) уже выбран вызывающим. Возвращают TRUE, если значение действительно изменилось или переключилось.
 /obj/machinery/submarine_reactor_core/proc/act_primary_pump(mob/user, amount)
 	if(!primary_pump)
-		to_chat(user, SPAN_WARNING(nsr_tr("No main coolant pump is connected.", "Главный циркуляционный насос не подключён.")))
+		refuse(user, nsr_tr("No main coolant pump is connected.", "Главный циркуляционный насос не подключён."))
 	else if(primary_pump.seized)
-		to_chat(user, SPAN_WARNING(nsr_tr("The main coolant pump rotor is jammed. The bearings have to be replaced on site.", "Ротор главного насоса заклинило. Подшипники нужно заменить на месте.")))
+		refuse(user, nsr_tr("The main coolant pump rotor is jammed. The bearings have to be replaced on site.", "Ротор главного насоса заклинило. Подшипники нужно заменить на месте."))
 	else if(amount in list(-10, -1, 1, 10))
 		primary_pump.speed = clamp(primary_pump.speed + amount, 0, 100)
 		return TRUE
@@ -1040,9 +1047,9 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 
 /obj/machinery/submarine_reactor_core/proc/act_feed_pump(mob/user, amount)
 	if(!feed_pump)
-		to_chat(user, SPAN_WARNING(nsr_tr("No feedwater pump is connected.", "Питательный насос не подключён.")))
+		refuse(user, nsr_tr("No feedwater pump is connected.", "Питательный насос не подключён."))
 	else if(feed_pump.auto)
-		to_chat(user, SPAN_WARNING(nsr_tr("The pump is in automatic mode. Switch the automation off to set its speed by hand.", "Насос в автоматическом режиме. Выключите автоматику, чтобы задать скорость вручную.")))
+		refuse(user, nsr_tr("The pump is in automatic mode. Switch the automation off to set its speed by hand.", "Насос в автоматическом режиме. Выключите автоматику, чтобы задать скорость вручную."))
 	else if(amount in list(-10, -1, 1, 10))
 		feed_pump.speed = clamp(feed_pump.speed + amount, 0, 100)
 		return TRUE
@@ -1050,7 +1057,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 
 /obj/machinery/submarine_reactor_core/proc/act_feed_auto(mob/user)
 	if(!feed_pump)
-		to_chat(user, SPAN_WARNING(nsr_tr("No feedwater pump is connected.", "Питательный насос не подключён.")))
+		refuse(user, nsr_tr("No feedwater pump is connected.", "Питательный насос не подключён."))
 		return FALSE
 	feed_pump.toggle_auto(user)
 	return TRUE
@@ -1058,9 +1065,9 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /// what: "heater" (нагреватели компенсатора) или "spray" (впрыск).
 /obj/machinery/submarine_reactor_core/proc/act_pzr_manual(mob/user, what, amount)
 	if(!pressurizer)
-		to_chat(user, SPAN_WARNING(nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён.")))
+		refuse(user, nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён."))
 	else if(pressurizer.auto)
-		to_chat(user, SPAN_WARNING(nsr_tr("The pressure automation is on. Switch it off to set the heaters and the spray by hand.", "Включена автоматика давления. Выключите её, чтобы задать нагреватели и впрыск вручную.")))
+		refuse(user, nsr_tr("The pressure automation is on. Switch it off to set the heaters and the spray by hand.", "Включена автоматика давления. Выключите её, чтобы задать нагреватели и впрыск вручную."))
 	else if(amount in list(-10, -1, 1, 10))
 		if(what == "heater")
 			pressurizer.heater = clamp(pressurizer.heater + amount, 0, 100)
@@ -1071,16 +1078,16 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 
 /obj/machinery/submarine_reactor_core/proc/act_pzr_auto(mob/user)
 	if(!pressurizer)
-		to_chat(user, SPAN_WARNING(nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён.")))
+		refuse(user, nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён."))
 		return FALSE
 	pressurizer.toggle_auto(user)
 	return TRUE
 
 /obj/machinery/submarine_reactor_core/proc/act_pzr_relief(mob/user)
 	if(!pressurizer)
-		to_chat(user, SPAN_WARNING(nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён.")))
+		refuse(user, nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён."))
 	else if(pressurizer.block_closed)
-		to_chat(user, SPAN_WARNING(nsr_tr("The relief valve is isolated by its block valve.", "Предохранительный клапан отсечён своим отсечным клапаном.")))
+		refuse(user, nsr_tr("The relief valve is isolated by its block valve.", "Предохранительный клапан отсечён своим отсечным клапаном."))
 	else
 		pressurizer.relief_manual = !pressurizer.relief_manual
 		return TRUE
@@ -1088,7 +1095,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 
 /obj/machinery/submarine_reactor_core/proc/act_pzr_block(mob/user)
 	if(!pressurizer)
-		to_chat(user, SPAN_WARNING(nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён.")))
+		refuse(user, nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён."))
 		return FALSE
 	pressurizer.block_closed = !pressurizer.block_closed
 	if(pressurizer.block_closed)
@@ -1097,9 +1104,9 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 
 /obj/machinery/submarine_reactor_core/proc/act_makeup_move(mob/user, amount)
 	if(!makeup_pump)
-		to_chat(user, SPAN_WARNING(nsr_tr("No makeup pump is connected.", "Насос подпитки не подключён.")))
+		refuse(user, nsr_tr("No makeup pump is connected.", "Насос подпитки не подключён."))
 	else if(makeup_pump.auto)
-		to_chat(user, SPAN_WARNING(nsr_tr("The makeup automation is on. Switch it off to set the pump by hand.", "Включена автоматика подпитки. Выключите её, чтобы задать насос вручную.")))
+		refuse(user, nsr_tr("The makeup automation is on. Switch it off to set the pump by hand.", "Включена автоматика подпитки. Выключите её, чтобы задать насос вручную."))
 	else if(amount in list(-10, -1, 1, 10))
 		makeup_pump.setting = clamp(makeup_pump.setting + amount, -100, 100)
 		return TRUE
@@ -1107,7 +1114,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 
 /obj/machinery/submarine_reactor_core/proc/act_makeup_stop(mob/user)
 	if(makeup_pump && makeup_pump.auto)
-		to_chat(user, SPAN_WARNING(nsr_tr("The makeup automation is on. Switch it off to set the pump by hand.", "Включена автоматика подпитки. Выключите её, чтобы задать насос вручную.")))
+		refuse(user, nsr_tr("The makeup automation is on. Switch it off to set the pump by hand.", "Включена автоматика подпитки. Выключите её, чтобы задать насос вручную."))
 	else if(makeup_pump)
 		makeup_pump.setting = 0
 		return TRUE
@@ -1115,7 +1122,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 
 /obj/machinery/submarine_reactor_core/proc/act_makeup_auto(mob/user)
 	if(!makeup_pump)
-		to_chat(user, SPAN_WARNING(nsr_tr("No makeup pump is connected.", "Насос подпитки не подключён.")))
+		refuse(user, nsr_tr("No makeup pump is connected.", "Насос подпитки не подключён."))
 		return FALSE
 	makeup_pump.toggle_auto(user)
 	return TRUE
@@ -1133,7 +1140,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	if(!target_sg)
 		return FALSE
 	if(target_sg.ruptured)
-		to_chat(user, SPAN_WARNING(nsr_tr("The steam generator is ruptured.", "Парогенератор разорван.")))
+		refuse(user, nsr_tr("The steam generator is ruptured.", "Парогенератор разорван."))
 		return FALSE
 	target_sg.set_steam_valve(!target_sg.steam_valve_closed)
 	return TRUE
@@ -1144,7 +1151,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		var/why = boost_block_reason()
 		if(why)
 			if(user)
-				to_chat(user, SPAN_WARNING(nsr_tr("Overdrive cannot be switched on: [lowertext(why)].", "Форсаж нельзя включить: [nsr_ru(why)].")))
+				refuse(user, nsr_tr("Overdrive cannot be switched on: [lowertext(why)].", "Форсаж нельзя включить: [nsr_ru(why)]."))
 			return
 	boost = !boost
 	if(user)
@@ -1630,11 +1637,11 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /obj/machinery/submarine_reactor_core/proc/act_rods_move(mob/user, amount)
 	if(scrammed)
 		if(user)
-			to_chat(user, SPAN_WARNING(nsr_tr("The control rods are locked by SCRAM. Reset it first.", "Стержни СУЗ заперты SCRAM. Сначала сбросьте его.")))
+			refuse(user, nsr_tr("The control rods are locked by SCRAM. Reset it first.", "Стержни СУЗ заперты SCRAM. Сначала сбросьте его."))
 		return FALSE
 	if(auto_rods)
 		if(user)
-			to_chat(user, SPAN_WARNING(nsr_tr("The rod automation is on. Switch it off to move the rods by hand.", "Включена автоматика стержней. Выключите её, чтобы двигать стержни вручную.")))
+			refuse(user, nsr_tr("The rod automation is on. Switch it off to move the rods by hand.", "Включена автоматика стержней. Выключите её, чтобы двигать стержни вручную."))
 		return FALSE
 	adjust_rods(amount)
 	return TRUE
@@ -1654,7 +1661,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	var/block_text = reset_block_reason()
 	if(block_text)
 		if(user)
-			to_chat(user, SPAN_WARNING(nsr_tr("Cannot reset SCRAM: [block_text].", "Нельзя сбросить SCRAM: [block_text].")))
+			refuse(user, nsr_tr("Cannot reset SCRAM: [block_text].", "Нельзя сбросить SCRAM: [block_text]."))
 		return
 	reset_scram()
 
@@ -1689,12 +1696,25 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		else if(new_level > alarm_mute_level)
 			alarm_mute_level = 0
 	var/muted = alarm_mute_level > 0
+	// Тревога по давлению или температуре (пар, ядро, первичный контур) звучит своим сигналом, чтобы оператор слышал класс аварии: остальные звучат прежним.
+	var/thermal = new_level > 0 && max(tiles["temp"], tiles["steam"], tiles["ppress_hi"]) >= new_level
 	if(new_level > alarm_level && !muted)
-		sound_alarm(NS_SND_ALARM_WARN, 60, TRUE)
+		if(thermal)
+			sound_alarm(NS_SND_ALARM_PRESSURE, 75, TRUE)
+		else
+			sound_alarm(NS_SND_ALARM_WARN, 60, TRUE)
 	if(new_level >= 2 && !muted && world.time >= next_alarm_time)
 		sound_alarm(NS_SND_ALARM_CRIT, 70)
+		if(thermal)
+			addtimer(new Callback(src, PROC_REF(pressure_alarm_followup)), NSR_ALARM_FOLLOWUP)
 		next_alarm_time = world.time + NSR_ALARM_REPEAT
 	alarm_level = new_level
+
+/// Сигнал давления или температуры вслед за ann_crit на критической ступени. Если за это время тревогу заглушили или она прошла, молчит.
+/obj/machinery/submarine_reactor_core/proc/pressure_alarm_followup()
+	if(QDELETED(src) || alarm_mute_level || alarm_level < 2)
+		return
+	sound_alarm(NS_SND_ALARM_PRESSURE, 75)
 
 /// Сигнал тревоги звучит на пультах БЩУ этого реактора, а не у самого реактора.
 /// Если у реактора нет ни одного пульта, сигнал звучит у ядра, чтобы авария не прошла молча.

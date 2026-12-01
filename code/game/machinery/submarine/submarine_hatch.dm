@@ -79,6 +79,7 @@
 	var/was_dense = density
 	if(!was_dense && (locate(/mob/living) in loc))
 		to_chat(user, SPAN_WARNING(nsr_trf(user, "Something is in the way of \the [src].", "Что-то мешает [src].")))
+		playsound(src, NS_SND_HATCH_BLOCKED, 50, TRUE)
 		return
 	user.nsr_visible(
 		SPAN_NOTICE("\The [user] starts turning the wheel of \the [src]."), SPAN_NOTICE("[user] начинает вращать штурвал [src]."),
