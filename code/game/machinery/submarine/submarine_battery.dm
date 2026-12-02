@@ -14,6 +14,10 @@
 /obj/machinery/power/smes/buildable/preset/submarine_battery
 	name = "lead battery bank"
 	desc = "A rack of lead-acid cells in a sealed steel case: the submarine's energy reserve. The generator charges it, and it feeds the grid when the generator cannot keep up."
+	// Ревизия 53: окно и справка без «SMES» (окно берёт заголовок из ui_title, справка из machine_name и machine_desc).
+	ui_title = "Lead Battery Bank"
+	machine_name = "lead battery bank"
+	machine_desc = "A rack of lead-acid cells that stores the submarine's energy. It charges from the generator's surplus and feeds the grid when the generator cannot keep up; the charge and discharge rates are set in its window."
 	// Временно: корпус накопителя из стока. Заменить своим.
 	uncreated_component_parts = list(/obj/item/stock_parts/smes_coil/weak = 1)
 	_input_on = TRUE

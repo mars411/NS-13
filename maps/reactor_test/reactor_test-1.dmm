@@ -523,6 +523,9 @@
 	pixel_x = 8;
 	pixel_y = 9
 	},
+/obj/machinery/light{
+	dir = 1
+	},
 /turf/simulated/floor/tiled,
 /area/constructionsite)
 "Af" = (
@@ -539,9 +542,6 @@
 	n = 2;
 	pixel_x = 8;
 	pixel_y = -2
-	},
-/obj/machinery/light{
-	dir = 1
 	},
 /turf/simulated/floor/tiled,
 /area/constructionsite)
@@ -2245,7 +2245,7 @@ OC
 OC
 OC
 OC
-OC
+Zq
 mZ
 mZ
 mZ
@@ -2279,11 +2279,11 @@ OC
 OC
 OC
 OC
-OC
-OC
 Zq
 Rq
 Tb
+Ze
+Ze
 Bm
 Ze
 Ze
@@ -2313,10 +2313,10 @@ OC
 OC
 OC
 OC
-OC
-OC
 Zq
 Aa
+Ze
+Ze
 Ze
 Ze
 Ze
@@ -2347,10 +2347,10 @@ OC
 OC
 OC
 OC
-OC
-OC
 Zq
 Ab
+Ze
+Ze
 Ze
 Rq
 Ze
@@ -2381,10 +2381,10 @@ OC
 OC
 OC
 OC
-OC
-OC
 Zq
 Ac
+Ze
+Ze
 Ze
 Rw
 Ze
@@ -2415,10 +2415,10 @@ OC
 OC
 OC
 OC
-OC
-OC
 Zq
 Ad
+Ze
+Ze
 Ze
 Re
 Ze
@@ -2449,10 +2449,10 @@ OC
 OC
 OC
 OC
-OC
-OC
 Zq
 Ae
+Ze
+Ze
 Ze
 Rr
 Ze
@@ -2483,10 +2483,10 @@ OC
 OC
 OC
 OC
-OC
-OC
 Zq
 Af
+Ze
+Ze
 Ze
 Rs
 Ze
@@ -2517,16 +2517,16 @@ OC
 OC
 OC
 OC
-OC
-OC
 Zq
 Rt
+Ze
+Ze
 Bq
 Rt
 Ze
 Ze
 Ze
-Zn
+Ze
 Zq
 OC
 OC
@@ -2551,8 +2551,8 @@ OC
 OC
 OC
 OC
-OC
-OC
+Zq
+Zq
 Zq
 Zq
 Zq
@@ -2731,7 +2731,7 @@ Ze
 Ze
 Zo
 Ze
-Qy
+Ze
 Zq
 OC
 OC
@@ -2791,7 +2791,7 @@ OC
 OC
 OC
 Zq
-Zj
+Qx
 Pb
 Ze
 Ze
@@ -2799,7 +2799,7 @@ Pb
 Ze
 Ze
 Ze
-Zn
+Qy
 Zq
 OC
 OC
@@ -2859,7 +2859,7 @@ OC
 OC
 OC
 Zq
-Qx
+Ze
 Pb
 Pf
 Zb
@@ -2893,7 +2893,7 @@ OC
 OC
 OC
 Zq
-Ze
+Qx
 Pb
 Pb
 Ze
@@ -2995,7 +2995,7 @@ OC
 OC
 OC
 Zq
-Zj
+Qx
 Ze
 Ze
 Zf
@@ -3003,7 +3003,7 @@ Ze
 Pb
 Zw
 Ze
-Zn
+Qy
 Zq
 OC
 OC
@@ -3097,7 +3097,7 @@ OC
 OC
 OC
 Zq
-Ze
+Qx
 Ze
 Ze
 Zf
@@ -3131,7 +3131,7 @@ OC
 OC
 OC
 Zq
-Qx
+Ze
 Md
 Mc
 Zf
@@ -3165,7 +3165,7 @@ OC
 OC
 OC
 Zq
-Zj
+Ze
 Ze
 Os
 Zf
@@ -3173,7 +3173,7 @@ Ze
 Ze
 Zh
 Ze
-Zn
+Ze
 Zq
 OC
 OC
@@ -3335,7 +3335,7 @@ OC
 OC
 OC
 Zq
-Zj
+Qx
 Zf
 Ze
 Va
@@ -3343,7 +3343,7 @@ Ze
 Ze
 Zh
 Ze
-Zn
+Qy
 Zq
 OC
 OC
@@ -3539,7 +3539,7 @@ OC
 OC
 OC
 Zq
-Zj
+Qx
 Zl
 Zu
 Vn
@@ -3547,7 +3547,7 @@ Zu
 Zv
 Zt
 Ze
-Zn
+Qy
 Zq
 OC
 OC
@@ -3641,7 +3641,7 @@ OC
 OC
 OC
 Zq
-Ze
+Qx
 Ze
 Ze
 Ze
@@ -3675,7 +3675,7 @@ OC
 OC
 OC
 Zq
-Qx
+Ze
 Vk
 Ze
 Ze
@@ -3709,7 +3709,7 @@ OC
 OC
 OC
 Zq
-Zj
+Ze
 Ze
 Ze
 Ze
@@ -3751,7 +3751,7 @@ Ze
 Ze
 Ze
 Fa
-Zn
+Ze
 Zq
 OC
 OC
