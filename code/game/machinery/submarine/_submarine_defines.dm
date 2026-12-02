@@ -19,10 +19,12 @@
 #define NS_SND_VIBRATION_HEAVY  'sound/machines/submarine/vibration_heavy.ogg'
 #define NS_SND_BREAKER          'sound/machines/switch2.ogg'               // автомат генератора замкнулся
 // Насос и мелочи
-#define NS_SND_PUMP_LOOP        'sound/machines/pump.ogg'
+#define NS_SND_PUMP_LOOP        'sound/machines/submarine/pump_run.ogg'    // гул насоса (петля, громкость по оборотам)
+#define NS_SND_PUMP_START       'sound/machines/submarine/pump_start.ogg'  // раскрутка насоса (один раз при пуске, первые 6 секунд длинной записи)
 #define NS_SND_HATCH_OPEN       'sound/machines/blastdoor_open.ogg'
 #define NS_SND_HATCH_CLOSE      'sound/machines/blastdoor_close.ogg'
-#define NS_SND_HATCH_BLOCKED    'sound/machines/submarine/buzzer.ogg'      // гермодверь не двигается (в проёме кто-то стоит)
+#define NS_SND_HATCH_WARN       'sound/machines/submarine/buzzer.ogg'      // зуммер перед открытием гермодвери (решение автора 02.12)
+#define NS_HATCH_WARN_TIME      10                                          // дс: пауза между зуммером и началом открытия
 #define NS_SND_WRENCH           'sound/items/Ratchet.ogg'
 #define NS_SND_WELD             'sound/items/Welder.ogg'
 #define NS_SND_BUILT            'sound/items/Deconstruct.ogg'              // что-то собрано, починено
@@ -30,6 +32,32 @@
 #define NS_SND_SPARKS           'sound/effects/sparks4.ogg'
 #define NS_SND_BEACON_HORN_REACTOR 'sound/machines/submarine/foklaxonb.ogg' // сирена маяка реактора: клаксон (зацикленная, звучит при красной тревоге, пока не подтверждена)
 #define NS_SND_BEACON_HORN_TURBINE 'sound/machines/submarine/evac.ogg'      // сирена маяка турбины: три коротких гудка, чтобы в БЩУ отличать от реакторной (зацикленная)
+// Запас звуков из NuPhase-2026 (ревизия 54, по просьбе автора от 02.12): пока нигде не звучат, лежат под будущие механики.
+#define NS_SND_PUMP_LOOP_ALT    'sound/machines/submarine/pump_loop.ogg'   // 4 с, запасная петля насоса
+#define NS_SND_PUMP_SMALL_LOOP  'sound/machines/submarine/pump_small_loop.ogg' // 7 с, малый насос (подпитка, питательный)
+#define NS_SND_PUMP_MHD         'sound/machines/submarine/pump_mhd.ogg'    // 29 с, мощный насос
+#define NS_SND_REACTOR_LOOP     'sound/machines/submarine/reactor_loop.ogg' // 3 с, гул реактора
+#define NS_SND_REACTOR_FANS     'sound/ambience/submarine/reactor_fans.ogg' // 4 с, вентиляторы реакторного отсека
+#define NS_SND_VENT_HUM         'sound/machines/submarine/vent_hum.ogg'    // 11 с, гул вентиляции
+#define NS_SND_SONAR_PING       'sound/machines/submarine/sonar_ping.ogg'  // 2 с, эхолот
+#define NS_SND_FUELPORT_INSERT  'sound/machines/submarine/fuelport_insert.ogg' // 4 с, загрузка топлива
+#define NS_SND_FUELPORT_LOCK    'sound/machines/submarine/fuelport_lock.ogg'
+#define NS_SND_FUELPORT_UNLOCK  'sound/machines/submarine/fuelport_unlock.ogg'
+#define NS_SND_HATCH_FORCE      'sound/machines/submarine/hatch_force.ogg' // 3 с, люк открыт силой
+#define NS_SND_TRANSFORMER_SWITCH 'sound/machines/submarine/transformer_switch.ogg'
+#define NS_SND_SWITCH_BUZZER    'sound/machines/submarine/switch_buzzer.ogg' // 1 с
+#define NS_SND_LOW_BUZZER       'sound/machines/submarine/low_buzzer.ogg'  // 4 с, низкий гудок
+#define NS_SND_POWER_DOWN       'sound/machines/submarine/power_down.ogg'  // 10 с, обесточивание
+#define NS_SND_CAUTION          'sound/effects/caution.ogg'                // 5 с, сигнал мостика (столкновение, предельная глубина)
+// Левиафан и корпус (сборка NuPhase-2026, sound/ambience/maint и sound/ambience/metal). Раскладка по решению автора 02.12.
+#define NS_SND_LEVIATHAN_ATTACK 'sound/ambience/submarine/leviathan_attack.ogg'  // 27 с, нападение
+#define NS_SND_LEVIATHAN_HOWL   'sound/ambience/submarine/leviathan_howl.ogg'    // 6 с, предупреждающий вой и звук проплывающего рядом на овермапе
+#define NS_SND_LEVIATHAN_PRELUDE 'sound/ambience/submarine/leviathan_prelude.ogg' // 7 с, запись pre_attack с восьмой секунды
+#define NS_SND_LEVIATHAN_CLOSE  'sound/ambience/submarine/leviathan_close.ogg'   // 8 с, начало схватки и погоня (spec_amb2, первые 8 с)
+#define NS_SND_LEVIATHAN_PAIN   'sound/ambience/submarine/leviathan_pain.ogg'    // 9 с, боль существа (spec_amb3)
+#define NS_SND_LEVIATHAN_THRESHOLD 'sound/ambience/submarine/leviathan_threshold.ogg' // 8 с, редкий звук (threshold_passed)
+#define NS_SND_HULL_ROAR        'sound/ambience/submarine/hull_roar.ogg'      // 6 с, рык монстра вплотную (metal/groan1)
+#define NS_SND_HULL_CREAKS      list('sound/ambience/submarine/hull_creak_1.ogg', 'sound/ambience/submarine/hull_creak_2.ogg') // скрип стали при погружении (metal/groan2 и groan3)
 
 // Язык голосовых оповещений (см. submarine_announce.dm): личная настройка игрока, та же, что у окон пультов (nsr_lang_pref, по умолчанию NSR_LANG_DEFAULT).
 #define NS_ANNOUNCE_LANG_RU "ru"
@@ -284,8 +312,8 @@
 
 // Топливо (ревизия 23): четыре ТВЭЛа в ядре, у каждого изотоп (мощность и реакция) и выгорание. Выгорание идёт от потока, а не от времени.
 #define NSR_FUEL_SLOTS            4      // ТВЭЛов в ядре
-#define NSR_FUEL_LIFE             600    // с: ТВЭЛ выгорает за это время при потоке 1 (стержни 100%, топливо мощности 1, без форсажа)
-#define NSR_FUEL_BURN_EXP         1.6    // выгорание растёт как поток в этой степени: 10 минут при 100%, около 18 при 70%, около 30 при 50%
+#define NSR_FUEL_LIFE             2400   // с: ТВЭЛ выгорает за это время при потоке 1 (стержни 100%, топливо мощности 1, без форсажа)
+#define NSR_FUEL_BURN_EXP         1.6    // выгорание растёт как поток в этой степени: 40 минут при 100%, около 70 при 70%, около 2 часов при 50% (до ревизии 54 было вчетверо быстрее)
 #define NSR_FUEL_TAIL             15     // за столько процентов до конца выгорания отдача ТВЭЛа падает до нуля
 #define NSR_FLUX_TAU              3      // с: за это время поток догоняет стержни при реакции топлива 1 (медленное топливо отстаёт сильнее)
 #define NSR_FUEL_WARN             80     // выгорание самого выгоревшего ТВЭЛа (%), с которого плитка жёлтая

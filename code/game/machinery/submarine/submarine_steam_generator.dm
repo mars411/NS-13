@@ -421,6 +421,7 @@
 		return
 	var/volume = 8 + 18 * spin / 100
 	if(!sound_token)
+		playsound(src, NS_SND_PUMP_START, 30, TRUE)
 		sound_token = GLOB.sound_player.PlayLoopingSound(src, "nsr_primary_\ref[src]", NS_SND_PUMP_LOOP, volume = volume, range = 7, falloff = 3, prefer_mute = TRUE)
 	else
 		sound_token.SetVolume(volume)

@@ -79,7 +79,7 @@
 	var/was_dense = density
 	if(!was_dense && (locate(/mob/living) in loc))
 		to_chat(user, SPAN_WARNING(nsr_trf(user, "Something is in the way of \the [src].", "Что-то мешает [src].")))
-		playsound(src, NS_SND_HATCH_BLOCKED, 50, TRUE)
+		playsound(src, NS_SND_DENIED, 40, FALSE)
 		return
 	user.nsr_visible(
 		SPAN_NOTICE("\The [user] starts turning the wheel of \the [src]."), SPAN_NOTICE("[user] начинает вращать штурвал [src]."),
@@ -108,6 +108,12 @@
 	if(!can_open(forced))
 		return
 	operating = DOOR_OPERATING_YES
+	if(!forced)
+		// Перед открытием гудит зуммер (решение автора 02.12): стоящие у проёма успевают отойти.
+		playsound(loc, NS_SND_HATCH_WARN, 60, TRUE)
+		sleep(NS_HATCH_WARN_TIME)
+		if(QDELETED(src))
+			return
 	playsound(loc, HATCH_OPEN_SOUND, 80, TRUE)
 	do_animate("opening")
 	sleep(5)

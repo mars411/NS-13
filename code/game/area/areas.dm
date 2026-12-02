@@ -284,7 +284,7 @@
 	var/client/client = living.client
 	if (vent_ambience)
 		if (!client.playing_vent_ambience)
-			var/sound = sound('sound/ambience/shipambience.ogg', repeat = TRUE, wait = 0, volume = 10, channel = GLOB.ambience_channel_vents)
+			var/sound = sound('sound/ambience/ambiatm1.ogg', repeat = TRUE, wait = 0, volume = 10, channel = GLOB.ambience_channel_vents) // NS-13: гул вентиляции, решение автора 02.12 (было shipambience.ogg)
 			living.playsound_local(turf, sound)
 			client.playing_vent_ambience = TRUE
 	else

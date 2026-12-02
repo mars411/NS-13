@@ -2201,6 +2201,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		return
 	var/volume = 6 + 16 * spin / 100
 	if(!sound_token)
+		playsound(src, NS_SND_PUMP_START, 30, TRUE)
 		sound_token = GLOB.sound_player.PlayLoopingSound(src, "nsr_pump_\ref[src]", NS_SND_PUMP_LOOP, volume = volume, range = 6, falloff = 3, prefer_mute = TRUE)
 	else
 		sound_token.SetVolume(volume)
