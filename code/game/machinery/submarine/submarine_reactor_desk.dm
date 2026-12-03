@@ -39,6 +39,10 @@
 	var/ru_desc = ""
 	/// Показывает ли деталь состояние (лампы, дисплей): тогда она раз в такт SSobj зовёт refresh().
 	var/shows_state = FALSE
+	/// Название на русском для подсказки при наведении (если пусто, берётся английское имя).
+	var/ru_name = ""
+	/// К какой цепи вспомогательного стола относится орган (NSR_AUX_*), 0 если ни к какой. Оборванная или заклинившая цепь делает орган мёртвым.
+	var/circuit = 0
 
 /obj/structure/reactor_part/Initialize()
 	. = ..()
@@ -68,6 +72,53 @@
 	if(nsr_is_ru() && length(ru_desc))
 		to_chat(user, ru_desc)
 
+/// Подсказка при наведении (ревизия 55): название крупно, ниже что делает и текущее состояние.
+/obj/structure/reactor_part/MouseEntered(location, control, params)
+	if(!istype(usr) || !usr.client)
+		return
+	nsr_tip_note(usr, src)
+	addtimer(new Callback(src, PROC_REF(tip_open), usr, params), NS_TIP_DELAY)
+
+/obj/structure/reactor_part/MouseExited()
+	nsr_tip_clear(usr)
+
+/obj/structure/reactor_part/proc/tip_open(mob/user, params)
+	if(QDELETED(src) || !nsr_tip_still(user, src))
+		return
+	nsr_lang_for(user)
+	openToolTip(user, src, params, tip_title(user), tip_text(user))
+
+/obj/structure/reactor_part/proc/tip_title(mob/user)
+	return (nsr_is_ru() && length(ru_name)) ? ru_name : name
+
+/// Состояние для подсказки (HTML), язык игрока уже выбран. Подтипы переопределяют.
+/obj/structure/reactor_part/proc/tip_state(mob/user)
+	return ""
+
+/obj/structure/reactor_part/proc/tip_text(mob/user)
+	var/hint = (nsr_is_ru() && length(ru_desc)) ? ru_desc : desc
+	var/state = tip_state(user)
+	if(circuit)
+		var/obj/structure/reactor_part/panel/aux/P = find_panel("aux")
+		if(P && P.circuit_dead(circuit))
+			state += "[length(state) ? "<br>" : ""]<span style='color:#ff8080'>[nsr_tr("The circuit is cut or jammed.", "Цепь оборвана или заклинила.")]</span>"
+	return length(state) ? "[hint]<br>[state]" : hint
+
+/// Орган вспомогательного стола живой? Если его цепь оборвана или заклинила, говорит об этом и отказывает.
+/obj/structure/reactor_part/proc/circuit_ok(mob/user)
+	var/obj/structure/reactor_part/panel/aux/P = find_panel("aux")
+	if(!P || !P.circuit_dead(circuit))
+		return TRUE
+	to_chat(user, SPAN_WARNING(nsr_tr("The control does nothing: its circuit is cut or jammed.", "Орган управления ничего не делает: его цепь оборвана или заклинила.")))
+	playsound(src, NS_SND_DENIED, 35, FALSE)
+	return FALSE
+
+/// Сервисная панель этого стола. kind: "reactor" (стол реактора) или "aux" (вспомогательный). Может не быть.
+/obj/structure/reactor_part/proc/find_panel(kind = "reactor")
+	for(var/obj/structure/reactor_part/panel/P in GLOB.reactor_desk_panels)
+		if(P.reactor_id == reactor_id && P.kind == kind)
+			return P
+
 // ----------------------------------------------------------------------------
 // КНОПКИ
 // ----------------------------------------------------------------------------
@@ -95,6 +146,8 @@
 		return
 	next_press = world.time + cooldown
 	nsr_lang_for(user)
+	if(circuit && !circuit_ok(user))
+		return
 	var/obj/machinery/submarine_reactor_core/R = find_unit()
 	playsound(src, pick('sound/machines/button1.ogg', 'sound/machines/button2.ogg', 'sound/machines/button3.ogg', 'sound/machines/button4.ogg'), 50, TRUE)
 	if(!R)
@@ -173,6 +226,11 @@
 	if(R.scrammed)
 		to_chat(user, SPAN_NOTICE(nsr_tr("SCRAM is already engaged.", "SCRAM уже сработал.")))
 		return
+	var/obj/structure/reactor_part/panel/P = find_panel()
+	if(P && P.scram_cut)
+		to_chat(user, SPAN_WARNING(nsr_tr("The button clicks idly: the SCRAM circuit is cut.", "Кнопка щёлкает впустую: цепь SCRAM оборвана.")))
+		playsound(src, NS_SND_DENIED, 35, FALSE)
+		return
 	R.scram()
 
 /// Кнопка сдвига всех стержней на amount процентов (ревизия 39). Работает как кнопки «-10», «-1», «+1», «+10» в окне пульта.
@@ -188,6 +246,7 @@
 /obj/structure/reactor_part/button/rods/Initialize()
 	. = ..()
 	name = "RODS [amount > 0 ? "+" : ""][amount]% button"
+	ru_name = "Стержни [amount > 0 ? "+" : ""][amount] %"
 
 /obj/structure/reactor_part/button/rods/press(mob/user, obj/machinery/submarine_reactor_core/R)
 	if(R.act_rods_move(user, amount))
@@ -227,6 +286,7 @@
 	. = ..()
 	icon_state = amount > 0 ? "btn_green" : "btn_amber"
 	name = "[uppertext(label)] [amount > 0 ? "+" : ""][amount]% button"
+	ru_name = "[label_ru] [amount > 0 ? "+" : ""][amount] %"
 	ru_desc = "Кнопка шага: [label_ru], [amount > 0 ? "+" : ""][amount] %. Зелёная прибавляет, жёлтая убавляет."
 
 /// Выполнить шаг. Возвращает новое значение в процентах при успехе, иначе null. Язык игрока уже выбран, реактор жив.
@@ -333,6 +393,8 @@
 		return
 	next_flip = world.time + cooldown
 	nsr_lang_for(user)
+	if(circuit && !circuit_ok(user))
+		return
 	var/obj/machinery/submarine_reactor_core/R = find_unit()
 	playsound(src, pick('sound/machines/switch1.ogg', 'sound/machines/switch2.ogg', 'sound/machines/switch3.ogg', 'sound/machines/switch4.ogg'), 50, TRUE)
 	if(!R)
@@ -486,7 +548,12 @@
 
 /obj/structure/reactor_part/lamp/refresh()
 	var/obj/machinery/submarine_reactor_core/R = find_unit()
+	var/obj/structure/reactor_part/panel/P = find_panel()
 	var/new_state = (R && is_lit(R)) ? "lamp_[lit_color]" : "lamp_off"
+	if(P && P.lamp_cut)
+		new_state = "lamp_off"
+	else if(P && world.time < P.lamp_test_until)
+		new_state = "lamp_[lit_color]"
 	if(icon_state != new_state)
 		icon_state = new_state
 
@@ -601,6 +668,13 @@
 	var/obj/machinery/submarine_reactor_core/R = find_unit()
 	var/new_state = "disp_off"
 	var/new_text = ""
+	var/obj/structure/reactor_part/panel/P = find_panel()
+	if(R && P && P.lamp_cut)
+		R = null // оборван провод индикации: экран тёмный
+	else if(R && P && world.time < P.lamp_test_until)
+		new_state = "disp_ok" // проверка ламп: все сегменты горят
+		new_text = "8888"
+		R = null
 	if(R)
 		if(R.is_dead())
 			new_state = "disp_alarm"
@@ -646,3 +720,216 @@
 	. = ..()
 	if(distance <= 3)
 		to_chat(user, status_lines(user))
+
+// ----------------------------------------------------------------------------
+// СЕРВИСНЫЕ ПАНЕЛИ СТОЛОВ РЕАКТОРА (ревизия 55)
+// ----------------------------------------------------------------------------
+
+GLOBAL_LIST_EMPTY(reactor_desk_panels)
+
+/// Сервисная панель на торце стола реактора. Отвёртка открывает и закрывает, при открытой панели кусачки, мультитул и сигнализатор
+/// работают с проводами (/datum/wires/submarine_reactor_desk). Цвета проводов случайные на раунд. Три провода: цепь SCRAM, реле защиты
+/// и индикация. Состояние проводов лежит здесь, а кнопка SCRAM, лампы и дисплей спрашивают его через find_panel().
+/obj/structure/reactor_part/panel
+	name = "service panel"
+	desc = "A screwed-on service panel in the reactor desk. The wires of the desk run behind it."
+	ru_name = "Сервисная панель"
+	ru_desc = "Привинченная сервисная панель в столе реактора. За ней проходят провода стола."
+	icon_state = "panel_closed"
+	/// "reactor" (стол реактора) или "aux" (вспомогательный стол): какой стол обслуживает панель.
+	var/kind = "reactor"
+	var/panel_open = FALSE
+	var/datum/wires/wires
+	/// TRUE, пока оборвана цепь SCRAM: красная кнопка щёлкает впустую.
+	var/scram_cut = FALSE
+	/// TRUE, пока оборвано реле защиты: защита реактора не срабатывает сама (то же лежит в ядре, rps_relay_cut).
+	var/rps_cut = FALSE
+	/// TRUE, пока оборван провод индикации: лампы и дисплей тёмные.
+	var/lamp_cut = FALSE
+	/// До какого момента (world.time) горят все лампы: проверка ламп после импульса.
+	var/lamp_test_until = 0
+
+/obj/structure/reactor_part/panel/Initialize()
+	. = ..()
+	GLOB.reactor_desk_panels += src
+	wires = make_wires()
+
+/obj/structure/reactor_part/panel/Destroy()
+	GLOB.reactor_desk_panels -= src
+	QDEL_NULL(wires)
+	if(rps_cut)
+		var/obj/machinery/submarine_reactor_core/R = find_unit()
+		if(R)
+			R.rps_relay_cut = FALSE
+	return ..()
+
+/obj/structure/reactor_part/panel/proc/make_wires()
+	return new /datum/wires/submarine_reactor_desk(src)
+
+/obj/structure/reactor_part/panel/on_update_icon()
+	icon_state = panel_open ? "panel_open" : "panel_closed"
+
+/obj/structure/reactor_part/panel/examine(mob/user, distance)
+	. = ..()
+	nsr_lang_for(user)
+	to_chat(user, nsr_tr("The panel is [panel_open ? "open" : "screwed shut"].", "Панель [panel_open ? "открыта" : "закручена"]."))
+
+/obj/structure/reactor_part/panel/tip_state(mob/user)
+	return nsr_tip_value(nsr_tr("Panel", "Панель"), panel_open ? nsr_tr("open", "открыта") : nsr_tr("screwed shut", "закручена"), panel_open ? "#ffd479" : "#9aa4ad")
+
+/obj/structure/reactor_part/panel/use_tool(obj/item/tool, mob/living/user, list/click_params)
+	SHOULD_CALL_PARENT(FALSE)
+	if(isScrewdriver(tool))
+		panel_open = !panel_open
+		update_icon()
+		user.nsr_visible("[user] [panel_open ? "opens" : "closes"] the service panel of \the [src].", "[user] [panel_open ? "открывает" : "закрывает"] сервисную панель [src].", "You [panel_open ? "open" : "close"] the service panel of \the [src].", "Вы [panel_open ? "открываете" : "закрываете"] сервисную панель [src].")
+		playsound(src, 'sound/items/Screwdriver.ogg', 50, TRUE)
+		return TRUE
+	if(panel_open && (isWirecutter(tool) || isMultitool(tool) || istype(tool, /obj/item/device/assembly/signaler)))
+		wires.Interact(user)
+		return TRUE
+	return TRUE
+
+/// Сервисная панель вспомогательного стола (у северной стены БЩУ): провода насосов, компенсатора давления и автоматик с клапанами.
+/// Оборванная цепь делает мёртвыми кнопки и тумблеры своей группы (их circuit), импульс мультитула заклинивает их на NSR_AUX_JAM_TIME.
+/obj/structure/reactor_part/panel/aux
+	desc = "A screwed-on service panel in the auxiliary desk. The wires of the pump, pressurizer and valve circuits run behind it."
+	ru_desc = "Привинченная сервисная панель во вспомогательном столе. За ней проходят провода цепей насосов, компенсатора давления и автоматик с клапанами."
+	kind = "aux"
+	/// Битовая маска оборванных цепей (NSR_AUX_*).
+	var/circuit_cut = 0
+	/// Цепь (строка с числом) -> до какого момента (world.time) заклинила после импульса.
+	var/list/jam_until = list()
+
+/obj/structure/reactor_part/panel/aux/make_wires()
+	return new /datum/wires/submarine_aux_desk(src)
+
+/// Мертва ли цепь: оборвана или заклинила. flag это NSR_AUX_*.
+/obj/structure/reactor_part/panel/aux/proc/circuit_dead(flag)
+	return (circuit_cut & flag) || (world.time < jam_until["[flag]"])
+
+/obj/structure/reactor_part/panel/aux/proc/jam(flag)
+	jam_until["[flag]"] = world.time + NSR_AUX_JAM_TIME
+	playsound(src, 'sound/machines/click.ogg', 40, TRUE)
+
+// ----------------------------------------------------------------------------
+// ПОДСКАЗКИ: русские названия и состояние (ревизия 55)
+// ----------------------------------------------------------------------------
+
+/obj/structure/reactor_part/button/ack
+	ru_name = "Подтвердить и заглушить"
+
+/obj/structure/reactor_part/button/reset
+	ru_name = "Сброс SCRAM"
+
+/obj/structure/reactor_part/button/scram
+	ru_name = "SCRAM (аварийная защита)"
+
+/obj/structure/reactor_part/button/scram/tip_state(mob/user)
+	return nsr_tip_value(nsr_tr("Cover", "Крышка"), cover_open ? nsr_tr("up", "поднята") : nsr_tr("down", "опущена"), cover_open ? "#ffd479" : "#9aa4ad")
+
+/obj/structure/reactor_part/button/makeup_stop
+	ru_name = "Останов насоса подпитки"
+	circuit = NSR_AUX_PUMPS
+
+/obj/structure/reactor_part/button/rods/tip_state(mob/user)
+	var/obj/machinery/submarine_reactor_core/R = find_unit()
+	return R ? nsr_tip_value(nsr_tr("Rods", "Стержни"), "[round(R.rods_pos)] % (→ [round(R.rods_target)] %)") : ""
+
+/obj/structure/reactor_part/button/step/ppump
+	circuit = NSR_AUX_PUMPS
+
+/obj/structure/reactor_part/button/step/ppump/tip_state(mob/user)
+	var/obj/machinery/submarine_reactor_core/R = find_unit()
+	return R ? nsr_tip_value(nsr_tr("Now", "Сейчас"), "[round(R.primary_pump.speed)] %") : ""
+
+/obj/structure/reactor_part/button/step/feed
+	circuit = NSR_AUX_PUMPS
+
+/obj/structure/reactor_part/button/step/feed/tip_state(mob/user)
+	var/obj/machinery/submarine_reactor_core/R = find_unit()
+	return R ? nsr_tip_value(nsr_tr("Now", "Сейчас"), "[round(R.feed_pump.speed)] %") : ""
+
+/obj/structure/reactor_part/button/step/makeup
+	circuit = NSR_AUX_PUMPS
+
+/obj/structure/reactor_part/button/step/makeup/tip_state(mob/user)
+	var/obj/machinery/submarine_reactor_core/R = find_unit()
+	return R ? nsr_tip_value(nsr_tr("Now", "Сейчас"), "[round(R.makeup_pump.setting)] %") : ""
+
+/obj/structure/reactor_part/button/step/heater
+	circuit = NSR_AUX_PZR
+
+/obj/structure/reactor_part/button/step/heater/tip_state(mob/user)
+	var/obj/machinery/submarine_reactor_core/R = find_unit()
+	return R ? nsr_tip_value(nsr_tr("Now", "Сейчас"), "[round(R.pressurizer.heater)] %") : ""
+
+/obj/structure/reactor_part/button/step/spray
+	circuit = NSR_AUX_PZR
+
+/obj/structure/reactor_part/button/step/spray/tip_state(mob/user)
+	var/obj/machinery/submarine_reactor_core/R = find_unit()
+	return R ? nsr_tip_value(nsr_tr("Now", "Сейчас"), "[round(R.pressurizer.spray)] %") : ""
+
+/obj/structure/reactor_part/toggle/tip_state(mob/user)
+	var/on = (icon_state == icon_on)
+	return nsr_tip_value(nsr_tr("State", "Положение"), on ? nsr_tr("up (on)", "вверху (включено)") : nsr_tr("down (off)", "внизу (выключено)"), on ? "#7ee787" : "#ff8080")
+
+/obj/structure/reactor_part/toggle/protection
+	ru_name = "Защита реактора"
+
+/obj/structure/reactor_part/toggle/rods_auto
+	ru_name = "Автоматика стержней"
+
+/obj/structure/reactor_part/toggle/boost
+	ru_name = "Форсаж"
+	circuit = NSR_AUX_AUTO
+
+/obj/structure/reactor_part/toggle/feed_auto
+	ru_name = "Автоматика питания"
+	circuit = NSR_AUX_AUTO
+
+/obj/structure/reactor_part/toggle/pzr_auto
+	ru_name = "Автоматика давления"
+	circuit = NSR_AUX_PZR
+
+/obj/structure/reactor_part/toggle/pzr_relief
+	ru_name = "Предохранительный клапан"
+	circuit = NSR_AUX_PZR
+
+/obj/structure/reactor_part/toggle/pzr_block
+	ru_name = "Блокировка предохранителя"
+	circuit = NSR_AUX_PZR
+
+/obj/structure/reactor_part/toggle/makeup_auto
+	ru_name = "Автоматика подпитки"
+	circuit = NSR_AUX_AUTO
+
+/obj/structure/reactor_part/toggle/sg_valve
+	circuit = NSR_AUX_AUTO
+
+/obj/structure/reactor_part/toggle/sg_valve/tip_title(mob/user)
+	return nsr_is_ru() ? "Паровой клапан парогенератора [n]" : name
+
+/obj/structure/reactor_part/lamp/tip_state(mob/user)
+	var/lit = (icon_state != "lamp_off")
+	return nsr_tip_value(nsr_tr("Lamp", "Лампа"), lit ? nsr_tr("lit", "горит") : nsr_tr("dark", "не горит"), lit ? "#ffd479" : "#9aa4ad")
+
+/obj/structure/reactor_part/lamp/scram
+	ru_name = "Лампа: SCRAM сработал"
+
+/obj/structure/reactor_part/lamp/alarm
+	ru_name = "Лампа: непринятая тревога"
+
+/obj/structure/reactor_part/lamp/protection
+	ru_name = "Лампа: защита включена"
+
+/obj/structure/reactor_part/lamp/rods_auto
+	ru_name = "Лампа: автоматика стержней"
+
+/obj/structure/reactor_part/display
+	ru_name = "Дисплей реактора (клик открывает пульт)"
+
+/obj/structure/reactor_part/display/tip_state(mob/user)
+	return replacetext(status_lines(user), "\n", "<br>")
+

@@ -545,6 +545,17 @@
 	},
 /turf/simulated/floor/tiled,
 /area/constructionsite)
+"An" = (
+/obj/structure/turbine_desk{
+	dir = 10;
+	pixel_y = 5
+	},
+/obj/structure/reactor_part/panel/aux{
+	pixel_x = -4;
+	pixel_y = -2
+	},
+/turf/simulated/floor/tiled,
+/area/constructionsite)
 "Bk" = (
 /obj/machinery/rotating_alarm/submarine/reactor{
 	dir = 2
@@ -566,6 +577,12 @@
 "Bt" = (
 /obj/machinery/rotating_alarm/submarine/turbine{
 	dir = 2
+	},
+/turf/simulated/floor/tiled,
+/area/constructionsite)
+"Ch" = (
+/obj/structure/bed/chair/office/dark{
+	dir = 1
 	},
 /turf/simulated/floor/tiled,
 /area/constructionsite)
@@ -829,6 +846,17 @@
 	},
 /obj/structure/reactor_part/button/scram{
 	pixel_x = 10;
+	pixel_y = -2
+	},
+/turf/simulated/floor/tiled,
+/area/constructionsite)
+"Rn" = (
+/obj/structure/turbine_desk{
+	dir = 10;
+	pixel_y = 5
+	},
+/obj/structure/reactor_part/panel{
+	pixel_x = -4;
 	pixel_y = -2
 	},
 /turf/simulated/floor/tiled,
@@ -2245,7 +2273,7 @@ OC
 OC
 OC
 OC
-Zq
+OC
 mZ
 mZ
 mZ
@@ -2279,10 +2307,10 @@ OC
 OC
 OC
 OC
+OC
 Zq
 Rq
 Tb
-Ze
 Ze
 Bm
 Ze
@@ -2313,9 +2341,9 @@ OC
 OC
 OC
 OC
+OC
 Zq
 Aa
-Ze
 Ze
 Ze
 Ze
@@ -2347,9 +2375,9 @@ OC
 OC
 OC
 OC
+OC
 Zq
 Ab
-Ze
 Ze
 Ze
 Rq
@@ -2381,9 +2409,9 @@ OC
 OC
 OC
 OC
+OC
 Zq
 Ac
-Ze
 Ze
 Ze
 Rw
@@ -2415,15 +2443,15 @@ OC
 OC
 OC
 OC
+OC
 Zq
 Ad
-Ze
-Ze
+Ch
 Ze
 Re
-Ze
+Ch
 Dr
-Ze
+Ch
 Ze
 Zq
 OC
@@ -2449,9 +2477,9 @@ OC
 OC
 OC
 OC
+OC
 Zq
 Ae
-Ze
 Ze
 Ze
 Rr
@@ -2483,9 +2511,9 @@ OC
 OC
 OC
 OC
+OC
 Zq
 Af
-Ze
 Ze
 Ze
 Rs
@@ -2517,12 +2545,12 @@ OC
 OC
 OC
 OC
+OC
 Zq
-Rt
-Ze
+An
 Ze
 Bq
-Rt
+Rn
 Ze
 Ze
 Ze
@@ -2551,7 +2579,7 @@ OC
 OC
 OC
 OC
-Zq
+OC
 Zq
 Zq
 Zq

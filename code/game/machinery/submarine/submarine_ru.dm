@@ -197,3 +197,31 @@ var/global/list/nsr_ru_table = list(
 		to_chat(src, SPAN_NOTICE("NS-13 consoles and announcements: English. Use this command again to switch back to Russian."))
 	else
 		to_chat(src, SPAN_NOTICE("Пульты и оповещения NS-13: русский. Чтобы вернуть английский, вызовите эту команду ещё раз."))
+
+// ----------------------------------------------------------------------------
+// ПОДСКАЗКИ ПРИ НАВЕДЕНИИ НА ОРГАНЫ СТОЛОВ (ревизия 55)
+// ----------------------------------------------------------------------------
+// Стоковое всплывающее окно (code/modules/tooltip): органы столов (/obj/structure/reactor_part и /obj/structure/turbine_part) зовут его
+// через полсекунды после наведения курсора. Здесь общие помощники: кто на что сейчас наведён и как красиво показать значение.
+
+GLOBAL_LIST_EMPTY(nsr_hover)
+
+/// Запомнить, на что игрок навёл курсор.
+/proc/nsr_tip_note(mob/user, atom/A)
+	if(istype(user) && user.client)
+		GLOB.nsr_hover[user.client] = A
+
+/// Всё ещё наведён на этот предмет? Проверка перед показом подсказки, чтобы отложенный показ не всплыл после ухода курсора.
+/proc/nsr_tip_still(mob/user, atom/A)
+	return istype(user) && user.client && GLOB.nsr_hover[user.client] == A
+
+/// Игрок увёл курсор: забыть и убрать подсказку.
+/proc/nsr_tip_clear(mob/user)
+	if(istype(user) && user.client)
+		GLOB.nsr_hover -= user.client
+	closeToolTip(user)
+
+/// Строка «подпись: значение» с цветом значения для подсказки. Цвета: зелёный #7ee787, красный #ff8080, жёлтый #ffd479, серый #9aa4ad.
+/proc/nsr_tip_value(label, value, color = "#9fd8ff")
+	return "[label]: <b><span style='color:[color]'>[value]</span></b>"
+

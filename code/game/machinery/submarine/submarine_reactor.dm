@@ -329,6 +329,8 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	var/boost_mult = 1
 	/// Аварийная защита (RPS, ревизия 19): если включена, сама роняет стержни при опасном состоянии. По умолчанию выключена.
 	var/rps_enabled = FALSE
+	/// TRUE, пока оборвано реле защиты на сервисной панели стола реактора (ревизия 55): защита не срабатывает сама, хотя тумблер и лампа говорят «включена».
+	var/rps_relay_cut = FALSE
 	/// Последний SCRAM устроила защита (плитка AUTO SCRAM горит до сброса SCRAM).
 	var/rps_tripped = FALSE
 	/// Сосуд разорван давлением (взрыв). Необратимо.
@@ -954,7 +956,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /obj/machinery/submarine_reactor_core/proc/reset_block_reason()
 	if(core_temperature > NSR_SCRAM_RESET_TEMP)
 		return nsr_tr("the core must cool below [NSR_SCRAM_RESET_TEMP] C first", "сначала ядро должно остыть ниже [NSR_SCRAM_RESET_TEMP] C")
-	if(rps_enabled && automation_available())
+	if(rps_enabled && !rps_relay_cut && automation_available())
 		var/why = rps_condition()
 		if(why)
 			return nsr_tr("the protection condition persists ([lowertext(why)])", "условие защиты ещё держится ([nsr_ru(why)])")
@@ -1190,7 +1192,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 
 /// Защита: если включена и условие выполнено, роняет стержни, зажигает плитку, подаёт сигнал. Зовётся из Process.
 /obj/machinery/submarine_reactor_core/proc/check_rps()
-	if(!rps_enabled || scrammed || is_dead() || !automation_available())
+	if(!rps_enabled || rps_relay_cut || scrammed || is_dead() || !automation_available())
 		return
 	var/reason = rps_condition()
 	if(!reason)

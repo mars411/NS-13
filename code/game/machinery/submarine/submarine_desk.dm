@@ -60,6 +60,8 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	var/ru_desc = ""
 	/// Показывает ли деталь состояние (лампы, дисплей, тумблеры): тогда она раз в такт SSobj зовёт refresh().
 	var/shows_state = FALSE
+	/// Название на русском для подсказки при наведении (если пусто, берётся английское имя).
+	var/ru_name = ""
 
 /obj/structure/turbine_part/Initialize()
 	. = ..()
@@ -94,6 +96,34 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	nsr_lang_for(user)
 	if(nsr_is_ru() && length(ru_desc))
 		to_chat(user, ru_desc)
+
+/// Подсказка при наведении (ревизия 55): название крупно, ниже что делает и текущее состояние.
+/obj/structure/turbine_part/MouseEntered(location, control, params)
+	if(!istype(usr) || !usr.client)
+		return
+	nsr_tip_note(usr, src)
+	addtimer(new Callback(src, PROC_REF(tip_open), usr, params), NS_TIP_DELAY)
+
+/obj/structure/turbine_part/MouseExited()
+	nsr_tip_clear(usr)
+
+/obj/structure/turbine_part/proc/tip_open(mob/user, params)
+	if(QDELETED(src) || !nsr_tip_still(user, src))
+		return
+	nsr_lang_for(user)
+	openToolTip(user, src, params, tip_title(user), tip_text(user))
+
+/obj/structure/turbine_part/proc/tip_title(mob/user)
+	return (nsr_is_ru() && length(ru_name)) ? ru_name : name
+
+/// Состояние для подсказки (HTML), язык игрока уже выбран. Подтипы переопределяют.
+/obj/structure/turbine_part/proc/tip_state(mob/user)
+	return ""
+
+/obj/structure/turbine_part/proc/tip_text(mob/user)
+	var/hint = (nsr_is_ru() && length(ru_desc)) ? ru_desc : desc
+	var/state = tip_state(user)
+	return length(state) ? "[hint]<br>[state]" : hint
 
 // ----------------------------------------------------------------------------
 // КНОПКИ
@@ -214,10 +244,14 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	var/amount = 1
 	/// Чем управляет кнопка, для имени.
 	var/label = "VALVE"
+	/// Название на русском и единица для подсказки.
+	var/label_ru = "Шаг"
+	var/label_unit = " %"
 
 /obj/structure/turbine_part/button/step/Initialize()
 	. = ..()
 	name = "[label] [amount > 0 ? "+" : ""][amount] button"
+	ru_name = "[label_ru] [amount > 0 ? "+" : ""][amount][label_unit]"
 
 /// Впускная заслонка пара: вверх открывает (больше пара и мощности), вниз закрывает.
 /obj/structure/turbine_part/button/step/adm
@@ -701,3 +735,83 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	. = ..()
 	if(distance <= 3)
 		to_chat(user, status_lines(user))
+
+// ----------------------------------------------------------------------------
+// ПОДСКАЗКИ: русские названия и состояние (ревизия 55)
+// ----------------------------------------------------------------------------
+
+/obj/structure/turbine_part/button/ack
+	ru_name = "Подтвердить тревоги"
+
+/obj/structure/turbine_part/button/reset
+	ru_name = "Сброс стопорного клапана"
+
+/obj/structure/turbine_part/button/stop
+	ru_name = "Аварийный останов"
+
+/obj/structure/turbine_part/button/step/adm
+	label_ru = "Заслонка пара"
+
+/obj/structure/turbine_part/button/step/adm/tip_state(mob/user)
+	var/obj/machinery/power/submarine_turbine_generator/G = find_unit()
+	return G ? nsr_tip_value(nsr_tr("Now", "Сейчас"), "[round(G.admission)] %") : ""
+
+/obj/structure/turbine_part/button/step/cool
+	label_ru = "Охлаждение"
+
+/obj/structure/turbine_part/button/step/cool/tip_state(mob/user)
+	var/obj/machinery/atmospherics/binary/submarine_condenser/C = find_condenser()
+	return C ? nsr_tip_value(nsr_tr("Now", "Сейчас"), "[round(C.cooling)] %") : ""
+
+/obj/structure/turbine_part/button/step/gov
+	label_ru = "Уставка регулятора"
+	label_unit = " об/мин"
+
+/obj/structure/turbine_part/button/step/gov/tip_state(mob/user)
+	var/obj/machinery/power/submarine_turbine_generator/G = find_unit()
+	return G ? nsr_tip_value(nsr_tr("Now", "Сейчас"), "[round(G.governor_set)] [nsr_tr("rpm", "об/мин")]") : ""
+
+/obj/structure/turbine_part/toggle/tip_state(mob/user)
+	var/on = (icon_state == icon_on)
+	return nsr_tip_value(nsr_tr("State", "Положение"), on ? nsr_tr("up (on)", "вверху (включено)") : nsr_tr("down (off)", "внизу (выключено)"), on ? "#7ee787" : "#ff8080")
+
+/obj/structure/turbine_part/toggle/breaker
+	ru_name = "Выключатель генератора"
+
+/obj/structure/turbine_part/toggle/governor
+	ru_name = "Регулятор оборотов"
+
+/obj/structure/turbine_part/toggle/bypass
+	ru_name = "Ключ обхода защиты"
+
+/obj/structure/turbine_part/toggle/cond_auto
+	ru_name = "Автоматика конденсатора"
+
+/obj/structure/turbine_part/lamp/tip_state(mob/user)
+	var/lit = (icon_state != "lamp_off")
+	return nsr_tip_value(nsr_tr("Lamp", "Лампа"), lit ? nsr_tr("lit", "горит") : nsr_tr("dark", "не горит"), lit ? "#ffd479" : "#9aa4ad")
+
+/obj/structure/turbine_part/lamp/stop
+	ru_name = "Лампа: стопорный клапан закрыт"
+
+/obj/structure/turbine_part/lamp/breaker
+	ru_name = "Лампа: выключатель замкнут"
+
+/obj/structure/turbine_part/lamp/alarm
+	ru_name = "Лампа: непринятая тревога"
+
+/obj/structure/turbine_part/lamp/protection
+	ru_name = "Лампа: защита отключена"
+
+/obj/structure/turbine_part/display
+	ru_name = "Дисплей турбины (клик открывает пульт)"
+
+/obj/structure/turbine_part/display/tip_state(mob/user)
+	var/obj/machinery/power/submarine_turbine_generator/G = find_unit()
+	if(!G)
+		return ""
+	return "[nsr_tip_value(nsr_tr("Speed", "Обороты"), "[round(G.rpm)] [nsr_tr("rpm", "об/мин")]")]<br>[nsr_tip_value(nsr_tr("Output", "Мощность"), "[round(G.last_output / 1000, 0.1)] [nsr_tr("kW", "кВт")]")]"
+
+/obj/structure/turbine_part/panel
+	ru_name = "Сервисная панель"
+
