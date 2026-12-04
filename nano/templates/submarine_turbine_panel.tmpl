@@ -17,16 +17,42 @@
 	.nsrFirst { display: block; font-size: 9px; letter-spacing: 1px; }
 	@keyframes nsrblink { 50% { opacity: 0.2; } }
 	@-webkit-keyframes nsrblink { 50% { opacity: 0.2; } }
+	h3 { margin: 14px 0 6px 0; padding: 0 0 3px 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #cfe3ff; border-bottom: 1px solid #40628a; }
+	.nsrHead { clear: both; margin: 0 0 8px 0; padding: 8px 10px; background: #1c2733; border: 1px solid #40628a; border-left: 4px solid #40628a; overflow: hidden; }
+	.nsrHeadTop { float: left; line-height: 28px; }
+	.nsrName { font-size: 14px; font-weight: bold; color: #cfe3ff; letter-spacing: 1px; margin-right: 12px; }
+	.nsrBadge { display: inline-block; padding: 0 12px; line-height: 24px; font-size: 12px; font-weight: bold; border: 1px solid #666666; }
+	.nsrB_good { background: #1d3b1d; color: #8fe08f; border-color: #4f7529; }
+	.nsrB_average { background: #3d2f10; color: #ffcc66; border-color: #cd8500; }
+	.nsrB_bad { background: #3d1515; color: #ff8080; border-color: #ee0000; }
+	.nsrHeadBtn { float: right; line-height: 28px; }
+	.nsrFlow { clear: both; overflow: hidden; margin: 0 0 8px 0; }
+	.nsrNode { float: left; box-sizing: border-box; padding: 4px 3px; text-align: center; background: #1e1e1e; border: 1px solid #2f4a68; border-top: 3px solid #2f4a68; height: 58px; overflow: hidden; }
+	.nsrNodeCap { font-size: 9px; letter-spacing: 1px; color: #8ba5c4; line-height: 12px; height: 12px; overflow: hidden; }
+	.nsrNodeVal { font-size: 15px; font-weight: bold; line-height: 26px; }
+	.nsrArrow { float: left; text-align: center; color: #40628a; font-size: 18px; line-height: 58px; }
+	.nsrN_good { border-top-color: #4f7529; }
+	.nsrN_average { border-top-color: #cd8500; }
+	.nsrN_bad { border-top-color: #ee0000; }
+	.nsrGrid { clear: both; overflow: hidden; padding: 2px 0; }
+	.nsrCard { float: left; width: 49%; margin: 0 1% 8px 0; padding: 6px 8px 8px 8px; box-sizing: border-box; background: #1e1e1e; border: 1px solid #2f4a68; height: 84px; overflow: hidden; }
+	.nsrCap { font-size: 10px; letter-spacing: 1px; color: #8ba5c4; line-height: 14px; height: 14px; overflow: hidden; }
+	.nsrVal { font-size: 22px; font-weight: bold; line-height: 32px; height: 32px; overflow: hidden; }
+	.nsrUnitTxt { font-size: 11px; font-weight: normal; color: #9aa4ad; }
+	.nsrSub { font-size: 10px; color: #9aa4ad; line-height: 14px; height: 14px; overflow: hidden; }
+	.nsrV_good { color: #7ee787; }
+	.nsrV_average { color: #ffd479; }
+	.nsrV_bad { color: #ff8080; }
+	.nsrV_info { color: #9fd8ff; }
+	.nsrCard .displayBar { width: 100%; height: 8px; float: none; margin: 2px 0 0 0; box-sizing: border-box; border-color: #3a3a3a; }
 </style>
-<div class="item">
-	<div class="itemLabel">
-		Блок:
+<div class="nsrHead">
+	<div class="nsrHeadTop">
+		<span class="nsrName">ТУРБИНА {{:data.turbineId}}</span>
+		{{if data.missing > 0}}<span class="nsrBadge nsrB_bad">НЕ НАЙДЕНО секций: {{:data.missing}} из 3</span>{{/if}}
 	</div>
-	<div class="itemContent">
-		<b>{{:data.turbineId}}</b>
-		{{if data.missing > 0}}
-			<span class='bad'>&nbsp;НЕ НАЙДЕНО секций: {{:data.missing}} из 3</span>
-		{{/if}}
+	<div class="nsrHeadBtn">
+		{{:helper.link('Подтвердить', 'check', {'action' : 'alarm_ack'}, data.alarmUnacked ? null : 'disabled')}}
 	</div>
 </div>
 <div style="clear: both; padding: 4px 0;">
@@ -37,14 +63,6 @@
 		</div>
 	{{/for}}
 	<div style="clear: both;"></div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Тревоги:
-	</div>
-	<div class="itemContent">
-		{{:helper.link('Подтвердить', 'check', {'action' : 'alarm_ack'}, data.alarmUnacked ? null : 'disabled')}}
-	</div>
 </div>
 {{if data.overloaded}}
 <div class='bad'>
@@ -98,40 +116,22 @@
 		</div>
 	</div>
 </div>
-<div class="item">
-	<div class="itemLabel">
-		Вибрация:
-	</div>
-	<div class="itemContent">
+<div class="nsrGrid" style="margin-top: 8px;">
+	<div class="nsrCard">
+		<div class="nsrCap">ВИБРАЦИЯ</div>
+		<div class="nsrVal nsrV_{{:data.vibClass}}">{{:data.vib}} <span class="nsrUnitTxt">мм/с</span></div>
 		{{:helper.displayBar(data.vib, 0, data.vibMax, data.vibClass)}}
-		<div class="statusValue">
-			{{:data.vib}} мм/с
-		</div>
-		<div style="clear: both; padding-top: 2px;">
-			<span class='{{:data.vibClass}}'><b>{{:data.vibText}}</b></span>, предупреждение при {{:data.vibHigh}}, опасно при {{:data.vibDanger}} мм/с
-		</div>
+		<div class="nsrSub"><b>{{:data.vibText}}</b>: предупреждение {{:data.vibHigh}}, опасно {{:data.vibDanger}}</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Паровая мощность на валу:
-	</div>
-	<div class="itemContent">
-		{{:data.steamKw}} кВт
-	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Электрическая мощность:
-	</div>
-	<div class="itemContent">
+	<div class="nsrCard">
+		<div class="nsrCap">ЭЛЕКТРИЧЕСКАЯ МОЩНОСТЬ</div>
+		<div class="nsrVal nsrV_good">{{:data.outputKw}} <span class="nsrUnitTxt">кВт</span></div>
 		{{:helper.displayBar(data.outputKw, 0, data.maxKw, 'good')}}
-		<div class="statusValue">
-			{{:data.outputKw}} кВт
-		</div>
-		<div style="clear: both; padding-top: 2px;">
-			Сеть запрашивает {{:data.demandKw}} кВт, номинал генератора {{:data.maxKw}} кВт
-		</div>
+		<div class="nsrSub">сеть запрашивает {{:data.demandKw}}, номинал {{:data.maxKw}}</div>
+	</div>
+	<div class="nsrCard">
+		<div class="nsrCap">ПАРОВАЯ МОЩНОСТЬ НА ВАЛУ</div>
+		<div class="nsrVal nsrV_info">{{:data.steamKw}} <span class="nsrUnitTxt">кВт</span></div>
 	</div>
 </div>
 <h3>Ход пара</h3>
