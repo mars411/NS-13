@@ -54,6 +54,13 @@
 	.nsrV_bad { color: #ff8080; }
 	.nsrV_info { color: #9fd8ff; }
 	.nsrCard .displayBar { width: 100%; height: 8px; float: none; margin: 2px 0 0 0; box-sizing: border-box; border-color: #3a3a3a; }
+	.nsrWide { width: 99%; }
+	.nsrCardA { height: auto; min-height: 84px; overflow: visible; }
+	.nsrBtns { clear: both; margin-top: 6px; }
+	.nsrNote { clear: both; font-size: 11px; color: #9aa4ad; margin: 2px 0 8px 0; }
+	.nsrCardA .nsrSub { height: auto; }
+	.itemLabel { color: #8ba5c4; }
+	.item { border-bottom: 1px solid #2a2f36; }
 </style>
 <div style="clear: both; padding: 4px 0;">
 	{{for data.alarmTiles}}
@@ -186,68 +193,41 @@
 {{if data.tab == 'reactor'}}
 <h3>Control rods</h3>
 {{if !data.dead}}
-<div class="item">
-	<div class="itemLabel">
-		All rods:
-	</div>
-	<div class="itemContent">
+<div class="nsrGrid">
+	<div class="nsrCard nsrCardA nsrWide">
+		<div class="nsrCap">ALL RODS</div>
+		<div class="nsrVal nsrV_info">{{:data.rods}} <span class="nsrUnitTxt">%{{if data.rodsMoving}} &rarr; {{:data.rodsTarget}} %{{/if}}</span></div>
 		{{:helper.displayBar(data.rods, 0, 100, 'good')}}
-		<div class="statusValue">
-			{{:data.rods}} %
-			{{if data.rodsMoving}}
-				<span class='average'>average target {{:data.rodsTarget}} %</span>
-			{{/if}}
-		</div>
-		<div style="clear: both; padding-top: 4px;">
+		<div class="nsrBtns">
 			{{:helper.link('-10', null, {'action' : 'rods_move', 'amount' : -10}, (!data.rodsAuto && data.rodsTarget > 0) ? null : 'disabled')}}
 			{{:helper.link('-1', null, {'action' : 'rods_move', 'amount' : -1}, (!data.rodsAuto && data.rodsTarget > 0) ? null : 'disabled')}}
 			{{:helper.link('+1', null, {'action' : 'rods_move', 'amount' : 1}, (data.rodsAuto || data.scrammed || data.rodsTarget >= 100) ? 'disabled' : null)}}
 			{{:helper.link('+10', null, {'action' : 'rods_move', 'amount' : 10}, (data.rodsAuto || data.scrammed || data.rodsTarget >= 100) ? 'disabled' : null)}}
 		</div>
 	</div>
-</div>
-{{for data.rodList}}
-<div class="item">
-	<div class="itemLabel">
-		Rod {{:value.n}}:
-	</div>
-	<div class="itemContent">
+	{{for data.rodList}}
+	<div class="nsrCard nsrCardA">
+		<div class="nsrCap">ROD {{:value.n}}</div>
+		<div class="nsrVal nsrV_info">{{:value.pos}} <span class="nsrUnitTxt">%{{if value.moving}} &rarr; {{:value.target}} %{{/if}}</span></div>
 		{{:helper.displayBar(value.pos, 0, 100, 'good')}}
-		<div class="statusValue">
-			{{:value.pos}} %
-			{{if value.moving}}
-				<span class='average'>moving to {{:value.target}} %</span>
-			{{/if}}
-		</div>
-		<div class="statusValue">
-			Wear: <span class='{{:value.wearCls}}'>{{:value.wear}} %</span>
-			{{if value.seized}}
-				<span class='bad'><b>SEIZED: will not go up</b></span>
-			{{/if}}
-		</div>
-		<div style="clear: both; padding-top: 4px;">
+		<div class="nsrSub">Wear: <span class='{{:value.wearCls}}'>{{:value.wear}} %</span>{{if value.seized}} <span class='bad'><b>SEIZED: will not go up</b></span>{{/if}}</div>
+		<div class="nsrBtns">
 			{{:helper.link('-10', null, {'action' : 'rod_move', 'rod' : value.n, 'amount' : -10}, (!data.rodsAuto && value.target > 0) ? null : 'disabled')}}
 			{{:helper.link('-1', null, {'action' : 'rod_move', 'rod' : value.n, 'amount' : -1}, (!data.rodsAuto && value.target > 0) ? null : 'disabled')}}
 			{{:helper.link('+1', null, {'action' : 'rod_move', 'rod' : value.n, 'amount' : 1}, (data.rodsAuto || value.locked || value.seized || value.target >= 100) ? 'disabled' : null)}}
 			{{:helper.link('+10', null, {'action' : 'rod_move', 'rod' : value.n, 'amount' : 10}, (data.rodsAuto || value.locked || value.seized || value.target >= 100) ? 'disabled' : null)}}
 		</div>
 	</div>
+	{{/for}}
 </div>
-{{/for}}
 {{/if}}
 <h3>Xenon</h3>
-<div class="item">
-	<div class="itemLabel">
-		Xenon:
-	</div>
-	<div class="itemContent">
+<div class="nsrGrid">
+	<div class="nsrCard nsrCardA nsrWide">
+		<div class="nsrCap">XENON</div>
+		<div class="nsrVal nsrV_{{:data.xenonClass}}">{{:data.xenon}} <span class="nsrUnitTxt">% of the full-power equilibrium</span></div>
 		{{:helper.displayBar(data.xenon, 0, 250, data.xenonClass)}}
-		<div class="statusValue">
-			{{:data.xenon}} % of the full-power equilibrium
-		</div>
-		<div style="clear: both; color: #a0a0a0;">
-			Iodine {{:data.iodine}} %, rod travel lost to xenon: {{:data.xenonPenalty}} %. Xenon builds up after a shutdown or a power cut and burns out under power: a hot restart in the pit needs more rods.
-		</div>
+		<div class="nsrNote">Iodine {{:data.iodine}} %, rod travel lost to xenon: {{:data.xenonPenalty}} %. Xenon builds up after a shutdown or a power cut and burns out under power: a hot restart in the pit needs more rods.</div>
 	</div>
 </div>
 <h3>Automation, boost and protection</h3>
@@ -324,29 +304,18 @@
 {{/if}}
 {{if data.tab == 'fuel'}}
 <h3>Fuel elements</h3>
-<div class="item">
-	<div class="itemLabel">
-		Fuel:
+<div class="nsrGrid">
+	{{for data.fuel}}
+	<div class="nsrCard nsrCardA">
+		<div class="nsrCap">FUEL ELEMENT {{:value.slot}}</div>
+		<div class="nsrVal nsrV_{{:value.burnClass}}">{{if value.empty}}empty{{else}}{{:value.burn}} <span class="nsrUnitTxt">% burnup</span>{{/if}}</div>
+		{{:helper.displayBar(value.burn, 0, 100, value.burnClass)}}
+		<div class="nsrSub">{{:value.part}}{{if value.open}}, plate off{{/if}}, {{:value.name}}{{if !value.empty}}, output {{:value.output}} %{{/if}}</div>
 	</div>
-	<div class="itemContent">
-		{{for data.fuel}}
-			<div style="clear: both; padding-top: 3px;">
-				{{:value.slot}}. Fuel element ({{:value.part}}{{if value.open}}, plate off{{/if}}), {{:value.name}}
-				{{:helper.displayBar(value.burn, 0, 100, value.burnClass)}}
-				<div class="statusValue">
-					{{if value.empty}}empty{{else}}burnup {{:value.burn}} %, output {{:value.output}} %{{/if}}
-				</div>
-			</div>
-		{{/for}}
-		<div style="clear: both; color: #a0a0a0;">
-			Rated power {{:data.fuelPower}} % of four fresh enriched elements, response {{:data.fuelResponse}} %.
-			{{if data.fuelNow}}The most burnt element lasts about {{:data.fuelNow}} min at the present power, {{:data.fuelFull}} min at full rods.{{else}}{{if data.fuelFull}}The most burnt element lasts about {{:data.fuelFull}} min at full rods.{{/if}}{{/if}}
-		</div>
-		<div style="clear: both; color: #a0a0a0;">
-			Refuelling: {{:data.fuelSwap}}
-		</div>
-	</div>
+	{{/for}}
 </div>
+<div class="nsrNote">Rated power {{:data.fuelPower}} % of four fresh enriched elements, response {{:data.fuelResponse}} %. {{if data.fuelNow}}The most burnt element lasts about {{:data.fuelNow}} min at the present power, {{:data.fuelFull}} min at full rods.{{else}}{{if data.fuelFull}}The most burnt element lasts about {{:data.fuelFull}} min at full rods.{{/if}}{{/if}}</div>
+<div class="nsrNote">Refuelling: {{:data.fuelSwap}}</div>
 {{/if}}
 {{if data.tab == 'primary'}}
 {{if data.twoCircuit}}
