@@ -8,22 +8,12 @@
 	{{:helper.link('Rescan links', 'refresh', {'action' : 'rescan'})}}
 </div>
 {{else}}
-<div class="item">
-	<div class="itemLabel">
-		Unit:
+<div class="nsrHead">
+	<div class="nsrHeadTop">
+		<span class="nsrName">UNIT {{:data.reactorId}}</span>
+		<span class="nsrBadge nsrB_{{:data.statusClass}}">{{:data.status}}</span>
 	</div>
-	<div class="itemContent">
-		<b>{{:data.reactorId}}</b>
-	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Status:
-	</div>
-	<div class="itemContent">
-		<div style="float: left; padding: 4px 12px 0 0;">
-			<span class='{{:data.statusClass}}'><b>{{:data.status}}</b></span>
-		</div>
+	<div class="nsrHeadBtn">
 		{{:helper.link(data.alarmMuted ? 'Alarm muted: unmute' : 'Acknowledge / mute', data.alarmMuted ? 'volume-off' : 'volume-on', {'action' : 'alarm_mute'}, (data.alarmMuted || data.alarmLevel > 0 || data.alarmUnacked) ? null : 'disabled', data.alarmMuted ? 'selected' : null)}}
 	</div>
 </div>
@@ -36,6 +26,34 @@
 	.nsrFirst { display: block; font-size: 9px; letter-spacing: 1px; }
 	@keyframes nsrblink { 50% { opacity: 0.2; } }
 	@-webkit-keyframes nsrblink { 50% { opacity: 0.2; } }
+	h3 { margin: 14px 0 6px 0; padding: 0 0 3px 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #cfe3ff; border-bottom: 1px solid #40628a; }
+	.nsrHead { clear: both; margin: 0 0 8px 0; padding: 8px 10px; background: #1c2733; border: 1px solid #40628a; border-left: 4px solid #40628a; overflow: hidden; }
+	.nsrHeadTop { float: left; line-height: 28px; }
+	.nsrName { font-size: 14px; font-weight: bold; color: #cfe3ff; letter-spacing: 1px; margin-right: 12px; }
+	.nsrBadge { display: inline-block; padding: 0 12px; line-height: 24px; font-size: 12px; font-weight: bold; border: 1px solid #666666; }
+	.nsrB_good { background: #1d3b1d; color: #8fe08f; border-color: #4f7529; }
+	.nsrB_average { background: #3d2f10; color: #ffcc66; border-color: #cd8500; }
+	.nsrB_bad { background: #3d1515; color: #ff8080; border-color: #ee0000; }
+	.nsrHeadBtn { float: right; line-height: 28px; }
+	.nsrFlow { clear: both; overflow: hidden; margin: 0 0 8px 0; }
+	.nsrNode { float: left; box-sizing: border-box; padding: 4px 3px; text-align: center; background: #1e1e1e; border: 1px solid #2f4a68; border-top: 3px solid #2f4a68; height: 58px; overflow: hidden; }
+	.nsrNodeCap { font-size: 9px; letter-spacing: 1px; color: #8ba5c4; line-height: 12px; height: 12px; overflow: hidden; }
+	.nsrNodeVal { font-size: 15px; font-weight: bold; line-height: 26px; }
+	.nsrArrow { float: left; text-align: center; color: #40628a; font-size: 18px; line-height: 58px; }
+	.nsrN_good { border-top-color: #4f7529; }
+	.nsrN_average { border-top-color: #cd8500; }
+	.nsrN_bad { border-top-color: #ee0000; }
+	.nsrGrid { clear: both; overflow: hidden; padding: 2px 0; }
+	.nsrCard { float: left; width: 49%; margin: 0 1% 8px 0; padding: 6px 8px 8px 8px; box-sizing: border-box; background: #1e1e1e; border: 1px solid #2f4a68; height: 84px; overflow: hidden; }
+	.nsrCap { font-size: 10px; letter-spacing: 1px; color: #8ba5c4; line-height: 14px; height: 14px; overflow: hidden; }
+	.nsrVal { font-size: 22px; font-weight: bold; line-height: 32px; height: 32px; overflow: hidden; }
+	.nsrUnitTxt { font-size: 11px; font-weight: normal; color: #9aa4ad; }
+	.nsrSub { font-size: 10px; color: #9aa4ad; line-height: 14px; height: 14px; overflow: hidden; }
+	.nsrV_good { color: #7ee787; }
+	.nsrV_average { color: #ffd479; }
+	.nsrV_bad { color: #ff8080; }
+	.nsrV_info { color: #9fd8ff; }
+	.nsrCard .displayBar { width: 100%; height: 8px; float: none; margin: 2px 0 0 0; box-sizing: border-box; border-color: #3a3a3a; }
 </style>
 <div style="clear: both; padding: 4px 0;">
 	{{for data.alarmTiles}}
@@ -95,87 +113,73 @@
 	{{/for}}
 </div>
 {{if data.tab == 'summary'}}
-<div class="item">
-	<div class="itemLabel">
-		Core temperature:
-	</div>
-	<div class="itemContent">
+<div class="nsrFlow">
+	{{if data.twoCircuit}}
+	<div class="nsrNode nsrN_{{:data.tempClass}}" style="width: 21.5%;"><div class="nsrNodeCap">CORE</div><div class="nsrNodeVal nsrV_{{:data.tempClass}}">{{:data.temp}}&deg;</div></div>
+	<div class="nsrArrow" style="width: 4.6%;">&rarr;</div>
+	<div class="nsrNode nsrN_{{:data.primaryPressureClass}}" style="width: 21.5%;"><div class="nsrNodeCap">PRIMARY</div><div class="nsrNodeVal nsrV_{{:data.primaryPressureClass}}">{{:data.primaryPressure}}</div></div>
+	<div class="nsrArrow" style="width: 4.6%;">&rarr;</div>
+	<div class="nsrNode nsrN_{{:data.coolantClass}}" style="width: 21.5%;"><div class="nsrNodeCap">STEAM GEN</div><div class="nsrNodeVal nsrV_{{:data.coolantClass}}">{{:data.coolant}}%</div></div>
+	<div class="nsrArrow" style="width: 4.6%;">&rarr;</div>
+	<div class="nsrNode nsrN_{{:data.pressureClass}}" style="width: 21.5%;"><div class="nsrNodeCap">STEAM</div><div class="nsrNodeVal nsrV_{{:data.pressureClass}}">{{:data.pressure}}</div></div>
+	{{else}}
+	<div class="nsrNode nsrN_{{:data.tempClass}}" style="width: 28.5%;"><div class="nsrNodeCap">CORE</div><div class="nsrNodeVal nsrV_{{:data.tempClass}}">{{:data.temp}}&deg;</div></div>
+	<div class="nsrArrow" style="width: 7%;">&rarr;</div>
+	<div class="nsrNode nsrN_{{:data.pressureClass}}" style="width: 28.5%;"><div class="nsrNodeCap">STEAM</div><div class="nsrNodeVal nsrV_{{:data.pressureClass}}">{{:data.pressure}}</div></div>
+	<div class="nsrArrow" style="width: 7%;">&rarr;</div>
+	<div class="nsrNode nsrN_info" style="width: 28.5%;"><div class="nsrNodeCap">OUTPUT</div><div class="nsrNodeVal nsrV_info">{{:data.steamFlow}}</div></div>
+	{{/if}}
+</div>
+<div class="nsrGrid">
+	<div class="nsrCard">
+		<div class="nsrCap">CORE TEMPERATURE</div>
+		<div class="nsrVal nsrV_{{:data.tempClass}}">{{:data.temp}} <span class="nsrUnitTxt">&deg;C</span></div>
 		{{:helper.displayBar(data.temp, 0, data.tempMax, data.tempClass)}}
-		<div class="statusValue">
-			{{:data.temp}} C
-		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Residual heat:
+	<div class="nsrCard">
+		<div class="nsrCap">CONTROL RODS</div>
+		<div class="nsrVal nsrV_info">{{:data.rods}} <span class="nsrUnitTxt">%</span></div>
+		{{:helper.displayBar(data.rods, 0, 100, 'highlight')}}
+		<div class="nsrSub">{{if data.scrammed}}locked: SCRAM{{else}}{{if data.rodsAuto}}automatic{{else}}{{if data.rodsMoving}}moving to {{:data.rodsTarget}} %{{/if}}{{/if}}{{/if}}</div>
 	</div>
-	<div class="itemContent">
+	<div class="nsrCard">
+		<div class="nsrCap">RESIDUAL HEAT</div>
+		<div class="nsrVal nsrV_average">{{:data.decay}} <span class="nsrUnitTxt">%</span></div>
 		{{:helper.displayBar(data.decay, 0, data.decayMax, 'average')}}
-		<div class="statusValue">
-			{{:data.decay}} % of rated power
-		</div>
+		<div class="nsrSub">% of rated power</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Fuel damage:
-	</div>
-	<div class="itemContent">
+	<div class="nsrCard">
+		<div class="nsrCap">FUEL DAMAGE</div>
+		<div class="nsrVal nsrV_{{:data.damageClass}}">{{:data.damage}} <span class="nsrUnitTxt">%</span></div>
 		{{:helper.displayBar(data.damage, 0, 100, data.damageClass)}}
-		<div class="statusValue">
-			{{:data.damage}} %
-		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		{{if data.twoCircuit}}Secondary steam pressure:{{else}}Steam pressure:{{/if}}
-	</div>
-	<div class="itemContent">
+	<div class="nsrCard">
+		<div class="nsrCap">{{if data.twoCircuit}}SECONDARY STEAM PRESSURE{{else}}STEAM PRESSURE{{/if}}</div>
+		<div class="nsrVal nsrV_{{:data.pressureClass}}">{{:data.pressure}} <span class="nsrUnitTxt">bar</span></div>
 		{{:helper.displayBar(data.pressure, 0, data.pressureMax, data.pressureClass)}}
-		<div class="statusValue">
-			{{:data.pressure}} bar
-		</div>
 	</div>
-</div>
-{{if data.twoCircuit}}
-<div class="item">
-	<div class="itemLabel">
-		Primary pressure:
-	</div>
-	<div class="itemContent">
+	{{if data.twoCircuit}}
+	<div class="nsrCard">
+		<div class="nsrCap">PRIMARY PRESSURE</div>
+		<div class="nsrVal nsrV_{{:data.primaryPressureClass}}">{{:data.primaryPressure}} <span class="nsrUnitTxt">bar</span></div>
 		{{if data.hasPzr}}
 			{{:helper.displayBar(data.primaryPressure, 0, data.primaryBurst, data.primaryPressureClass)}}
-			<div class="statusValue">
-				{{:data.primaryPressure}} bar
-			</div>
-			{{if data.primaryBurstNow < data.primaryBurst}}
-				<div class='bad' style="clear: both;">Hot metal: the vessel bursts at {{:data.primaryBurstNow}} bar now.</div>
-			{{/if}}
+			<div class="nsrSub">{{if data.primaryBurstNow < data.primaryBurst}}vessel bursts at {{:data.primaryBurstNow}} bar{{/if}}</div>
 		{{else}}
-			{{:data.primaryPressure}} bar <i>(fixed: no pressurizer)</i>
+			<div class="nsrSub">no pressurizer: pressure is fixed</div>
 		{{/if}}
 	</div>
-</div>
-{{/if}}
-<div class="item">
-	<div class="itemLabel">
-		{{if data.twoCircuit}}Steam generator water (lowest):{{else}}Coolant (water) level:{{/if}}
-	</div>
-	<div class="itemContent">
+	{{/if}}
+	<div class="nsrCard">
+		<div class="nsrCap">{{if data.twoCircuit}}STEAM GENERATOR WATER{{else}}WATER LEVEL{{/if}}</div>
+		<div class="nsrVal nsrV_{{:data.coolantClass}}">{{:data.coolant}} <span class="nsrUnitTxt">%</span></div>
 		{{:helper.displayBar(data.coolant, 0, 100, data.coolantClass)}}
-		<div class="statusValue">
-			{{:data.coolant}} %
-		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		{{if data.twoCircuit}}Steam production (secondary circuit):{{else}}Steam production:{{/if}}
-	</div>
-	<div class="itemContent">
-		{{:data.steamFlow}} mol/s
+	<div class="nsrCard">
+		<div class="nsrCap">STEAM OUTPUT</div>
+		<div class="nsrVal nsrV_info">{{:data.steamFlow}} <span class="nsrUnitTxt">mol/s</span></div>
+		{{:helper.displayBar(data.steamValve, 0, 100, 'highlight')}}
+		<div class="nsrSub">steam valve {{:data.steamValve}} %</div>
 	</div>
 </div>
 {{/if}}
