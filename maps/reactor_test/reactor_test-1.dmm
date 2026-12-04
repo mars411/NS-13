@@ -547,7 +547,7 @@
 /area/constructionsite)
 "An" = (
 /obj/structure/turbine_desk{
-	dir = 10;
+	dir = 5;
 	pixel_y = 5
 	},
 /obj/structure/reactor_part/panel/aux{
@@ -852,7 +852,7 @@
 /area/constructionsite)
 "Rn" = (
 /obj/structure/turbine_desk{
-	dir = 10;
+	dir = 5;
 	pixel_y = 5
 	},
 /obj/structure/reactor_part/panel{
@@ -863,7 +863,7 @@
 /area/constructionsite)
 "Rq" = (
 /obj/structure/turbine_desk{
-	dir = 6;
+	dir = 9;
 	pixel_x = -2;
 	pixel_y = 5
 	},
@@ -2312,10 +2312,10 @@ Zq
 Rq
 Tb
 Ze
+Tc
+Ze
 Bm
 Ze
-Ze
-Tc
 Zn
 Zq
 mZ
@@ -2350,7 +2350,7 @@ Ze
 Ze
 Dq
 Dy
-Tg
+Ze
 Zq
 mZ
 kn
@@ -2379,12 +2379,12 @@ OC
 Zq
 Ab
 Ze
-Ze
 Rq
+Ze
 Ze
 Dw
 Ze
-Th
+Ze
 Zq
 mZ
 cg
@@ -2413,8 +2413,8 @@ OC
 Zq
 Ac
 Ze
-Ze
 Rw
+Ze
 Ze
 De
 Ze
@@ -2447,9 +2447,9 @@ OC
 Zq
 Ad
 Ch
-Ze
 Re
 Ch
+Ze
 Dr
 Ch
 Ze
@@ -2481,8 +2481,8 @@ OC
 Zq
 Ae
 Ze
-Ze
 Rr
+Ze
 Ze
 Do
 Ze
@@ -2515,8 +2515,8 @@ OC
 Zq
 Af
 Ze
-Ze
 Rs
+Ze
 Ze
 Dt
 Du
@@ -2549,11 +2549,11 @@ OC
 Zq
 An
 Ze
-Bq
 Rn
+Bq
 Ze
-Ze
-Ze
+Th
+Tg
 Ze
 Zq
 OC
