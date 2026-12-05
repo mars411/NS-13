@@ -53,6 +53,14 @@
 	.nsrV_average { color: #ffd479; }
 	.nsrV_bad { color: #ff8080; }
 	.nsrV_info { color: #9fd8ff; }
+	.nsrRow { clear: both; box-sizing: border-box; margin: 0 0 8px 0; padding: 6px 10px 8px 10px; background: #1e1e1e; border: 1px solid #2f4a68; overflow: hidden; }
+	.nsrRow .nsrCap { height: auto; margin: 0 0 4px 0; font-weight: bold; text-transform: uppercase; }
+	.nsrRow .displayBar { width: 62%; height: 12px; margin: 3px 8px 3px 0; border-color: #3a3a3a; }
+	.nsrRow .statusValue { line-height: 18px; }
+	.nsrInfo { clear: both; margin: 0 0 8px 0; padding: 6px 10px; background: #1a222c; border-left: 3px solid #40628a; color: #b7c3cf; font-style: italic; line-height: 1.45; }
+	.nsrInfo b { color: #cfe3ff; }
+	.nsrTabs { clear: both; overflow: hidden; padding: 6px 0; margin: 0 0 4px 0; }
+	.nsrAlert { clear: both; margin: 0 0 8px 0; padding: 6px 10px; background: #3d1515; border: 1px solid #ee0000; border-left: 4px solid #ee0000; color: #ffb3b3; line-height: 1.4; }
 	.nsrCard .displayBar { width: 100%; height: 8px; float: none; margin: 2px 0 0 0; box-sizing: border-box; border-color: #3a3a3a; }
 	.nsrWide { width: 99%; }
 	.nsrCardA { height: auto; min-height: 84px; overflow: visible; }
@@ -71,18 +79,12 @@
 	{{/for}}
 	<div style="clear: both;"></div>
 </div>
-<div class="item">
-	<div class="itemLabel">
-		Armour plates:
-	</div>
-	<div class="itemContent">
-		{{if data.casingsOpen}}
+<div class="nsrRow"><div class="nsrCap">Armour plates</div>		{{if data.casingsOpen}}
 			<span class='average'>{{:data.casingsOpen}} of {{:data.casingsTotal}} REMOVED</span>
 		{{else}}
 			<span class='good'>all {{:data.casingsTotal}} sealed</span>
 		{{/if}}
 	</div>
-</div>
 {{if data.twoCircuit}}
 {{if data.leaking}}
 <div class='notice'>
@@ -101,20 +103,14 @@
 </div>
 {{/if}}
 {{if !data.dead}}
-<div class="item">
-	<div class="itemLabel">
-		Emergency:
-	</div>
-	<div class="itemContent">
-		{{:helper.link('SCRAM', 'alert', {'action' : 'scram'}, data.scrammed ? 'disabled' : null, 'redButton')}}
+<div class="nsrRow"><div class="nsrCap">Emergency</div>		{{:helper.link('SCRAM', 'alert', {'action' : 'scram'}, data.scrammed ? 'disabled' : null, 'redButton')}}
 		{{:helper.link('Reset SCRAM', 'unlocked', {'action' : 'reset'}, data.scrammed ? null : 'disabled')}}
 		{{if data.scrammed}}
 			<span class='bad'>&nbsp;SCRAM ENGAGED{{if data.scramReason}} ({{:data.scramReason}}){{/if}}, rods locked</span>
 		{{/if}}
 	</div>
-</div>
 {{/if}}
-<div class="item" style="clear: both; padding: 6px 0;">
+<div class="nsrTabs">
 	{{for data.tabs}}
 		{{:helper.link(value.label, null, {'action' : 'tab', 'tab' : value.id}, null, value.id == data.tab ? 'selected' : null)}}
 	{{/for}}
@@ -233,12 +229,7 @@
 <h3>Automation, boost and protection</h3>
 {{if !data.dead}}
 {{if data.twoCircuit}}
-<div class="item">
-	<div class="itemLabel">
-		Rod automation:
-	</div>
-	<div class="itemContent">
-		{{if data.rodsAuto}}
+<div class="nsrRow"><div class="nsrCap">Rod automation</div>		{{if data.rodsAuto}}
 			<span class='good'><b>ON</b></span>, holds the core at <b>{{:data.rodsAutoSet}} C</b>
 		{{else}}
 			<span class='average'><b>OFF</b></span> (rods by hand)
@@ -255,13 +246,7 @@
 			{{:helper.link('+10', null, {'action' : 'rods_auto_set', 'amount' : 10}, (data.rodsAutoSet < data.rodsAutoMax) ? null : 'disabled')}}
 		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Overdrive:
-	</div>
-	<div class="itemContent">
-		{{if data.boost}}
+<div class="nsrRow"><div class="nsrCap">Overdrive</div>		{{if data.boost}}
 			<span class='average'><b>ON</b></span>, power x{{:data.boostMult}}
 		{{else}}
 			{{if data.boostMult > 1.01}}
@@ -278,16 +263,10 @@
 			{{:helper.link(data.boost ? 'Switch off' : 'Switch on', null, {'action' : 'boost_toggle'}, (data.boost || !data.boostBlock) ? null : 'disabled', data.boost ? 'selected' : null)}}
 		</div>
 	</div>
-</div>
 {{/if}}
 {{/if}}
 {{if !data.dead}}
-<div class="item">
-	<div class="itemLabel">
-		Protection:
-	</div>
-	<div class="itemContent">
-		{{if data.rpsEnabled}}
+<div class="nsrRow"><div class="nsrCap">Protection</div>		{{if data.rpsEnabled}}
 			<span class='good'><b>ARMED</b></span>: drops the rods by itself on high core temperature, high or low primary pressure, high or low pressurizer level, high steam pressure, low steam generator water, a seized main pump or lost cooling.
 		{{else}}
 			<span class='average'><b>DISARMED</b></span>: nothing drops the rods but you.
@@ -299,7 +278,6 @@
 			{{:helper.link(data.rpsEnabled ? 'Disarm' : 'Arm', null, {'action' : 'rps_toggle'}, (data.rpsEnabled || data.automationAvailable) ? null : 'disabled', data.rpsEnabled ? 'selected' : null)}}
 		</div>
 	</div>
-</div>
 {{/if}}
 {{/if}}
 {{if data.tab == 'fuel'}}
@@ -320,27 +298,14 @@
 {{if data.tab == 'primary'}}
 {{if data.twoCircuit}}
 <h3>Primary circuit status</h3>
-<div class="item">
-	<i>The <b>primary circuit</b> is radioactive water under high pressure: it is heated in the core and hands its heat to the steam generators. The steam for the turbine is made in the secondary circuit (the Secondary circuit tab).</i>
-</div>
+<div class="nsrInfo">The <b>primary circuit</b> is radioactive water under high pressure: it is heated in the core and hands its heat to the steam generators. The steam for the turbine is made in the secondary circuit (the Secondary circuit tab).</div>
 {{if data.pipeTotal > 0}}
-<div class="item">
-	<div class="itemLabel">
-		Primary pipes:
-	</div>
-	<div class="itemContent">
-		<div class="statusValue">
+<div class="nsrRow"><div class="nsrCap">Primary pipes</div>		<div class="statusValue">
 			{{:data.pipeTotal - data.pipeCracked - data.pipeBroken}} sound{{if data.pipeCracked > 0}}, <span class='average'>{{:data.pipeCracked}} cracked</span>{{/if}}{{if data.pipeBroken > 0}}, <span class='bad'>{{:data.pipeBroken}} BURST</span>{{/if}}
 		</div>
 	</div>
-</div>
 {{/if}}
-<div class="item">
-	<div class="itemLabel">
-		Primary pressure:
-	</div>
-	<div class="itemContent">
-		{{if data.hasPzr}}
+<div class="nsrRow"><div class="nsrCap">Primary pressure</div>		{{if data.hasPzr}}
 			{{:helper.displayBar(data.primaryPressure, 0, data.primaryBurst, data.primaryPressureClass)}}
 			<div class="statusValue">
 				{{:data.primaryPressure}} bar
@@ -352,14 +317,8 @@
 			{{:data.primaryPressure}} bar <i>(fixed: no pressurizer)</i>
 		{{/if}}
 	</div>
-</div>
 {{if data.hasPzr}}
-<div class="item">
-	<div class="itemLabel">
-		Pressurizer level:
-	</div>
-	<div class="itemContent">
-		{{:helper.displayBar(data.pzrLevel, 0, 100, data.pzrLevelClass)}}
+<div class="nsrRow"><div class="nsrCap">Pressurizer level</div>		{{:helper.displayBar(data.pzrLevel, 0, 100, data.pzrLevelClass)}}
 		<div class="statusValue">
 			{{:data.pzrLevel}} %
 			{{if data.pzrSolid}}
@@ -367,68 +326,32 @@
 			{{/if}}
 		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Heaters / spray:
+<div class="nsrRow"><div class="nsrCap">Heaters / spray</div>		<span class='{{:data.pzrHeaterClass}}'><b>{{:data.pzrHeaterText}}</b></span>, heating {{:data.pzrHeating}} %, spray {{:data.pzrSpray}} %
 	</div>
-	<div class="itemContent">
-		<span class='{{:data.pzrHeaterClass}}'><b>{{:data.pzrHeaterText}}</b></span>, heating {{:data.pzrHeating}} %, spray {{:data.pzrSpray}} %
+<div class="nsrRow"><div class="nsrCap">Relief valve</div>		<span class='{{:data.pzrReliefClass}}'><b>{{:data.pzrRelief}}</b></span>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Relief valve:
-	</div>
-	<div class="itemContent">
-		<span class='{{:data.pzrReliefClass}}'><b>{{:data.pzrRelief}}</b></span>
-	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Primary water:
-	</div>
-	<div class="itemContent">
-		{{:data.inventory}} % of the full amount
+<div class="nsrRow"><div class="nsrCap">Primary water</div>		{{:data.inventory}} % of the full amount
 		{{if data.voiding}}
 			<br><span class='bad'><b>COOLING LOST: {{:data.coolEff}} % (steam in the core or too little water)</b></span>
 		{{/if}}
 	</div>
-</div>
 {{/if}}
-<div class="item">
-	<div class="itemLabel">
-		Primary flow:
-	</div>
-	<div class="itemContent">
-		{{:helper.displayBar(data.primaryFlow, 0, 100, 'good')}}
+<div class="nsrRow"><div class="nsrCap">Primary flow</div>		{{:helper.displayBar(data.primaryFlow, 0, 100, 'good')}}
 		<div class="statusValue">
 			{{:data.primaryFlow}} %
 		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Main coolant pump:
-	</div>
-	<div class="itemContent">
-		{{if data.hasPrimaryPump}}
+<div class="nsrRow"><div class="nsrCap">Main coolant pump</div>		{{if data.hasPrimaryPump}}
 			<span class='{{:data.ppClass}}'><b>{{:data.ppState}}</b></span>, rotor {{:data.ppSpin}} %, {{:data.ppRpm}} rpm
 			<div style="clear: both;">Bearing wear: <span class='{{:data.ppWearClass}}'>{{:data.ppWear}} %</span>{{if data.ppSeized}} <span class='bad'>(rotor jammed: stop the reactor, replace the bearings on site)</span>{{/if}}</div>
 		{{else}}
 			<span class='bad'>none: natural circulation only</span>
 		{{/if}}
 	</div>
-</div>
 <h3>Primary circuit controls</h3>
 {{if !data.dead}}
 {{if data.twoCircuit && data.hasPrimaryPump}}
-<div class="item">
-	<div class="itemLabel">
-		Main coolant pump:
-	</div>
-	<div class="itemContent">
-		{{:helper.displayBar(data.ppSpeed, 0, 100, 'good')}}
+<div class="nsrRow"><div class="nsrCap">Main coolant pump</div>		{{:helper.displayBar(data.ppSpeed, 0, 100, 'good')}}
 		<div class="statusValue">
 			set {{:data.ppSpeed}} %
 		</div>
@@ -439,15 +362,9 @@
 			{{:helper.link('+10', null, {'action' : 'ppump_move', 'amount' : 10}, (data.ppSpeed < 100) ? null : 'disabled')}}
 		</div>
 	</div>
-</div>
 {{/if}}
 {{if data.twoCircuit && data.hasPzr}}
-<div class="item">
-	<div class="itemLabel">
-		Pressure automation:
-	</div>
-	<div class="itemContent">
-		{{if data.pzrAuto}}
+<div class="nsrRow"><div class="nsrCap">Pressure automation</div>		{{if data.pzrAuto}}
 			<span class='good'><b>ON</b></span>, holds <b>{{:data.pzrSet}} bar</b>
 		{{else}}
 			<span class='average'><b>OFF</b></span> (heaters and spray by hand)
@@ -461,13 +378,7 @@
 			{{:helper.link('+5', null, {'action' : 'pzr_set', 'amount' : 5})}}
 		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Heaters:
-	</div>
-	<div class="itemContent">
-		{{:helper.displayBar(data.pzrHeater, 0, 100, 'good')}}
+<div class="nsrRow"><div class="nsrCap">Heaters</div>		{{:helper.displayBar(data.pzrHeater, 0, 100, 'good')}}
 		<div class="statusValue">
 			set {{:data.pzrHeater}} %
 		</div>
@@ -478,13 +389,7 @@
 			{{:helper.link('+10', null, {'action' : 'pzr_heater', 'amount' : 10}, data.pzrAuto ? 'disabled' : null)}}
 		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Spray:
-	</div>
-	<div class="itemContent">
-		{{:helper.displayBar(data.pzrSpray, 0, 100, 'good')}}
+<div class="nsrRow"><div class="nsrCap">Spray</div>		{{:helper.displayBar(data.pzrSpray, 0, 100, 'good')}}
 		<div class="statusValue">
 			set {{:data.pzrSpray}} %
 		</div>
@@ -495,24 +400,12 @@
 			{{:helper.link('+10', null, {'action' : 'pzr_spray', 'amount' : 10}, data.pzrAuto ? 'disabled' : null)}}
 		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Relief valve:
-	</div>
-	<div class="itemContent">
-		{{:helper.link(data.pzrReliefManual ? 'Close' : 'Open by hand', null, {'action' : 'pzr_relief'}, data.pzrBlock ? 'disabled' : null, data.pzrReliefManual ? 'selected' : null)}}
+<div class="nsrRow"><div class="nsrCap">Relief valve</div>		{{:helper.link(data.pzrReliefManual ? 'Close' : 'Open by hand', null, {'action' : 'pzr_relief'}, data.pzrBlock ? 'disabled' : null, data.pzrReliefManual ? 'selected' : null)}}
 		{{:helper.link(data.pzrBlock ? 'Block valve: CLOSED' : 'Block valve: open', null, {'action' : 'pzr_block'}, null, data.pzrBlock ? 'selected' : null)}}
 	</div>
-</div>
 {{/if}}
 {{if data.twoCircuit && data.hasMakeup}}
-<div class="item">
-	<div class="itemLabel">
-		Makeup pump:
-	</div>
-	<div class="itemContent">
-		<span class='{{:data.mkClass}}'><b>{{:data.mkState}}</b></span>, set {{:data.mkSetting}} % (minus drains)
+<div class="nsrRow"><div class="nsrCap">Makeup pump</div>		<span class='{{:data.mkClass}}'><b>{{:data.mkState}}</b></span>, set {{:data.mkSetting}} % (minus drains)
 		<div style="clear: both; padding-top: 4px;">
 			{{:helper.link('-10', null, {'action' : 'makeup_move', 'amount' : -10}, (!data.mkAuto && data.mkSetting > -100) ? null : 'disabled')}}
 			{{:helper.link('-1', null, {'action' : 'makeup_move', 'amount' : -1}, (!data.mkAuto && data.mkSetting > -100) ? null : 'disabled')}}
@@ -521,7 +414,7 @@
 			{{:helper.link('+10', null, {'action' : 'makeup_move', 'amount' : 10}, (!data.mkAuto && data.mkSetting < 100) ? null : 'disabled')}}
 		</div>
 		<div style="clear: both; padding-top: 6px;">
-			Automation:
+			Automation:&nbsp;
 			{{if data.mkAuto}}
 				<span class='good'><b>ON</b></span>, holds the pressurizer water at <b>{{:data.mkAutoSet}} %</b>
 			{{else}}
@@ -540,7 +433,6 @@
 			</div>
 		</div>
 	</div>
-</div>
 {{/if}}
 {{/if}}
 {{/if}}
@@ -548,32 +440,19 @@
 {{if data.tab == 'steam'}}
 <h3>{{if data.twoCircuit}}Secondary circuit: steam{{else}}Steam{{/if}}</h3>
 {{if data.twoCircuit}}
-<div class="item">
-	<i>The <b>secondary circuit</b> is clean water that boils in the steam generators and drives the turbine. The walls of the steam generator tubes separate it from the radioactive primary circuit. The primary circuit (the water heated in the core) is on the Primary circuit tab.</i>
-</div>
+<div class="nsrInfo">The <b>secondary circuit</b> is clean water that boils in the steam generators and drives the turbine. The walls of the steam generator tubes separate it from the radioactive primary circuit. The primary circuit (the water heated in the core) is on the Primary circuit tab.</div>
 {{/if}}
 {{if !data.twoCircuit}}
-<div class="item">
-	<div class="itemLabel">
-		Steam port:
-	</div>
-	<div class="itemContent">
-		{{if data.hasPort}}
+<div class="nsrRow"><div class="nsrCap">Steam port</div>		{{if data.hasPort}}
 			<span class='good'>connected to the pipes</span>
 		{{else}}
 			<span class='average'>none, sealed test vessel</span>
 		{{/if}}
 	</div>
-</div>
 {{/if}}
 {{if !data.dead}}
 {{if !data.hasPort}}
-<div class="item">
-	<div class="itemLabel">
-		Steam valve:
-	</div>
-	<div class="itemContent">
-		{{:helper.displayBar(data.steamValve, 0, 100, 'good')}}
+<div class="nsrRow"><div class="nsrCap">Steam valve</div>		{{:helper.displayBar(data.steamValve, 0, 100, 'good')}}
 		<div class="statusValue">
 			{{:data.steamValve}} %
 		</div>
@@ -582,18 +461,12 @@
 			{{:helper.link('Open +10', 'triangle-1-n', {'action' : 'steam_up'}, (data.steamValve < 100) ? null : 'disabled')}}
 		</div>
 	</div>
-</div>
 {{/if}}
 {{/if}}
 {{if data.twoCircuit}}
 <h3>Secondary circuit: steam generators</h3>
 {{for data.sgList}}
-<div class="item">
-	<div class="itemLabel">
-		Generator {{:value.n}}:
-	</div>
-	<div class="itemContent">
-		<span class='{{:value.stateClass}}'><b>{{:value.state}}</b></span>
+<div class="nsrRow"><div class="nsrCap">Generator {{:value.n}}</div>		<div style="margin-bottom: 3px;"><span class='{{:value.stateClass}}'><b>{{:value.state}}</b></span></div>
 		{{:helper.displayBar(value.level, 0, 100, value.levelClass)}}
 		<div class="statusValue">
 			water {{:value.level}} %
@@ -615,31 +488,19 @@
 		</div>
 		{{/if}}
 	</div>
-</div>
 {{/for}}
 {{/if}}
 <h3>{{if data.twoCircuit}}Secondary circuit: feed water{{else}}Feed water{{/if}}</h3>
-<div class="item">
-	<div class="itemLabel">
-		Feedwater pump:
-	</div>
-	<div class="itemContent">
-		{{if data.hasPump}}
+<div class="nsrRow"><div class="nsrCap">Feedwater pump</div>		{{if data.hasPump}}
 			<span class='{{:data.pumpClass}}'><b>{{:data.pumpState}}</b></span>
 			, rotor {{:data.pumpSpin}}, {{:data.pumpFlow}} mol/s, feed line {{:data.feedPressure}} bar
 		{{else}}
 			<span class='average'>none, free water valve</span>
 		{{/if}}
 	</div>
-</div>
 {{if !data.dead}}
 {{if data.hasPump}}
-<div class="item">
-	<div class="itemLabel">
-		Feedwater pump:
-	</div>
-	<div class="itemContent">
-		<svg width="150" height="125" viewBox="0 0 120 100">
+<div class="nsrRow"><div class="nsrCap">Feedwater pump</div>		<svg width="150" height="125" viewBox="0 0 120 100">
 			<circle cx="60" cy="60" r="40" fill="none" stroke="#3a3a3a" stroke-width="9" stroke-dasharray="188.5 400" transform="rotate(135 60 60)"/>
 			<circle cx="60" cy="60" r="40" fill="none" stroke-width="9" stroke-dasharray="{{:data.pumpFillLen}} 400" transform="rotate(135 60 60)" stroke="{{if data.pumpClass == 'good'}}#4caf50{{else}}{{if data.pumpClass == 'average'}}#d9a82b{{else}}#c0392b{{/if}}{{/if}}">
 				<animate attributeName="stroke-dasharray" from="{{:data.pumpFillPrev}} 400" to="{{:data.pumpFillLen}} 400" dur="2s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.3 0 0.2 1"/>
@@ -655,8 +516,8 @@
 		<div>
 			Rotor: <b>{{:data.pumpSpin}}</b>
 		</div>
-		<div>
-			Motor heat:
+		<div style="clear: both; padding-top: 6px;">
+			<div style="margin-bottom: 2px;">Motor heat:</div>
 			{{:helper.displayBar(data.pumpHeat, 0, 100, data.pumpHeatClass)}}
 			<div class="statusValue">
 				{{:data.pumpHeat}}
@@ -673,7 +534,7 @@
 				</div>
 			{{/if}}
 		{{/if}}
-		{{:helper.displayBar(data.pumpSpeed, 0, 100, 'good')}}
+		<div style="clear: both; padding-top: 4px;"></div>{{:helper.displayBar(data.pumpSpeed, 0, 100, 'good')}}
 		<div class="statusValue">
 			set {{:data.pumpSpeed}} %
 		</div>
@@ -684,7 +545,7 @@
 			{{:helper.link('+10', null, {'action' : 'pump_move', 'amount' : 10}, (!data.pumpAuto && data.pumpSpeed < 100) ? null : 'disabled')}}
 		</div>
 		<div style="clear: both; padding-top: 6px;">
-			Automation:
+			Automation:&nbsp;
 			{{if data.pumpAuto}}
 				<span class='good'><b>ON</b></span>, holds the water level at <b>{{:data.pumpAutoSet}} %</b>
 			{{else}}
@@ -703,24 +564,12 @@
 			</div>
 		</div>
 	</div>
-</div>
 {{else}}
 {{if data.twoCircuit}}
-<div class="item">
-	<div class="itemLabel">
-		Feedwater pump:
+<div class="nsrRow"><div class="nsrCap">Feedwater pump</div>		<span class='bad'>none: the steam generators get no water</span>
 	</div>
-	<div class="itemContent">
-		<span class='bad'>none: the steam generators get no water</span>
-	</div>
-</div>
 {{else}}
-<div class="item">
-	<div class="itemLabel">
-		Feedwater valve:
-	</div>
-	<div class="itemContent">
-		{{:helper.displayBar(data.feedwater, 0, 100, 'good')}}
+<div class="nsrRow"><div class="nsrCap">Feedwater valve</div>		{{:helper.displayBar(data.feedwater, 0, 100, 'good')}}
 		<div class="statusValue">
 			{{:data.feedwater}} %
 		</div>
@@ -729,30 +578,17 @@
 			{{:helper.link('Open +10', 'triangle-1-n', {'action' : 'feed_up'}, (data.feedwater < 100) ? null : 'disabled')}}
 		</div>
 	</div>
-</div>
 {{/if}}
 {{/if}}
 {{/if}}
 {{/if}}
 {{if data.tab == 'help'}}
-<div class="item">
-	<i>The tabs above split the panel by task. An exclamation mark before a tab name means a tile of that tab is lit on the annunciator. The SCRAM button and the annunciator are visible on every tab.</i>
-</div>
-<div class="item">
-	<i>This panel runs the reactor unit. The control rods set the heat: raise them to make steam, lower them to cool the core. The feedwater pump keeps the vessel supplied with water: it needs power and takes about ten seconds to spin up or down. Its automation can hold the water level by itself. SCRAM drops every rod at once and locks them until the core has cooled, but the fission products keep heating the core for a long time (residual heat), so the core still needs water after a SCRAM. Three automations are available and off by default (the pressure one aside): the rod automation holds the core temperature, the makeup automation holds the pressurizer water level, and the protection drops the rods by itself when something dangerous happens. Automation helps but does not think: a leak or a failed pump still needs an operator.</i>
-</div>
+<div class="nsrInfo">The tabs above split the panel by task. An exclamation mark before a tab name means a tile of that tab is lit on the annunciator. The SCRAM button and the annunciator are visible on every tab.</div>
+<div class="nsrInfo">This panel runs the reactor unit. The control rods set the heat: raise them to make steam, lower them to cool the core. The feedwater pump keeps the vessel supplied with water: it needs power and takes about ten seconds to spin up or down. Its automation can hold the water level by itself. SCRAM drops every rod at once and locks them until the core has cooled, but the fission products keep heating the core for a long time (residual heat), so the core still needs water after a SCRAM. Three automations are available and off by default (the pressure one aside): the rod automation holds the core temperature, the makeup automation holds the pressurizer water level, and the protection drops the rods by itself when something dangerous happens. Automation helps but does not think: a leak or a failed pump still needs an operator.</div>
 {{if data.twoCircuit}}
-<div class="item">
-	<i>Two-circuit plant. The core heats the primary water and never boils it. The main coolant pump drives that water through the steam generators, which boil the clean secondary water into steam for the turbine. If the pump stops, only natural circulation is left: enough for residual heat and low power, not for full power. Keep the steam generators supplied with feedwater. The Primary circuit tab covers the radioactive water of the core loop, the Secondary circuit tab covers the clean water and steam for the turbine.</i>
-</div>
+<div class="nsrInfo">Two-circuit plant. The core heats the primary water and never boils it. The main coolant pump drives that water through the steam generators, which boil the clean secondary water into steam for the turbine. If the pump stops, only natural circulation is left: enough for residual heat and low power, not for full power. Keep the steam generators supplied with feedwater. The Primary circuit tab covers the radioactive water of the core loop, the Secondary circuit tab covers the clean water and steam for the turbine.</div>
 {{/if}}
-<div class="item">
-	<div class="itemLabel">
-		Link:
+<div class="nsrRow"><div class="nsrCap">Link</div>		{{:helper.link('Rescan links', 'refresh', {'action' : 'rescan'})}}
 	</div>
-	<div class="itemContent">
-		{{:helper.link('Rescan links', 'refresh', {'action' : 'rescan'})}}
-	</div>
-</div>
 {{/if}}
 {{/if}}

@@ -44,6 +44,14 @@
 	.nsrV_average { color: #ffd479; }
 	.nsrV_bad { color: #ff8080; }
 	.nsrV_info { color: #9fd8ff; }
+	.nsrRow { clear: both; box-sizing: border-box; margin: 0 0 8px 0; padding: 6px 10px 8px 10px; background: #1e1e1e; border: 1px solid #2f4a68; overflow: hidden; }
+	.nsrRow .nsrCap { height: auto; margin: 0 0 4px 0; font-weight: bold; text-transform: uppercase; }
+	.nsrRow .displayBar { width: 62%; height: 12px; margin: 3px 8px 3px 0; border-color: #3a3a3a; }
+	.nsrRow .statusValue { line-height: 18px; }
+	.nsrInfo { clear: both; margin: 0 0 8px 0; padding: 6px 10px; background: #1a222c; border-left: 3px solid #40628a; color: #b7c3cf; font-style: italic; line-height: 1.45; }
+	.nsrInfo b { color: #cfe3ff; }
+	.nsrTabs { clear: both; overflow: hidden; padding: 6px 0; margin: 0 0 4px 0; }
+	.nsrAlert { clear: both; margin: 0 0 8px 0; padding: 6px 10px; background: #3d1515; border: 1px solid #ee0000; border-left: 4px solid #ee0000; color: #ffb3b3; line-height: 1.4; }
 	.nsrCard .displayBar { width: 100%; height: 8px; float: none; margin: 2px 0 0 0; box-sizing: border-box; border-color: #3a3a3a; }
 </style>
 <div class="nsrHead">
@@ -69,31 +77,20 @@
 	<b>ГЕНЕРАТОР ПЕРЕГРУЖЕН.</b> Обмотки сгорели, когда секция разрушилась под нагрузкой. Подключить его нельзя, пока он не отремонтирован. Нужно: {{:data.genMissing}}.
 </div>
 {{/if}}
-<div class="item">
-	<div class="itemLabel">
-		Аварийное:
-	</div>
-	<div class="itemContent">
-		{{:helper.link('АВАРИЙНЫЙ ОСТАНОВ', 'alert', {'action' : 'stop_trip'}, data.stopTripped ? 'disabled' : null, 'redButton')}}
+<div class="nsrRow"><div class="nsrCap">Аварийное</div>		{{:helper.link('АВАРИЙНЫЙ ОСТАНОВ', 'alert', {'action' : 'stop_trip'}, data.stopTripped ? 'disabled' : null, 'redButton')}}
 		{{:helper.link('Сбросить стопорный клапан', 'unlocked', {'action' : 'stop_reset'}, data.stopTripped ? null : 'disabled')}}
 		{{if data.stopTripped}}
 			<span class='bad'>&nbsp;СТОПОРНЫЙ КЛАПАН ЗАКРЫТ, сброс ниже 6000 об/мин</span>
 		{{/if}}
 	</div>
-</div>
-<div class="item" style="clear: both; padding: 6px 0;">
+<div class="nsrTabs">
 	{{for data.tabs}}
 		{{:helper.link(value.label, null, {'action' : 'tab', 'tab' : value.id}, null, value.id == data.tab ? 'selected' : null)}}
 	{{/for}}
 </div>
 {{if data.tab == 'summary'}}
 <h3>Вал и генератор</h3>
-<div class="item">
-	<div class="itemLabel">
-		Частота вращения вала:
-	</div>
-	<div class="itemContent">
-		<svg width="170" height="142" viewBox="0 0 120 100">
+<div class="nsrRow"><div class="nsrCap">Частота вращения вала</div>		<svg width="170" height="142" viewBox="0 0 120 100">
 			<circle cx="60" cy="60" r="40" fill="none" stroke="#3a3a3a" stroke-width="9" stroke-dasharray="188.5 400" transform="rotate(135 60 60)"/>
 			<circle cx="60" cy="60" r="40" fill="none" stroke="#2f7d3a" stroke-width="9" stroke-dasharray="0 {{:data.gGreenStart}} {{:data.gGreenLen}} 400" transform="rotate(135 60 60)"/>
 			<circle cx="60" cy="60" r="40" fill="none" stroke="#a8841f" stroke-width="9" stroke-dasharray="0 {{:data.gAmberStart}} {{:data.gAmberLen}} 400" transform="rotate(135 60 60)"/>
@@ -115,7 +112,6 @@
 			{{/if}}
 		</div>
 	</div>
-</div>
 <div class="nsrGrid" style="margin-top: 8px;">
 	<div class="nsrCard">
 		<div class="nsrCap">ВИБРАЦИЯ</div>
@@ -135,26 +131,13 @@
 	</div>
 </div>
 <h3>Ход пара</h3>
-<div class="item">
-	<i>Путь пара: впуск &rarr; ЦВД &rarr; ЦНД 1 &rarr; ЦНД 2 &rarr; <b>выпуск в конденсатор</b> (там отработанный пар снова становится водой).</i>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Давление, бар:
+<div class="nsrInfo">Путь пара: впуск &rarr; ЦВД &rarr; ЦНД 1 &rarr; ЦНД 2 &rarr; <b>выпуск в конденсатор</b> (там отработанный пар снова становится водой).</div>
+<div class="nsrRow"><div class="nsrCap">Давление, бар</div>		перед турбиной <b>{{:data.p0}}</b>, после ЦВД <b>{{:data.p1}}</b>, после ЦНД 1 <b>{{:data.p2}}</b>, на выпуске (в конденсаторе) <b>{{:data.p3}}</b>
 	</div>
-	<div class="itemContent">
-		перед турбиной <b>{{:data.p0}}</b>, после ЦВД <b>{{:data.p1}}</b>, после ЦНД 1 <b>{{:data.p2}}</b>, на выпуске (в конденсаторе) <b>{{:data.p3}}</b>
-	</div>
-</div>
 {{/if}}
 {{if data.tab == 'control'}}
 <h3>Управление</h3>
-<div class="item">
-	<div class="itemLabel">
-		Частота вращения вала:
-	</div>
-	<div class="itemContent">
-		{{:helper.displayBar(data.rpm, 0, data.rpmMax, data.rpmClass)}}
+<div class="nsrRow"><div class="nsrCap">Частота вращения вала</div>		{{:helper.displayBar(data.rpm, 0, data.rpmMax, data.rpmClass)}}
 		<div class="statusValue">
 			{{:data.rpm}} об/мин
 		</div>
@@ -162,13 +145,7 @@
 			Рабочее окно {{:data.rpmWindowLow}}-{{:data.rpmWindowHigh}} об/мин
 		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Регулятор частоты:
-	</div>
-	<div class="itemContent">
-		{{if !data.governorOk}}
+<div class="nsrRow"><div class="nsrCap">Регулятор частоты</div>		{{if !data.governorOk}}
 			<span class='bad'><b>ОТКАЗАЛ</b></span>
 		{{else}}
 			{{if data.governorOn}}
@@ -179,25 +156,13 @@
 			{{:helper.link(data.governorOn ? 'Выключить' : 'Включить', null, {'action' : 'gov_toggle'})}}
 		{{/if}}
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Уставка регулятора:
-	</div>
-	<div class="itemContent">
-		<div class="statusValue">
+<div class="nsrRow"><div class="nsrCap">Уставка регулятора</div>		<div class="statusValue">
 			{{:data.governorSet}} об/мин
 		</div>
 		{{:helper.link('-500', null, {'action' : 'gov_set', 'amount' : -500})}}
 		{{:helper.link('+500', null, {'action' : 'gov_set', 'amount' : 500})}}
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Впускной (регулирующий) клапан:
-	</div>
-	<div class="itemContent">
-		{{:helper.displayBar(data.effAdmission, 0, 100, 'good')}}
+<div class="nsrRow"><div class="nsrCap">Впускной (регулирующий) клапан</div>		{{:helper.displayBar(data.effAdmission, 0, 100, 'good')}}
 		<div class="statusValue">
 			{{:data.effAdmission}} %
 			{{if data.stopTripped}}
@@ -211,13 +176,7 @@
 			{{:helper.link('+10', null, {'action' : 'adm_move', 'amount' : 10}, (data.governorOn && data.governorOk) ? 'disabled' : null)}}
 		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Выключатель генератора:
-	</div>
-	<div class="itemContent">
-		{{if data.breaker}}
+<div class="nsrRow"><div class="nsrCap">Выключатель генератора</div>		{{if data.breaker}}
 			<span class='good'><b>ЗАМКНУТ</b></span>
 			{{:helper.link('Разомкнуть выключатель', 'unlocked', {'action' : 'breaker'})}}
 		{{else}}
@@ -238,13 +197,7 @@
 			{{/if}}
 		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Защита турбины:
-	</div>
-	<div class="itemContent">
-		{{if data.protBypass}}
+<div class="nsrRow"><div class="nsrCap">Защита турбины</div>		{{if data.protBypass}}
 			<span class='bad'><b>ОБХОД: стопорный клапан не закроется сам</b></span>
 			{{:helper.link('Вернуть защиту', 'locked', {'action' : 'prot_bypass'}, null, 'selected')}}
 		{{else}}
@@ -263,17 +216,11 @@
 			{{/if}}
 		{{/if}}
 		<div style="clear: both; color: #a0a0a0;">
-			Защита сама закрывает стопорный клапан, когда обороты доходят до {{:data.stopRpm}} или давление у конденсатора держится выше {{:data.condTripBar}} бар. При обходе этого не происходит: турбину можно разогнать до повреждений. Кнопка АВАРИЙНЫЙ ОСТАНОВ работает всегда.
+			Защита сама закрывает стопорный клапан, когда обороты доходят до {{:data.stopRpm}} или давление у конденсатора держится выше {{:data.condTripBar}} бар. При обходе этого не происходит: турбину можно разогнать до повреждений. Кнопка АВАРИЙНЫЙ ОСТАНОВ работает всегда. 
 			{{if data.protCut}}Провод защиты перерезан: откройте панель пульта отвёрткой и срастите его кусачками.{{/if}}
 		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Электрическая мощность:
-	</div>
-	<div class="itemContent">
-		{{:helper.displayBar(data.outputKw, 0, data.maxKw, 'good')}}
+<div class="nsrRow"><div class="nsrCap">Электрическая мощность</div>		{{:helper.displayBar(data.outputKw, 0, data.maxKw, 'good')}}
 		<div class="statusValue">
 			{{:data.outputKw}} кВт
 		</div>
@@ -281,44 +228,22 @@
 			Сеть запрашивает {{:data.demandKw}} кВт, номинал генератора {{:data.maxKw}} кВт
 		</div>
 	</div>
-</div>
 {{/if}}
 {{if data.tab == 'steam'}}
 <h3>Ход пара</h3>
-<div class="item">
-	<i><b>Конденсатор — это выпуск турбины.</b> Отработанный пар уходит из последней секции в конденсатор, остывает там и снова становится водой, а питательный насос возвращает её в парогенераторы. Чем сильнее охлаждение, тем ниже давление на выпуске и тем легче крутится турбина. Если охлаждение слабое, давление на выпуске растёт: выше {{:data.backpBar}} бар лопатки низкого давления перегреваются, а выше {{:data.condTripBar}} бар стопорный клапан закрывается сам.</i>
-</div>
+<div class="nsrInfo"><b>Конденсатор — это выпуск турбины.</b> Отработанный пар уходит из последней секции в конденсатор, остывает там и снова становится водой, а питательный насос возвращает её в парогенераторы. Чем сильнее охлаждение, тем ниже давление на выпуске и тем легче крутится турбина. Если охлаждение слабое, давление на выпуске растёт: выше {{:data.backpBar}} бар лопатки низкого давления перегреваются, а выше {{:data.condTripBar}} бар стопорный клапан закрывается сам.</div>
 {{if data.backpPct > 0}}
-<div class="item">
-	<span class='bad'><b>Плохой вакуум на выпуске ({{:data.backpPct}} %):</b> лопатки низкого давления перегреваются и изнашиваются быстрее. Усильте охлаждение конденсатора.</span>
-</div>
+<div class="nsrAlert"><b>Плохой вакуум на выпуске ({{:data.backpPct}} %):</b> лопатки низкого давления перегреваются и изнашиваются быстрее. Усильте охлаждение конденсатора.</div>
 {{/if}}
-<div class="item">
-	<div class="itemLabel">
-		Давление, бар:
+<div class="nsrRow"><div class="nsrCap">Давление, бар</div>		перед турбиной <b>{{:data.p0}}</b>, после ЦВД <b>{{:data.p1}}</b>, после ЦНД 1 <b>{{:data.p2}}</b>, на выпуске (в конденсаторе) <b>{{:data.p3}}</b>
 	</div>
-	<div class="itemContent">
-		перед турбиной <b>{{:data.p0}}</b>, после ЦВД <b>{{:data.p1}}</b>, после ЦНД 1 <b>{{:data.p2}}</b>, на выпуске (в конденсаторе) <b>{{:data.p3}}</b>
-	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Конденсатор (выпуск пара):
-	</div>
-	<div class="itemContent">
-		{{if data.hasCondenser}}
+<div class="nsrRow"><div class="nsrCap">Конденсатор (выпуск пара)</div>		{{if data.hasCondenser}}
 			принимает {{:data.condenserFlow}} из {{:data.condenserMax}} моль/с
 		{{else}}
 			<span class='bad'>не подключён</span>
 		{{/if}}
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Охлаждение выпуска (конденсатор):
-	</div>
-	<div class="itemContent">
-		{{if data.hasCondenser}}
+<div class="nsrRow"><div class="nsrCap">Охлаждение выпуска (конденсатор)</div>		{{if data.hasCondenser}}
 			{{:helper.displayBar(data.cooling, 0, 100, 'good')}}
 			<div class="statusValue">
 				{{:data.cooling}} %
@@ -330,7 +255,7 @@
 				{{:helper.link('+10', null, {'action' : 'cool_move', 'amount' : 10}, (!data.condAuto && data.cooling < 100) ? null : 'disabled')}}
 			</div>
 			<div style="clear: both; padding-top: 6px;">
-				Автоматика:
+				Автоматика:&nbsp;
 				{{if data.condAuto}}
 					<span class='good'><b>ВКЛ</b></span>, держит давление пара перед конденсатором <b>{{:data.condAutoSet}} бар</b> (сейчас {{:data.condPressure}})
 				{{else}}
@@ -349,37 +274,21 @@
 			<span class='bad'>нет конденсатора</span>
 		{{/if}}
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Предохранительный клапан:
-	</div>
-	<div class="itemContent">
-		{{if data.hasRelief}}
+<div class="nsrRow"><div class="nsrCap">Предохранительный клапан</div>		{{if data.hasRelief}}
 			<span class='{{:data.reliefClass}}'><b>{{:data.reliefState}}</b></span>
 			, открывается при {{:data.reliefBar}} бар, сбрасывает {{:data.reliefFlow}} моль/с
 		{{else}}
 			<span class='bad'>не подключён, реактор защищён только SCRAM</span>
 		{{/if}}
 	</div>
-</div>
 {{/if}}
 {{if data.tab == 'sections'}}
 <h3>Секции турбины</h3>
-<div class="item">
-	<i>Секция высокого давления (ЦВД) почти не страдает от влаги: её изнашивают разгон и частые пуски. Секции низкого давления (ЦНД 1 и ЦНД 2) длиннее и работают во влажном паре, поэтому изнашиваются быстрее: от влаги (её уменьшает влагоотделитель), от плохого вакуума на выпуске (давление у конденсатора выше {{:data.backpBar}} бар) и от разгона, причём при разгоне рвёт первыми именно их.</i>
-</div>
+<div class="nsrInfo">Секция высокого давления (ЦВД) почти не страдает от влаги: её изнашивают разгон и частые пуски. Секции низкого давления (ЦНД 1 и ЦНД 2) длиннее и работают во влажном паре, поэтому изнашиваются быстрее: от влаги (её уменьшает влагоотделитель), от плохого вакуума на выпуске (давление у конденсатора выше {{:data.backpBar}} бар) и от разгона, причём при разгоне рвёт первыми именно их.</div>
 {{if data.backpPct > 0}}
-<div class="item">
-	<span class='bad'><b>Плохой вакуум на выпуске ({{:data.backpPct}} %):</b> лопатки низкого давления перегреваются и изнашиваются быстрее. Усильте охлаждение конденсатора.</span>
-</div>
+<div class="nsrAlert"><b>Плохой вакуум на выпуске ({{:data.backpPct}} %):</b> лопатки низкого давления перегреваются и изнашиваются быстрее. Усильте охлаждение конденсатора.</div>
 {{/if}}
-<div class="item">
-	<div class="itemLabel">
-		Вибрация:
-	</div>
-	<div class="itemContent">
-		{{:helper.displayBar(data.vib, 0, data.vibMax, data.vibClass)}}
+<div class="nsrRow"><div class="nsrCap">Вибрация</div>		{{:helper.displayBar(data.vib, 0, data.vibMax, data.vibClass)}}
 		<div class="statusValue">
 			{{:data.vib}} мм/с
 		</div>
@@ -387,14 +296,8 @@
 			<span class='{{:data.vibClass}}'><b>{{:data.vibText}}</b></span>, предупреждение при {{:data.vibHigh}}, опасно при {{:data.vibDanger}} мм/с
 		</div>
 	</div>
-</div>
 {{for data.sections}}
-<div class="item">
-	<div class="itemLabel">
-		Секция {{:value.name}}:
-	</div>
-	<div class="itemContent">
-		{{if value.broken}}
+<div class="nsrRow"><div class="nsrCap">Секция {{:value.name}}</div>		{{if value.broken}}
 			<span class='bad'><b>РАЗРУШЕНА</b></span>
 		{{else}}
 			{{:helper.displayBar(value.health, 0, 100, value.class)}}
@@ -421,23 +324,12 @@
 			</div>
 		{{/if}}
 	</div>
-</div>
 {{/for}}
 {{/if}}
 {{if data.tab == 'help'}}
-<div class="item">
-	<i>Вкладки сверху разбивают пульт по задачам: «Сводка» показывает общее состояние, «Управление» собирает регулятор, клапаны и выключатель генератора, «Пар и выпуск» давление по ходу пара, конденсатор (это выпуск турбины) и предохранительный клапан, «Секции» износ лопаток и вибрацию. Восклицательный знак перед названием вкладки значит, что на табло горит плитка этой вкладки. Табло, подтверждение тревог и АВАРИЙНЫЙ ОСТАНОВ видны на любой вкладке.</i>
-</div>
-<div class="item">
-	<i>Эта панель управляет паровой турбиной. Пар поступает через впускной (регулирующий) клапан и уходит в выпуск: это конденсатор, где отработанный пар остывает и снова становится водой. Его охлаждение задаёт давление на выпуске. Регулятор частоты вращения держит вал на уставке, двигая впускной клапан; выключите его, чтобы вести вручную. Выключатель генератора можно замкнуть, только пока стрелка в зелёной зоне. Стопорный клапан аварийно отсекает пар; он же закрывается сам при разгоне и слишком высоком давлении у конденсатора, а на вкладке «Управление» эту защиту можно отключить (обход), и тогда турбину можно повредить. Следите за вибрацией: изношенные или разрушенные секции и разгон поднимают её, а выше определённого уровня её чувствуют на палубе. Конденсатор может держать давление автоматически.</i>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Связь:
+<div class="nsrInfo">Вкладки сверху разбивают пульт по задачам: «Сводка» показывает общее состояние, «Управление» собирает регулятор, клапаны и выключатель генератора, «Пар и выпуск» давление по ходу пара, конденсатор (это выпуск турбины) и предохранительный клапан, «Секции» износ лопаток и вибрацию. Восклицательный знак перед названием вкладки значит, что на табло горит плитка этой вкладки. Табло, подтверждение тревог и АВАРИЙНЫЙ ОСТАНОВ видны на любой вкладке.</div>
+<div class="nsrInfo">Эта панель управляет паровой турбиной. Пар поступает через впускной (регулирующий) клапан и уходит в выпуск: это конденсатор, где отработанный пар остывает и снова становится водой. Его охлаждение задаёт давление на выпуске. Регулятор частоты вращения держит вал на уставке, двигая впускной клапан; выключите его, чтобы вести вручную. Выключатель генератора можно замкнуть, только пока стрелка в зелёной зоне. Стопорный клапан аварийно отсекает пар; он же закрывается сам при разгоне и слишком высоком давлении у конденсатора, а на вкладке «Управление» эту защиту можно отключить (обход), и тогда турбину можно повредить. Следите за вибрацией: изношенные или разрушенные секции и разгон поднимают её, а выше определённого уровня её чувствуют на палубе. Конденсатор может держать давление автоматически.</div>
+<div class="nsrRow"><div class="nsrCap">Связь</div>		{{:helper.link('Пересканировать связи', 'refresh', {'action' : 'rescan'})}}
 	</div>
-	<div class="itemContent">
-		{{:helper.link('Пересканировать связи', 'refresh', {'action' : 'rescan'})}}
-	</div>
-</div>
 {{/if}}
 {{/if}}

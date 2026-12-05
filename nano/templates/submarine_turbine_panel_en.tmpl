@@ -44,6 +44,14 @@
 	.nsrV_average { color: #ffd479; }
 	.nsrV_bad { color: #ff8080; }
 	.nsrV_info { color: #9fd8ff; }
+	.nsrRow { clear: both; box-sizing: border-box; margin: 0 0 8px 0; padding: 6px 10px 8px 10px; background: #1e1e1e; border: 1px solid #2f4a68; overflow: hidden; }
+	.nsrRow .nsrCap { height: auto; margin: 0 0 4px 0; font-weight: bold; text-transform: uppercase; }
+	.nsrRow .displayBar { width: 62%; height: 12px; margin: 3px 8px 3px 0; border-color: #3a3a3a; }
+	.nsrRow .statusValue { line-height: 18px; }
+	.nsrInfo { clear: both; margin: 0 0 8px 0; padding: 6px 10px; background: #1a222c; border-left: 3px solid #40628a; color: #b7c3cf; font-style: italic; line-height: 1.45; }
+	.nsrInfo b { color: #cfe3ff; }
+	.nsrTabs { clear: both; overflow: hidden; padding: 6px 0; margin: 0 0 4px 0; }
+	.nsrAlert { clear: both; margin: 0 0 8px 0; padding: 6px 10px; background: #3d1515; border: 1px solid #ee0000; border-left: 4px solid #ee0000; color: #ffb3b3; line-height: 1.4; }
 	.nsrCard .displayBar { width: 100%; height: 8px; float: none; margin: 2px 0 0 0; box-sizing: border-box; border-color: #3a3a3a; }
 </style>
 <div class="nsrHead">
@@ -69,31 +77,20 @@
 	<b>GENERATOR OVERLOADED.</b> The windings burnt out when a section was wrecked under load. It cannot be connected until it is repaired: {{:data.genMissing}}.
 </div>
 {{/if}}
-<div class="item">
-	<div class="itemLabel">
-		Emergency:
-	</div>
-	<div class="itemContent">
-		{{:helper.link('EMERGENCY STOP', 'alert', {'action' : 'stop_trip'}, data.stopTripped ? 'disabled' : null, 'redButton')}}
+<div class="nsrRow"><div class="nsrCap">Emergency</div>		{{:helper.link('EMERGENCY STOP', 'alert', {'action' : 'stop_trip'}, data.stopTripped ? 'disabled' : null, 'redButton')}}
 		{{:helper.link('Reset stop valve', 'unlocked', {'action' : 'stop_reset'}, data.stopTripped ? null : 'disabled')}}
 		{{if data.stopTripped}}
 			<span class='bad'>&nbsp;STOP VALVE SHUT, reset below 6000 rpm</span>
 		{{/if}}
 	</div>
-</div>
-<div class="item" style="clear: both; padding: 6px 0;">
+<div class="nsrTabs">
 	{{for data.tabs}}
 		{{:helper.link(value.label, null, {'action' : 'tab', 'tab' : value.id}, null, value.id == data.tab ? 'selected' : null)}}
 	{{/for}}
 </div>
 {{if data.tab == 'summary'}}
 <h3>Shaft and generator</h3>
-<div class="item">
-	<div class="itemLabel">
-		Shaft speed:
-	</div>
-	<div class="itemContent">
-		<svg width="170" height="142" viewBox="0 0 120 100">
+<div class="nsrRow"><div class="nsrCap">Shaft speed</div>		<svg width="170" height="142" viewBox="0 0 120 100">
 			<circle cx="60" cy="60" r="40" fill="none" stroke="#3a3a3a" stroke-width="9" stroke-dasharray="188.5 400" transform="rotate(135 60 60)"/>
 			<circle cx="60" cy="60" r="40" fill="none" stroke="#2f7d3a" stroke-width="9" stroke-dasharray="0 {{:data.gGreenStart}} {{:data.gGreenLen}} 400" transform="rotate(135 60 60)"/>
 			<circle cx="60" cy="60" r="40" fill="none" stroke="#a8841f" stroke-width="9" stroke-dasharray="0 {{:data.gAmberStart}} {{:data.gAmberLen}} 400" transform="rotate(135 60 60)"/>
@@ -115,7 +112,6 @@
 			{{/if}}
 		</div>
 	</div>
-</div>
 <div class="nsrGrid" style="margin-top: 8px;">
 	<div class="nsrCard">
 		<div class="nsrCap">VIBRATION</div>
@@ -135,26 +131,13 @@
 	</div>
 </div>
 <h3>Steam path</h3>
-<div class="item">
-	<i>Steam path: admission &rarr; HP &rarr; LP 1 &rarr; LP 2 &rarr; <b>exhaust into the condenser</b> (where the spent steam turns back into water).</i>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Pressure, bar:
+<div class="nsrInfo">Steam path: admission &rarr; HP &rarr; LP 1 &rarr; LP 2 &rarr; <b>exhaust into the condenser</b> (where the spent steam turns back into water).</div>
+<div class="nsrRow"><div class="nsrCap">Pressure, bar</div>		before the turbine <b>{{:data.p0}}</b>, after HP <b>{{:data.p1}}</b>, after LP 1 <b>{{:data.p2}}</b>, at the exhaust (in the condenser) <b>{{:data.p3}}</b>
 	</div>
-	<div class="itemContent">
-		before the turbine <b>{{:data.p0}}</b>, after HP <b>{{:data.p1}}</b>, after LP 1 <b>{{:data.p2}}</b>, at the exhaust (in the condenser) <b>{{:data.p3}}</b>
-	</div>
-</div>
 {{/if}}
 {{if data.tab == 'control'}}
 <h3>Controls</h3>
-<div class="item">
-	<div class="itemLabel">
-		Shaft speed:
-	</div>
-	<div class="itemContent">
-		{{:helper.displayBar(data.rpm, 0, data.rpmMax, data.rpmClass)}}
+<div class="nsrRow"><div class="nsrCap">Shaft speed</div>		{{:helper.displayBar(data.rpm, 0, data.rpmMax, data.rpmClass)}}
 		<div class="statusValue">
 			{{:data.rpm}} rpm
 		</div>
@@ -162,13 +145,7 @@
 			Working window {{:data.rpmWindowLow}}-{{:data.rpmWindowHigh}} rpm
 		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Speed governor:
-	</div>
-	<div class="itemContent">
-		{{if !data.governorOk}}
+<div class="nsrRow"><div class="nsrCap">Speed governor</div>		{{if !data.governorOk}}
 			<span class='bad'><b>FAILED</b></span>
 		{{else}}
 			{{if data.governorOn}}
@@ -179,25 +156,13 @@
 			{{:helper.link(data.governorOn ? 'Switch off' : 'Switch on', null, {'action' : 'gov_toggle'})}}
 		{{/if}}
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Governor setting:
-	</div>
-	<div class="itemContent">
-		<div class="statusValue">
+<div class="nsrRow"><div class="nsrCap">Governor setting</div>		<div class="statusValue">
 			{{:data.governorSet}} rpm
 		</div>
 		{{:helper.link('-500', null, {'action' : 'gov_set', 'amount' : -500})}}
 		{{:helper.link('+500', null, {'action' : 'gov_set', 'amount' : 500})}}
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Admission (inlet) valve:
-	</div>
-	<div class="itemContent">
-		{{:helper.displayBar(data.effAdmission, 0, 100, 'good')}}
+<div class="nsrRow"><div class="nsrCap">Admission (inlet) valve</div>		{{:helper.displayBar(data.effAdmission, 0, 100, 'good')}}
 		<div class="statusValue">
 			{{:data.effAdmission}} %
 			{{if data.stopTripped}}
@@ -211,13 +176,7 @@
 			{{:helper.link('+10', null, {'action' : 'adm_move', 'amount' : 10}, (data.governorOn && data.governorOk) ? 'disabled' : null)}}
 		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Generator breaker:
-	</div>
-	<div class="itemContent">
-		{{if data.breaker}}
+<div class="nsrRow"><div class="nsrCap">Generator breaker</div>		{{if data.breaker}}
 			<span class='good'><b>CLOSED</b></span>
 			{{:helper.link('Open breaker', 'unlocked', {'action' : 'breaker'})}}
 		{{else}}
@@ -238,13 +197,7 @@
 			{{/if}}
 		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Turbine protection:
-	</div>
-	<div class="itemContent">
-		{{if data.protBypass}}
+<div class="nsrRow"><div class="nsrCap">Turbine protection</div>		{{if data.protBypass}}
 			<span class='bad'><b>BYPASSED: the stop valve will not shut by itself</b></span>
 			{{:helper.link('Restore protection', 'locked', {'action' : 'prot_bypass'}, null, 'selected')}}
 		{{else}}
@@ -263,17 +216,11 @@
 			{{/if}}
 		{{/if}}
 		<div style="clear: both; color: #a0a0a0;">
-			The protection shuts the stop valve by itself when the shaft reaches {{:data.stopRpm}} rpm or the condenser pressure stays above {{:data.condTripBar}} bar. With the bypass on, that does not happen: the turbine can be overspun until it is damaged. The EMERGENCY STOP button always works.
+			The protection shuts the stop valve by itself when the shaft reaches {{:data.stopRpm}} rpm or the condenser pressure stays above {{:data.condTripBar}} bar. With the bypass on, that does not happen: the turbine can be overspun until it is damaged. The EMERGENCY STOP button always works. 
 			{{if data.protCut}}The protection wire is cut: open the panel of this console with a screwdriver and mend it with wirecutters.{{/if}}
 		</div>
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Electric output:
-	</div>
-	<div class="itemContent">
-		{{:helper.displayBar(data.outputKw, 0, data.maxKw, 'good')}}
+<div class="nsrRow"><div class="nsrCap">Electric output</div>		{{:helper.displayBar(data.outputKw, 0, data.maxKw, 'good')}}
 		<div class="statusValue">
 			{{:data.outputKw}} kW
 		</div>
@@ -281,44 +228,22 @@
 			Grid asks {{:data.demandKw}} kW, generator rated {{:data.maxKw}} kW
 		</div>
 	</div>
-</div>
 {{/if}}
 {{if data.tab == 'steam'}}
 <h3>Steam path</h3>
-<div class="item">
-	<i><b>The condenser is the exhaust of the turbine.</b> Spent steam leaves the last section into the condenser, cools down there and turns back into water, and the feed pump returns it to the steam generators. The more cooling, the lower the exhaust pressure and the easier the turbine spins. If cooling is weak, the exhaust pressure climbs: above {{:data.backpBar}} bar the low-pressure blades overheat, and above {{:data.condTripBar}} bar the stop valve shuts by itself.</i>
-</div>
+<div class="nsrInfo"><b>The condenser is the exhaust of the turbine.</b> Spent steam leaves the last section into the condenser, cools down there and turns back into water, and the feed pump returns it to the steam generators. The more cooling, the lower the exhaust pressure and the easier the turbine spins. If cooling is weak, the exhaust pressure climbs: above {{:data.backpBar}} bar the low-pressure blades overheat, and above {{:data.condTripBar}} bar the stop valve shuts by itself.</div>
 {{if data.backpPct > 0}}
-<div class="item">
-	<span class='bad'><b>Poor vacuum at the exhaust ({{:data.backpPct}} %):</b> the low-pressure blades overheat and wear faster. Raise the condenser cooling.</span>
-</div>
+<div class="nsrAlert"><b>Poor vacuum at the exhaust ({{:data.backpPct}} %):</b> the low-pressure blades overheat and wear faster. Raise the condenser cooling.</div>
 {{/if}}
-<div class="item">
-	<div class="itemLabel">
-		Pressure, bar:
+<div class="nsrRow"><div class="nsrCap">Pressure, bar</div>		before the turbine <b>{{:data.p0}}</b>, after HP <b>{{:data.p1}}</b>, after LP 1 <b>{{:data.p2}}</b>, at the exhaust (in the condenser) <b>{{:data.p3}}</b>
 	</div>
-	<div class="itemContent">
-		before the turbine <b>{{:data.p0}}</b>, after HP <b>{{:data.p1}}</b>, after LP 1 <b>{{:data.p2}}</b>, at the exhaust (in the condenser) <b>{{:data.p3}}</b>
-	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Condenser (exhaust):
-	</div>
-	<div class="itemContent">
-		{{if data.hasCondenser}}
+<div class="nsrRow"><div class="nsrCap">Condenser (exhaust)</div>		{{if data.hasCondenser}}
 			takes {{:data.condenserFlow}} of {{:data.condenserMax}} mol/s
 		{{else}}
 			<span class='bad'>none connected</span>
 		{{/if}}
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Exhaust cooling (condenser):
-	</div>
-	<div class="itemContent">
-		{{if data.hasCondenser}}
+<div class="nsrRow"><div class="nsrCap">Exhaust cooling (condenser)</div>		{{if data.hasCondenser}}
 			{{:helper.displayBar(data.cooling, 0, 100, 'good')}}
 			<div class="statusValue">
 				{{:data.cooling}} %
@@ -330,7 +255,7 @@
 				{{:helper.link('+10', null, {'action' : 'cool_move', 'amount' : 10}, (!data.condAuto && data.cooling < 100) ? null : 'disabled')}}
 			</div>
 			<div style="clear: both; padding-top: 6px;">
-				Automation:
+				Automation:&nbsp;
 				{{if data.condAuto}}
 					<span class='good'><b>ON</b></span>, holds the steam pressure before the condenser at <b>{{:data.condAutoSet}} bar</b> (now {{:data.condPressure}})
 				{{else}}
@@ -349,37 +274,21 @@
 			<span class='bad'>no condenser</span>
 		{{/if}}
 	</div>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Relief valve:
-	</div>
-	<div class="itemContent">
-		{{if data.hasRelief}}
+<div class="nsrRow"><div class="nsrCap">Relief valve</div>		{{if data.hasRelief}}
 			<span class='{{:data.reliefClass}}'><b>{{:data.reliefState}}</b></span>
 			, opens at {{:data.reliefBar}} bar, dumping {{:data.reliefFlow}} mol/s
 		{{else}}
 			<span class='bad'>none connected, the reactor is protected by SCRAM only</span>
 		{{/if}}
 	</div>
-</div>
 {{/if}}
 {{if data.tab == 'sections'}}
 <h3>Turbine sections</h3>
-<div class="item">
-	<i>The high-pressure section (HP) hardly suffers from moisture: overspeed and frequent starts wear it. The low-pressure sections (LP 1 and LP 2) are longer and run in wet steam, so they wear faster: from moisture (the moisture separator reduces it), from poor vacuum at the exhaust (condenser pressure above {{:data.backpBar}} bar) and from overspeed, and in an overspeed it is they that tear loose first.</i>
-</div>
+<div class="nsrInfo">The high-pressure section (HP) hardly suffers from moisture: overspeed and frequent starts wear it. The low-pressure sections (LP 1 and LP 2) are longer and run in wet steam, so they wear faster: from moisture (the moisture separator reduces it), from poor vacuum at the exhaust (condenser pressure above {{:data.backpBar}} bar) and from overspeed, and in an overspeed it is they that tear loose first.</div>
 {{if data.backpPct > 0}}
-<div class="item">
-	<span class='bad'><b>Poor vacuum at the exhaust ({{:data.backpPct}} %):</b> the low-pressure blades overheat and wear faster. Raise the condenser cooling.</span>
-</div>
+<div class="nsrAlert"><b>Poor vacuum at the exhaust ({{:data.backpPct}} %):</b> the low-pressure blades overheat and wear faster. Raise the condenser cooling.</div>
 {{/if}}
-<div class="item">
-	<div class="itemLabel">
-		Vibration:
-	</div>
-	<div class="itemContent">
-		{{:helper.displayBar(data.vib, 0, data.vibMax, data.vibClass)}}
+<div class="nsrRow"><div class="nsrCap">Vibration</div>		{{:helper.displayBar(data.vib, 0, data.vibMax, data.vibClass)}}
 		<div class="statusValue">
 			{{:data.vib}} mm/s
 		</div>
@@ -387,14 +296,8 @@
 			<span class='{{:data.vibClass}}'><b>{{:data.vibText}}</b></span>, warning at {{:data.vibHigh}}, danger at {{:data.vibDanger}} mm/s
 		</div>
 	</div>
-</div>
 {{for data.sections}}
-<div class="item">
-	<div class="itemLabel">
-		{{:value.name}} section:
-	</div>
-	<div class="itemContent">
-		{{if value.broken}}
+<div class="nsrRow"><div class="nsrCap">{{:value.name}} section</div>		{{if value.broken}}
 			<span class='bad'><b>WRECKED</b></span>
 		{{else}}
 			{{:helper.displayBar(value.health, 0, 100, value.class)}}
@@ -421,23 +324,12 @@
 			</div>
 		{{/if}}
 	</div>
-</div>
 {{/for}}
 {{/if}}
 {{if data.tab == 'help'}}
-<div class="item">
-	<i>The tabs above split the panel by task: Overview shows the general state, Control holds the governor, the valves and the generator breaker, Steam and exhaust has the pressures along the steam path, the condenser (the exhaust of the turbine) and the relief valve, Sections shows blade wear and vibration. An exclamation mark before a tab name means a tile of that tab is lit on the annunciator. The annunciator, alarm acknowledgement and EMERGENCY STOP are visible on every tab.</i>
-</div>
-<div class="item">
-	<i>This panel runs the steam turbine. Steam comes in through the admission (inlet) valve and leaves through the exhaust: the condenser, where the spent steam cools and turns back into water. Its cooling sets the exhaust pressure. The speed governor holds the shaft at its setting by moving the admission valve; switch it off to do that by hand. The generator breaker can be closed only while the needle is in the green band. The stop valve shuts the steam off in an emergency; it also closes by itself on overspeed and on too high a condenser pressure, and on the Control tab that protection can be bypassed, after which the turbine can be damaged. Keep an eye on the vibration: worn or wrecked sections and overspeed make it climb, and above a point you feel it in the deck. The condenser can hold its pressure automatically.</i>
-</div>
-<div class="item">
-	<div class="itemLabel">
-		Link:
+<div class="nsrInfo">The tabs above split the panel by task: Overview shows the general state, Control holds the governor, the valves and the generator breaker, Steam and exhaust has the pressures along the steam path, the condenser (the exhaust of the turbine) and the relief valve, Sections shows blade wear and vibration. An exclamation mark before a tab name means a tile of that tab is lit on the annunciator. The annunciator, alarm acknowledgement and EMERGENCY STOP are visible on every tab.</div>
+<div class="nsrInfo">This panel runs the steam turbine. Steam comes in through the admission (inlet) valve and leaves through the exhaust: the condenser, where the spent steam cools and turns back into water. Its cooling sets the exhaust pressure. The speed governor holds the shaft at its setting by moving the admission valve; switch it off to do that by hand. The generator breaker can be closed only while the needle is in the green band. The stop valve shuts the steam off in an emergency; it also closes by itself on overspeed and on too high a condenser pressure, and on the Control tab that protection can be bypassed, after which the turbine can be damaged. Keep an eye on the vibration: worn or wrecked sections and overspeed make it climb, and above a point you feel it in the deck. The condenser can hold its pressure automatically.</div>
+<div class="nsrRow"><div class="nsrCap">Link</div>		{{:helper.link('Rescan links', 'refresh', {'action' : 'rescan'})}}
 	</div>
-	<div class="itemContent">
-		{{:helper.link('Rescan links', 'refresh', {'action' : 'rescan'})}}
-	</div>
-</div>
 {{/if}}
 {{/if}}

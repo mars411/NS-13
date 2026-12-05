@@ -1,33 +1,35 @@
-<div class="item">
-	<div style="float: right;">{{:helper.link(data.langLabel, 'globe', {'action' : 'lang'})}}</div>
-	<h3>{{:data.title}}</h3>
+<style>
+	h3 { margin: 14px 0 6px 0; padding: 0 0 3px 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #cfe3ff; border-bottom: 1px solid #40628a; }
+	.nsrHead { clear: both; margin: 0 0 8px 0; padding: 8px 10px; background: #1c2733; border: 1px solid #40628a; border-left: 4px solid #40628a; overflow: hidden; }
+	.nsrHeadTop { float: left; line-height: 28px; }
+	.nsrName { font-size: 14px; font-weight: bold; color: #cfe3ff; letter-spacing: 1px; }
+	.nsrHeadBtn { float: right; line-height: 28px; }
+	.nsrCap { font-size: 10px; letter-spacing: 1px; color: #8ba5c4; line-height: 14px; margin: 0 0 4px 0; font-weight: bold; text-transform: uppercase; }
+	.nsrRow { clear: both; box-sizing: border-box; margin: 0 0 8px 0; padding: 6px 10px 8px 10px; background: #1e1e1e; border: 1px solid #2f4a68; overflow: hidden; }
+	.nsrRow .displayBar { width: 100%; height: 12px; float: none; margin: 3px 0; border-color: #3a3a3a; box-sizing: border-box; }
+	.nsrInfo { clear: both; margin: 0 0 8px 0; padding: 6px 10px; background: #1a222c; border-left: 3px solid #40628a; color: #b7c3cf; font-style: italic; line-height: 1.45; }
+	.nsrBtn { clear: both; padding: 2px 0; }
+</style>
+<div class="nsrHead">
+	<div class="nsrHeadTop"><span class="nsrName">{{:data.title}}</span></div>
+	<div class="nsrHeadBtn">{{:helper.link(data.langLabel, 'globe', {'action' : 'lang'})}}</div>
 </div>
-<div class="item">
-	<i>{{:data.note}}</i>
-</div>
+<div class="nsrInfo">{{:data.note}}</div>
 {{for data.rows}}
-	<div class="item">
-		<div class="itemLabel">
-			{{:value.label}}
-		</div>
-		<div class="itemContent">
-			<span class='{{:value.cls}}'>{{:value.text}}</span>
-		</div>
+	<div class="nsrRow">
+		<div class="nsrCap">{{:value.label}}</div>
+		<span class='{{:value.cls}}'>{{:value.text}}</span>
 	</div>
 {{/for}}
 {{if data.hasProgress}}
-	<div class="item">
-		<div class="itemLabel">
-			{{:data.progressLabel}}
-		</div>
-		<div class="itemContent">
-			{{:helper.displayBar(data.progress, 0, 100, 'good')}}
-		</div>
+	<div class="nsrRow">
+		<div class="nsrCap">{{:data.progressLabel}}</div>
+		{{:helper.displayBar(data.progress, 0, 100, 'good')}}
 	</div>
 {{/if}}
-<div class="item" style="clear: both;">
+<div class="nsrRow">
 	{{for data.buttons}}
-		<div style="clear: both; padding: 2px 0;">
+		<div class="nsrBtn">
 			{{:helper.link(value.label, null, {'action' : value.action, 'arg' : value.arg}, value.disabled ? 'disabled' : null, value.selected ? 'selected' : null)}}
 		</div>
 	{{/for}}
