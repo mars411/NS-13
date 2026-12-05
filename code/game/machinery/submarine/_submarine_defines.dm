@@ -502,11 +502,12 @@
 #define NST_TIME_SEP_CLEAN        5 SECONDS
 
 // ---- из submarine_enrichment.dm (ревизия 44: порядок файлов не должен иметь значения) ----
-#define NSR_DREDGE_PERIOD        20      // с: одна конкреция
-#define NSR_DREDGE_CAPACITY      15      // конкреций в бункере
+#define NSR_DREDGE_PERIOD        15      // с: одна конкреция (ревизия 62: было 20)
+#define NSR_DREDGE_CAPACITY      30      // конкреций в бункере (ревизия 62: было 15)
 #define NSR_DREDGE_POWER         3000    // Вт, пока сборщик работает
 #define NSR_CENTRIFUGE_POWER     4000    // Вт, пока центрифуга крутит
 #define NSR_CENTRIFUGE_ORE_MAX   30      // конкреций каждого типа в запасе центрифуги
+#define NSR_CENTRIFUGE_SPENT_MAX 8       // выгоревших ТВЭЛов на переработке в центрифуге (ревизия 62)
 
 // ---- из submarine_hatch.dm (ревизия 44: порядок файлов не должен иметь значения) ----
 #define HATCH_TURN_TIME   (2 SECONDS) // сколько крутить штурвал, прежде чем дверь начнёт двигаться

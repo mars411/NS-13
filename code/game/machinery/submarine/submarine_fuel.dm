@@ -6,7 +6,7 @@
 	- Выгорание идёт от потока нейтронов, а не от времени (см. burn_fuel в submarine_reactor.dm): 10 минут на полностью поднятых стержнях,
 	  около 20 на 60-80%, около 30 на средних. Последние NSR_FUEL_TAIL процентов выгорания отдача падает до нуля.
 	- Выгоревший ТВЭЛ фонит и снаружи ядра. Менять ТВЭЛы можно только на холодном остановленном реакторе со снятой плитой ядра, в радиационном костюме.
-	- /obj/structure/closet/crate/submarine_fuel: ящик запасных ТВЭЛов (по одному на каждый изотоп и четыре обогащённых) и двух стержней СУЗ.
+	- /obj/structure/closet/crate/submarine_fuel: ящик запасных ТВЭЛов (ревизия 62: 8 обогащённых, 6 природных, 4 ториевых, 3 цезиевых) и четырёх стержней СУЗ; на карте таких ящиков два.
 	- /obj/item/submarine_control_rod (ревизия 26): сменный стержень СУЗ с износом. Стержни в ядре изнашиваются, меняются на холодном реакторе со снятой плитой.
 */
 
@@ -15,7 +15,8 @@ var/global/list/nsr_fuel_types = list(
 	"enriched" = list("name" = "enriched uranium", "power" = 1, "response" = 1, "color" = "#8fd14f"),
 	"natural" = list("name" = "natural uranium", "power" = 0.6, "response" = 1, "color" = "#9aa38a"),
 	"thorium" = list("name" = "thorium", "power" = 0.8, "response" = 0.35, "color" = "#d8c26a"),
-	"cesium" = list("name" = "cesium", "power" = 1.15, "response" = 2.5, "color" = "#79c7e8")
+	"cesium" = list("name" = "cesium", "power" = 1.15, "response" = 2.5, "color" = "#79c7e8"),
+	"mox" = list("name" = "MOX fuel", "power" = 0.9, "response" = 1.4, "color" = "#c58fd9")
 )
 
 /obj/item/submarine_fuel_element
@@ -48,6 +49,10 @@ var/global/list/nsr_fuel_types = list(
 
 /obj/item/submarine_fuel_element/cesium
 	isotope = "cesium"
+
+/// Переработанное топливо (ревизия 62): делается в центрифуге из выгоревших ТВЭЛов.
+/obj/item/submarine_fuel_element/mox
+	isotope = "mox"
 
 /obj/item/submarine_fuel_element/proc/fuel_name()
 	var/list/type_info = nsr_fuel_types[isotope]
@@ -96,11 +101,11 @@ var/global/list/nsr_fuel_types = list(
 
 /obj/structure/closet/crate/submarine_fuel/WillContain()
 	return list(
-		/obj/item/submarine_fuel_element = 4,
-		/obj/item/submarine_fuel_element/natural = 2,
-		/obj/item/submarine_fuel_element/thorium = 2,
-		/obj/item/submarine_fuel_element/cesium = 1,
-		/obj/item/submarine_control_rod = 2
+		/obj/item/submarine_fuel_element = 8,
+		/obj/item/submarine_fuel_element/natural = 6,
+		/obj/item/submarine_fuel_element/thorium = 4,
+		/obj/item/submarine_fuel_element/cesium = 3,
+		/obj/item/submarine_control_rod = 4
 	)
 
 // ----------------------------------------------------------------------------

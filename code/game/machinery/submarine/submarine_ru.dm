@@ -108,6 +108,7 @@ var/global/list/nsr_ru_table = list(
 	"natural uranium" = "природный уран",
 	"thorium" = "торий",
 	"cesium" = "цезий",
+	"MOX fuel" = "МОКС-топливо",
 	"unknown fuel" = "неизвестное топливо"
 )
 

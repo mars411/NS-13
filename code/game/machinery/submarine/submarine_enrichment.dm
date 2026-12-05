@@ -14,9 +14,11 @@
 	- Окна обоих станков общие: nano/templates/submarine_machine_panel.tmpl. Тексты приходят из кода уже на языке игрока (nsr_tr),
 	  поэтому шаблон один на оба языка.
 
-	Баланс (цифры в таблицах ниже, подберём по игре): один сборщик даёт 3 конкреции в минуту, урана из них 1,8. Обогащённый ТВЭЛ стоит 5
-	конкреций урана (около 2,8 минуты сборщика) и 90 секунд центрифуги; ядро из четырёх таких ТВЭЛов живёт 10 минут на полных стержнях,
-	то есть на полной мощности один сборщик поддерживает почти весь расход, на половинной мощности есть запас.
+	Баланс (цифры в таблицах ниже, подберём по игре; ревизия 62 подняла выпуск, потому что автор сказал, что топлива очень мало): один сборщик
+	даёт 4 конкреции в минуту, урана из них 2,4. Обогащённый ТВЭЛ стоит 5 конкреций урана (около 2 минут сборщика) и 90 секунд центрифуги;
+	ядро из четырёх таких ТВЭЛов живёт около 40 минут на полных стержнях (расход урана около 0,5 конкреции в минуту), так что запас большой.
+	Переработка (ревизия 62): выгоревшие ТВЭЛы (от NSR_FUEL_WARN процентов) кладутся в центрифугу кликом, из двух выгоревших получается один
+	МОКС-ТВЭЛ (мощность 0,9, реакция 1,4); так отработавшее топливо перестаёт быть только отходом.
 */
 
 // Константы вынесены в _submarine_defines.dm: Dream Maker подключает файлы по алфавиту, и макрос должен быть известен до первого использования.
@@ -33,8 +35,19 @@ var/global/list/nsr_centrifuge_recipes = list(
 	list("id" = "natural", "ore" = "uranium", "cost" = 2, "time" = 30, "product" = /obj/item/submarine_fuel_element/natural, "name" = "Natural uranium", "ru" = "Природный уран"),
 	list("id" = "enriched", "ore" = "uranium", "cost" = 5, "time" = 90, "product" = /obj/item/submarine_fuel_element, "name" = "Enriched uranium", "ru" = "Обогащённый уран"),
 	list("id" = "thorium", "ore" = "thorium", "cost" = 3, "time" = 45, "product" = /obj/item/submarine_fuel_element/thorium, "name" = "Thorium", "ru" = "Торий"),
-	list("id" = "cesium", "ore" = "cesium", "cost" = 3, "time" = 45, "product" = /obj/item/submarine_fuel_element/cesium, "name" = "Cesium", "ru" = "Цезий")
+	list("id" = "cesium", "ore" = "cesium", "cost" = 3, "time" = 45, "product" = /obj/item/submarine_fuel_element/cesium, "name" = "Cesium", "ru" = "Цезий"),
+	list("id" = "mox", "ore" = "spent", "cost" = 2, "time" = 60, "product" = /obj/item/submarine_fuel_element/mox, "name" = "MOX fuel (reprocessing)", "ru" = "МОКС-топливо (переработка)")
 )
+
+/// Сырьё центрифуги, которое не конкреции: выгоревшие ТВЭЛы (ключ "spent"), их кладут руками.
+/proc/nsr_stock_name(type)
+	if(type == "spent")
+		return nsr_tr("spent fuel elements", "выгоревшие ТВЭЛы")
+	return nsr_ore_name(type)
+
+/// Сколько сырья данного типа влезает в запас центрифуги.
+/proc/nsr_stock_max(type)
+	return (type == "spent") ? NSR_CENTRIFUGE_SPENT_MAX : NSR_CENTRIFUGE_ORE_MAX
 
 /// Название типа сырья на языке игрока (nsr_lang_for() уже вызвана).
 /proc/nsr_ore_name(ore)
@@ -274,6 +287,7 @@ var/global/list/nsr_centrifuge_recipes = list(
 	stock = list()
 	for(var/type in nsr_ore_types)
 		stock[type] = 0
+	stock["spent"] = 0
 
 /obj/machinery/submarine_centrifuge/proc/get_recipe(id)
 	for(var/list/recipe in nsr_centrifuge_recipes)
@@ -294,7 +308,28 @@ var/global/list/nsr_centrifuge_recipes = list(
 	if(istype(tool, /obj/item/submarine_ore_sack))
 		nsr_lang_for(user)
 		return load_sack(tool, user)
+	if(istype(tool, /obj/item/submarine_fuel_element))
+		nsr_lang_for(user)
+		return load_spent(tool, user)
 	return ..()
+
+/// Положить выгоревший ТВЭЛ на переработку (ревизия 62). Принимает только выгоревшие от NSR_FUEL_WARN процентов.
+/obj/machinery/submarine_centrifuge/proc/load_spent(obj/item/submarine_fuel_element/E, mob/user)
+	if(E.burnup < NSR_FUEL_WARN)
+		to_chat(user, SPAN_WARNING(nsr_tr("\The [E] still has life in it: only elements burned past [NSR_FUEL_WARN] % go into reprocessing.", "В [E] ещё много топлива: на переработку идут только ТВЭЛы, выгоревшие больше чем на [NSR_FUEL_WARN] %.")))
+		return TRUE
+	if(stock["spent"] >= NSR_CENTRIFUGE_SPENT_MAX)
+		to_chat(user, SPAN_WARNING(nsr_tr("\The [src] already holds as many spent elements as it can take.", "В центрифуге уже столько выгоревших ТВЭЛов, сколько влезает.")))
+		return TRUE
+	if(!user.unEquip(E, src))
+		return TRUE
+	qdel(E)
+	stock["spent"]++
+	user.nsr_visible(SPAN_NOTICE("\The [user] feeds a spent fuel element into \the [src]."), SPAN_NOTICE("[user] загружает выгоревший ТВЭЛ в [src]."))
+	playsound(src, 'sound/machines/ping.ogg', 30, TRUE)
+	SSnano.update_uis(src)
+	ui_interact(user)
+	return TRUE
 
 /// Высыпать мешок: сколько влезет по каждому типу, остаток остаётся в мешке.
 /obj/machinery/submarine_centrifuge/proc/load_sack(obj/item/submarine_ore_sack/sack, mob/user)
@@ -329,7 +364,7 @@ var/global/list/nsr_centrifuge_recipes = list(
 		to_chat(user, SPAN_WARNING(nsr_tr("\The [src] has no power.", "У центрифуги нет питания.")))
 		return
 	if(stock[recipe["ore"]] < recipe["cost"])
-		to_chat(user, SPAN_WARNING(nsr_tr("Not enough nodules for that.", "Не хватает конкреций.")))
+		to_chat(user, SPAN_WARNING(nsr_tr("Not enough material for that.", "Не хватает сырья.")))
 		return
 	stock[recipe["ore"]] -= recipe["cost"]
 	set_job(id, recipe["time"])
@@ -337,7 +372,7 @@ var/global/list/nsr_centrifuge_recipes = list(
 /obj/machinery/submarine_centrifuge/proc/cancel_job()
 	var/list/recipe = get_recipe(job)
 	if(recipe)
-		stock[recipe["ore"]] = min(NSR_CENTRIFUGE_ORE_MAX, stock[recipe["ore"]] + recipe["cost"])
+		stock[recipe["ore"]] = min(nsr_stock_max(recipe["ore"]), stock[recipe["ore"]] + recipe["cost"])
 	set_job(null, 0)
 
 /obj/machinery/submarine_centrifuge/proc/finish_job()
@@ -383,8 +418,8 @@ var/global/list/nsr_centrifuge_recipes = list(
 	var/list/data = list()
 	data["langLabel"] = nsr_tr("Русский", "English")
 	data["title"] = nsr_tr("Isotope centrifuge", "Центрифуга изотопов")
-	data["note"] = nsr_tr("Pour a nodule sack into the machine (click it with the sack), then pick a product. The fuel element comes out in front of the machine. It needs power while it spins.", \
-		"Высыпьте в машину мешок с конкрециями (кликните по ней мешком) и выберите продукт. ТВЭЛ выходит перед машиной. Пока крутит, нужно питание.")
+	data["note"] = nsr_tr("Pour a nodule sack into the machine (click it with the sack), then pick a product. Spent fuel elements (burned past [NSR_FUEL_WARN] %) go in by a click too: two of them make one MOX element. The fuel element comes out in front of the machine. It needs power while it spins.", \
+		"Высыпьте в машину мешок с конкрециями (кликните по ней мешком) и выберите продукт. Выгоревшие ТВЭЛы (больше [NSR_FUEL_WARN] %) тоже кладутся кликом: из двух получается один МОКС-ТВЭЛ. ТВЭЛ выходит перед машиной. Пока крутит, нужно питание.")
 	var/list/rows = list()
 	var/list/recipe = job ? get_recipe(job) : null
 	var/status_text
@@ -401,6 +436,7 @@ var/global/list/nsr_centrifuge_recipes = list(
 	rows += list(nsr_row(nsr_tr("Status:", "Состояние:"), status_text, status_class))
 	for(var/type in nsr_ore_types)
 		rows += list(nsr_row("[nsr_ore_name(type)]:", "[stock[type]] / [NSR_CENTRIFUGE_ORE_MAX]"))
+	rows += list(nsr_row("[nsr_stock_name("spent")]:", "[stock["spent"]] / [NSR_CENTRIFUGE_SPENT_MAX]"))
 	if(job)
 		data["hasProgress"] = TRUE
 		data["progress"] = round(100 * progress / max(1, job_time))
@@ -410,10 +446,10 @@ var/global/list/nsr_centrifuge_recipes = list(
 	data["rows"] = rows
 	var/list/buttons = list()
 	for(var/list/r in nsr_centrifuge_recipes)
-		var/label = nsr_tr("[r["name"]]: [r["cost"]] nodules, [r["time"]] s", "[r["ru"]]: [r["cost"]] конкр., [r["time"]] с")
+		var/label = (r["ore"] == "spent") ? nsr_tr("[r["name"]]: [r["cost"]] spent elements, [r["time"]] s", "[r["ru"]]: [r["cost"]] выгор. ТВЭЛа, [r["time"]] с") : nsr_tr("[r["name"]]: [r["cost"]] nodules, [r["time"]] s", "[r["ru"]]: [r["cost"]] конкр., [r["time"]] с")
 		buttons += list(nsr_button(label, "make", r["id"], (job || stock[r["ore"]] < r["cost"]), (job == r["id"])))
 	if(job)
-		buttons += list(nsr_button(nsr_tr("Cancel the batch (nodules come back)", "Отменить партию (конкреции вернутся)"), "cancel"))
+		buttons += list(nsr_button(nsr_tr("Cancel the batch (the material comes back)", "Отменить партию (сырьё вернётся)"), "cancel"))
 	data["buttons"] = buttons
 	return data
 
