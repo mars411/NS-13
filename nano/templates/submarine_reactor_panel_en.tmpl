@@ -203,7 +203,7 @@
 	</div>
 	{{for data.rodList}}
 	<div class="nsrCard nsrCardA">
-		<div class="nsrCap">ROD {{:value.n}}</div>
+		<div class="nsrCap">ROD {{:value.n}} <span class="nsrUnitTxt">({{:value.mat}})</span></div>
 		<div class="nsrVal nsrV_info">{{:value.pos}} <span class="nsrUnitTxt">%{{if value.moving}} &rarr; {{:value.target}} %{{/if}}</span></div>
 		{{:helper.displayBar(value.pos, 0, 100, 'good')}}
 		<div class="nsrSub">Wear: <span class='{{:value.wearCls}}'>{{:value.wear}} %</span>{{if value.seized}} <span class='bad'><b>SEIZED: will not go up</b></span>{{/if}}</div>

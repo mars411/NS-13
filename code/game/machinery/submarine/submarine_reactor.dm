@@ -304,6 +304,8 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	var/list/rod_target
 	/// Износ каждого стержня (ревизия 26), 0-100%: от хода, от потока и от SCRAM. Меняется только стержнем-предметом.
 	var/list/rod_wear
+	/// Материал стержня в каждом приводе (ключи nsr_rod_types, ревизия 63): задаёт скорость износа и скорость привода.
+	var/list/rod_mat
 	/// Клапан питательной воды, 0-100%. ЗАГЛУШКА до труб.
 	var/feedwater_valve = 0
 	/// Клапан пара, 0-100%. ЗАГЛУШКА для режима без порта: стравливает пар в никуда. С портом не действует.
@@ -395,10 +397,12 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	rod_pos = list()
 	rod_target = list()
 	rod_wear = list()
+	rod_mat = list()
 	for(var/i in 1 to NSR_ROD_COUNT)
 		rod_pos += 0
 		rod_target += 0
 		rod_wear += 0
+		rod_mat += "boron"
 	// Список по слотам: пустой слот это null. Слоты раздаются частям реактора (fuel_slots_of).
 	fuel_elements = list()
 	for(var/i in 1 to NSR_FUEL_SLOTS)
@@ -544,6 +548,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	rod_pos = null
 	rod_target = null
 	rod_wear = null
+	rod_mat = null
 	return ..()
 
 /// Ищет питательный насос рядом (с той же меткой реактора) и привязывает его. Возвращает TRUE, если насос найден.
@@ -1271,7 +1276,21 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /// Во сколько раз изношенный привод медленнее нового: с NSR_ROD_WEAR_SLOW % линейно до NSR_ROD_SLOW_MIN на пределе износа.
 /obj/machinery/submarine_reactor_core/proc/rod_speed_mult(index)
 	var/slow = clamp((rod_wear[index] - NSR_ROD_WEAR_SLOW) / (100 - NSR_ROD_WEAR_SLOW), 0, 1)
-	return 1 - (1 - NSR_ROD_SLOW_MIN) * slow
+	return (1 - (1 - NSR_ROD_SLOW_MIN) * slow) * rod_material_value(index, "speed")
+
+/// Число из таблицы материала стержня в этом приводе (ключ "wear" или "speed", ревизия 63); неизвестный материал считается борной сталью.
+/obj/machinery/submarine_reactor_core/proc/rod_material_value(index, key)
+	var/list/type_info = nsr_rod_types[rod_mat[index]]
+	if(!type_info)
+		type_info = nsr_rod_types["boron"]
+	return type_info[key]
+
+/// Название материала стержня в этом приводе на языке игрока.
+/obj/machinery/submarine_reactor_core/proc/rod_material_name(index)
+	var/list/type_info = nsr_rod_types[rod_mat[index]]
+	if(!type_info)
+		type_info = nsr_rod_types["boron"]
+	return nsr_ru(type_info["name"])
 
 /// Цвет износа для пульта: good, average, bad.
 /obj/machinery/submarine_reactor_core/proc/rod_wear_class(index)
@@ -1283,6 +1302,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /obj/machinery/submarine_reactor_core/proc/wear_rod(index, amount)
 	if(amount <= 0)
 		return
+	amount *= rod_material_value(index, "wear")
 	var/old_wear = rod_wear[index]
 	var/new_wear = min(100, old_wear + amount)
 	rod_wear[index] = new_wear
@@ -1312,7 +1332,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		return TRUE
 	var/list/options = list()
 	for(var/i in 1 to NSR_ROD_COUNT)
-		options[nsr_tr("Rod [i], wear [round(rod_wear[i])] %[rod_seized(i) ? ", seized" : ""]", "Стержень [i], износ [round(rod_wear[i])] %[rod_seized(i) ? ", заклинил" : ""]")] = i
+		options[nsr_tr("Rod [i] ([rod_material_name(i)]), wear [round(rod_wear[i])] %[rod_seized(i) ? ", seized" : ""]", "Стержень [i] ([rod_material_name(i)]), износ [round(rod_wear[i])] %[rod_seized(i) ? ", заклинил" : ""]")] = i
 	var/choice = input(user, nsr_tr("Which rod to replace?", "Какой стержень заменить?"), nsr_tr("Control rods", "Стержни СУЗ")) as null|anything in options
 	if(!choice || QDELETED(user) || QDELETED(new_rod) || user.incapacitated() || !user.Adjacent(hull))
 		return TRUE
@@ -1320,9 +1340,12 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	user.nsr_visible(SPAN_NOTICE("\The [user] starts swapping a control rod drive of \the [src]."), SPAN_NOTICE("[user] начинает менять стержень СУЗ в [src]."))
 	if(!do_after(user, NSR_FUEL_SWAP_TIME, src) || fuel_swap_block_reason() || QDELETED(new_rod) || !user.unEquip(new_rod, src))
 		return TRUE
-	var/obj/item/submarine_control_rod/old_rod = new /obj/item/submarine_control_rod(get_turf(user))
+	var/list/old_info = nsr_rod_types[rod_mat[index]]
+	var/old_type = old_info ? old_info["path"] : /obj/item/submarine_control_rod
+	var/obj/item/submarine_control_rod/old_rod = new old_type(get_turf(user))
 	old_rod.set_wear(rod_wear[index])
 	rod_wear[index] = new_rod.wear
+	rod_mat[index] = new_rod.rod_material
 	qdel(new_rod)
 	user.put_in_hands(old_rod)
 	playsound(src, NS_SND_WRENCH, 40, TRUE)
@@ -2604,7 +2627,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	data["rods"] = round(R.rods_pos, 0.1)
 	var/list/rod_list = list()
 	for(var/i in 1 to NSR_ROD_COUNT)
-		rod_list += list(list("n" = i, "pos" = round(R.rod_pos[i], 0.1), "target" = R.rod_target[i], "moving" = abs(R.rod_pos[i] - R.rod_target[i]) >= 0.5, "locked" = R.scrammed, "wear" = round(R.rod_wear[i]), "wearCls" = R.rod_wear_class(i), "seized" = R.rod_seized(i)))
+		rod_list += list(list("n" = i, "pos" = round(R.rod_pos[i], 0.1), "target" = R.rod_target[i], "moving" = abs(R.rod_pos[i] - R.rod_target[i]) >= 0.5, "locked" = R.scrammed, "wear" = round(R.rod_wear[i]), "wearCls" = R.rod_wear_class(i), "seized" = R.rod_seized(i), "mat" = R.rod_material_name(i)))
 	data["rodList"] = rod_list
 	data["rodsTarget"] = R.rods_target
 	data["rodsMoving"] = abs(R.rods_pos - R.rods_target) >= 0.5

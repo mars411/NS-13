@@ -6,8 +6,9 @@
 	- Выгорание идёт от потока нейтронов, а не от времени (см. burn_fuel в submarine_reactor.dm): 10 минут на полностью поднятых стержнях,
 	  около 20 на 60-80%, около 30 на средних. Последние NSR_FUEL_TAIL процентов выгорания отдача падает до нуля.
 	- Выгоревший ТВЭЛ фонит и снаружи ядра. Менять ТВЭЛы можно только на холодном остановленном реакторе со снятой плитой ядра, в радиационном костюме.
-	- /obj/structure/closet/crate/submarine_fuel: ящик запасных ТВЭЛов (ревизия 62: 8 обогащённых, 6 природных, 4 ториевых, 3 цезиевых) и четырёх стержней СУЗ; на карте таких ящиков два.
+	- /obj/structure/closet/crate/submarine_fuel: ящик запасных ТВЭЛов (ревизия 62: 8 обогащённых, 6 природных, 4 ториевых, 3 цезиевых) и шести стержней СУЗ (четыре борно-стальных, гафниевый и кадмиевый); на карте таких ящиков два.
 	- /obj/item/submarine_control_rod (ревизия 26): сменный стержень СУЗ с износом. Стержни в ядре изнашиваются, меняются на холодном реакторе со снятой плитой.
+	  С ревизии 63 у стержня есть материал (nsr_rod_types): борная сталь, гафний, кадмий; он задаёт скорость износа и скорость привода.
 */
 
 /// Изотопы топлива: ключ - значение поля isotope. power: относительная мощность, response: реакция (поток догоняет стержни быстрее при большем числе).
@@ -105,30 +106,68 @@ var/global/list/nsr_fuel_types = list(
 		/obj/item/submarine_fuel_element/natural = 6,
 		/obj/item/submarine_fuel_element/thorium = 4,
 		/obj/item/submarine_fuel_element/cesium = 3,
-		/obj/item/submarine_control_rod = 4
+		/obj/item/submarine_control_rod = 4,
+		/obj/item/submarine_control_rod/hafnium = 1,
+		/obj/item/submarine_control_rod/cadmium = 1
 	)
 
 // ----------------------------------------------------------------------------
-// СТЕРЖЕНЬ СУЗ (ревизия 26)
+// СТЕРЖЕНЬ СУЗ (ревизия 26, материалы с ревизии 63)
 // ----------------------------------------------------------------------------
 
-/// Сменный стержень системы управления и защиты. Новый имеет износ 0. Снятый с реактора сохраняет износ, его можно поставить обратно.
+/// Материалы стержней СУЗ (ревизия 63). wear: во сколько раз стержень изнашивается быстрее (больше единицы) или медленнее; speed: во сколько раз
+/// быстрее или медленнее его привод; path: предмет; ru: прилагательное; hint и hint_ru: подсказка в описании. Цифры предложение ассистента, подберём по игре.
+var/global/list/nsr_rod_types = list(
+	"boron" = list("name" = "boron steel", "ru" = "борно-стальной", "wear" = 1, "speed" = 1, "color" = "#59636e", "path" = /obj/item/submarine_control_rod, \
+		"hint" = "The standard rod: cheap, average wear, average drive speed.", "hint_ru" = "Обычный стержень: дешёвый, средний износ, средняя скорость привода."),
+	"hafnium" = list("name" = "hafnium", "ru" = "гафниевый", "wear" = 0.4, "speed" = 0.8, "color" = "#8d8fa6", "path" = /obj/item/submarine_control_rod/hafnium, \
+		"hint" = "It wears slowly, but the heavy rod moves slower in its drive.", "hint_ru" = "Изнашивается медленно, но тяжёлый стержень двигается в приводе медленнее."),
+	"cadmium" = list("name" = "cadmium", "ru" = "кадмиевый", "wear" = 1.5, "speed" = 1.5, "color" = "#c9b36b", "path" = /obj/item/submarine_control_rod/cadmium, \
+		"hint" = "It moves quickly in its drive, but wears out fast.", "hint_ru" = "Быстро двигается в приводе, но быстро изнашивается.")
+)
+
+/// Сменный стержень системы управления и защиты. Новый имеет износ 0. Снятый с реактора сохраняет износ и материал, его можно поставить обратно.
 /obj/item/submarine_control_rod
 	name = "control rod"
-	desc = "A boron-steel control rod for the submarine reactor."
-	// Временно: сборка из стока, окрашенная в тёмную сталь. Заменить своим.
+	desc = "A control rod for the submarine reactor."
+	// Временно: сборка из стока, окрашенная под материал. Заменить своим.
 	icon = 'icons/obj/fusion_fuel_assembly.dmi'
 	icon_state = "fuel_assembly"
 	color = "#59636e"
 	w_class = ITEM_SIZE_LARGE
 	/// Износ, 0-100%.
 	var/wear = 0
+	/// Ключ из nsr_rod_types.
+	var/rod_material = "boron"
+
+/obj/item/submarine_control_rod/hafnium
+	rod_material = "hafnium"
+
+/obj/item/submarine_control_rod/cadmium
+	rod_material = "cadmium"
 
 /obj/item/submarine_control_rod/Initialize(mapload)
 	. = ..()
 	set_wear(wear)
 
+/// Название материала (английское: на экран пульта оно идёт через nsr_ru()).
+/obj/item/submarine_control_rod/proc/material_name()
+	var/list/type_info = nsr_rod_types[rod_material]
+	return type_info ? type_info["name"] : "unknown"
+
 /obj/item/submarine_control_rod/proc/set_wear(value)
 	wear = clamp(value, 0, 100)
-	SetName(wear > 0 ? "control rod ([round(wear)] % worn)" : "control rod")
-	desc = initial(desc) + (wear >= NSR_ROD_JAM_WEAR ? " It is worn to the limit and will seize in the drive." : (wear >= NSR_ROD_WEAR_WARN ? " It is badly worn: time to replace it." : (wear > 0 ? " It has some wear." : " It is new.")))
+	var/list/type_info = nsr_rod_types[rod_material]
+	if(type_info)
+		color = type_info["color"]
+	var/base_name = "[material_name()] control rod"
+	SetName(wear > 0 ? "[base_name] ([round(wear)] % worn)" : base_name)
+	var/hint = type_info ? type_info["hint"] : ""
+	var/state_text = " It is new."
+	if(wear >= NSR_ROD_JAM_WEAR)
+		state_text = " It is worn to the limit and will seize in the drive."
+	else if(wear >= NSR_ROD_WEAR_WARN)
+		state_text = " It is badly worn: time to replace it."
+	else if(wear > 0)
+		state_text = " It has some wear."
+	desc = "A [material_name()] control rod for the submarine reactor. [hint][state_text]"

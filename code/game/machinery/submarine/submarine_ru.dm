@@ -109,6 +109,10 @@ var/global/list/nsr_ru_table = list(
 	"thorium" = "торий",
 	"cesium" = "цезий",
 	"MOX fuel" = "МОКС-топливо",
+	// Материалы стержней СУЗ
+	"boron steel" = "борная сталь",
+	"hafnium" = "гафний",
+	"cadmium" = "кадмий",
 	"unknown fuel" = "неизвестное топливо"
 )
 

@@ -9,6 +9,8 @@
 	.nsrRow .displayBar { width: 100%; height: 12px; float: none; margin: 3px 0; border-color: #3a3a3a; box-sizing: border-box; }
 	.nsrInfo { clear: both; margin: 0 0 8px 0; padding: 6px 10px; background: #1a222c; border-left: 3px solid #40628a; color: #b7c3cf; font-style: italic; line-height: 1.45; }
 	.nsrBtn { clear: both; padding: 2px 0; }
+	.nsrStk { float: left; width: 50%; box-sizing: border-box; padding: 1px 8px 1px 0; line-height: 18px; color: #b7c3cf; }
+	.nsrStk b { color: #e8f1ff; }
 </style>
 <div class="nsrHead">
 	<div class="nsrHeadTop"><span class="nsrName">{{:data.title}}</span></div>
@@ -21,6 +23,15 @@
 		<span class='{{:value.cls}}'>{{:value.text}}</span>
 	</div>
 {{/for}}
+{{if data.stock}}
+	<div class="nsrRow">
+		<div class="nsrCap">{{:data.stockLabel}}</div>
+		{{for data.stock}}
+			<div class="nsrStk">{{:value.label}} <b>{{:value.text}}</b></div>
+		{{/for}}
+		<div style="clear: both;"></div>
+	</div>
+{{/if}}
 {{if data.hasProgress}}
 	<div class="nsrRow">
 		<div class="nsrCap">{{:data.progressLabel}}</div>

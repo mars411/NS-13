@@ -46,7 +46,17 @@
 	. = ..()
 	nsr_lang_for(user)
 	if(nsr_is_ru())
-		to_chat(user, "Борно-стальной стержень СУЗ для реактора подлодки. [wear >= NSR_ROD_JAM_WEAR ? "Изношен до предела и заклинит в приводе." : (wear >= NSR_ROD_WEAR_WARN ? "Сильно изношен: пора менять." : (wear > 0 ? "Есть износ." : "Новый."))]")
+		var/list/type_info = nsr_rod_types[rod_material]
+		var/adj = type_info ? type_info["ru"] : "неизвестный"
+		var/hint = type_info ? type_info["hint_ru"] : ""
+		var/state_text = "Новый."
+		if(wear >= NSR_ROD_JAM_WEAR)
+			state_text = "Изношен до предела и заклинит в приводе."
+		else if(wear >= NSR_ROD_WEAR_WARN)
+			state_text = "Сильно изношен: пора менять."
+		else if(wear > 0)
+			state_text = "Есть износ."
+		to_chat(user, "[capitalize(adj)] стержень СУЗ для реактора подлодки. [hint] [state_text]")
 
 /obj/structure/submarine_reactor_plate/examine(mob/user, distance)
 	. = ..()
