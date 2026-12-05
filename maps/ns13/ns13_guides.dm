@@ -16,7 +16,7 @@
 	name = "deck 3: start-up"
 	info = {"\[large\]\[b\]Reactor: start-up\[/b\]\[/large\]
 \[hr\]
-0. If the boat is dark, start with emergency power: the generator room is south of the main corridor (see the paper on its table). The whole start-up chain needs about 28 kW, so one generator at output 2 is enough. The four lead battery banks in the battery bay (west end of the corridor) start half charged and carry the grid for a while by themselves; once the turbine generator runs they charge back up.
+0. If the boat is dark, start with emergency power: the generator room is south of the main corridor (see the paper on its table). The whole start-up chain needs about 28 kW, so one generator at output 2 is enough. The eight lead battery banks in the battery bay (west end of the corridor) start half charged and carry the grid for a while by themselves; once the turbine generator runs they charge back up.
 1. Click the small display on the first slab of the reactor desk in the control room: it opens the reactor panel window (all gauges, pumps, rods).
 2. Set the feedwater pump to about 100%. It fills the two steam generators with water. The pump needs power from the APC.
 3. Check that the main coolant pump runs (primary flow 100%). It drives the reactor water through the steam generators. If it is stopped, raise its speed.
@@ -116,9 +116,9 @@ Dropping the load with the governor OFF can do exactly that. Lock the relief val
 	name = "deck 3: battery bay"
 	info = {"\[large\]\[b\]Battery bay\[/b\]\[/large\]
 \[hr\]
-1. Four lead battery banks stand along the north wall, far from the reactor (the crates along the south wall are placeholders for the rest). Each holds 3 kWh and starts half charged: together about 6 kWh, a few minutes of the boat's whole load.
-2. The banks sit on the main grid. They charge from whatever the generators make beyond the load (up to 25 kW each) and give current back, up to 100 kW each, when the generators cannot keep up. With the reactor down and the emergency generators off, they run dry.
-3. Click a bank to open its window: it shows the charge and lets you set the charge and discharge rates or switch either off. Examine it for a quick charge reading.
+1. Eight lead battery banks stand along the north and south walls, far from the reactor. Each holds 10 kWh and starts half charged: together 80 kWh, half of it full at the start, which is about an hour of the start-up load.
+2. The banks sit on the main grid. They charge from whatever the generators make beyond the load (up to 12.5 kW each, 100 kW for all eight) and give current back, up to 100 kW each, when the generators cannot keep up. With the reactor down and the emergency generators off, they run dry.
+3. Click a bank to open its window: it shows the charge, how many minutes it will last at the current output, and lets you set the charge and discharge rates or switch either off. Examine it for a quick charge reading.
 4. A bank that runs dry does not stop the plant by itself, but the APC of every room then lives on the generators alone."}
 
 /obj/item/paper/ns13/algae

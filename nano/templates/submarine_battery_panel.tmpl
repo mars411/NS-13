@@ -1,0 +1,93 @@
+<style>
+	h3 { margin: 14px 0 6px 0; padding: 0 0 3px 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #cfe3ff; border-bottom: 1px solid #40628a; }
+	.nsrHead { clear: both; margin: 0 0 8px 0; padding: 8px 10px; background: #1c2733; border: 1px solid #40628a; border-left: 4px solid #40628a; overflow: hidden; }
+	.nsrHeadTop { float: left; line-height: 28px; }
+	.nsrName { font-size: 14px; font-weight: bold; color: #cfe3ff; letter-spacing: 1px; margin-right: 12px; }
+	.nsrBadge { display: inline-block; padding: 0 12px; line-height: 24px; font-size: 12px; font-weight: bold; border: 1px solid #666666; }
+	.nsrB_good { background: #1d3b1d; color: #8fe08f; border-color: #4f7529; }
+	.nsrB_average { background: #3d2f10; color: #ffcc66; border-color: #cd8500; }
+	.nsrB_bad { background: #3d1515; color: #ff8080; border-color: #ee0000; }
+	.nsrHeadBtn { float: right; line-height: 28px; }
+	.nsrGrid { clear: both; overflow: hidden; padding: 2px 0; }
+	.nsrCard { float: left; width: 49%; margin: 0 1% 8px 0; padding: 6px 8px 8px 8px; box-sizing: border-box; background: #1e1e1e; border: 1px solid #2f4a68; height: 84px; overflow: hidden; }
+	.nsrCap { font-size: 10px; letter-spacing: 1px; color: #8ba5c4; line-height: 14px; height: 14px; overflow: hidden; }
+	.nsrVal { font-size: 22px; font-weight: bold; line-height: 32px; height: 32px; overflow: hidden; }
+	.nsrUnitTxt { font-size: 11px; font-weight: normal; color: #9aa4ad; }
+	.nsrSub { font-size: 10px; color: #9aa4ad; line-height: 14px; height: 14px; overflow: hidden; }
+	.nsrV_good { color: #7ee787; }
+	.nsrV_average { color: #ffd479; }
+	.nsrV_bad { color: #ff8080; }
+	.nsrV_info { color: #9fd8ff; }
+	.nsrCard .displayBar { width: 100%; height: 8px; float: none; margin: 2px 0 0 0; box-sizing: border-box; border-color: #3a3a3a; }
+	.nsrWide { width: 99%; }
+	.nsrCardA { height: auto; min-height: 84px; overflow: visible; }
+	.nsrBtns { clear: both; margin-top: 6px; }
+	.nsrNote { clear: both; font-size: 11px; color: #9aa4ad; margin: 2px 0 6px 0; }
+	.nsrCardA .nsrSub { height: auto; }
+	.nsrInfo { clear: both; margin: 0 0 8px 0; padding: 6px 10px; background: #1a222c; border-left: 3px solid #40628a; color: #b7c3cf; font-style: italic; line-height: 1.45; }
+	.nsrAlert { clear: both; margin: 0 0 8px 0; padding: 6px 10px; background: #3d1515; border: 1px solid #ee0000; border-left: 4px solid #ee0000; color: #ffb3b3; line-height: 1.4; }
+</style>
+<div class="nsrHead">
+	<div class="nsrHeadTop">
+		<span class="nsrName">СВИНЦОВАЯ БАТАРЕЯ{{if data.nameTag}} {{:data.nameTag}}{{/if}}</span>
+		<span class="nsrBadge nsrB_{{:data.stateClass}}">{{:data.stateText}}</span>
+	</div>
+	<div class="nsrHeadBtn">{{:helper.link('English', 'globe', {'nsb_lang' : 1})}}</div>
+</div>
+{{if data.failTime > 0}}
+<div class="nsrAlert">
+	<b>СБОЙ ПИТАНИЯ.</b> Батарея отключена ещё на {{:data.failTime}} с. {{:helper.link('Перезапустить', 'refresh', {'reboot' : 1})}}
+</div>
+{{/if}}
+<div class="nsrGrid">
+	<div class="nsrCard nsrCardA nsrWide">
+		<div class="nsrCap">ЗАРЯД</div>
+		<div class="nsrVal nsrV_{{:data.pctClass}}">{{:data.pct}} <span class="nsrUnitTxt">% ({{:data.kwh}} из {{:data.kwhMax}} кВт&middot;ч)</span></div>
+		{{:helper.displayBar(data.pct, 0, 100, data.pctClass)}}
+		<div class="nsrNote">
+			{{if data.minLeft >= 0}}При нынешней отдаче хватит ещё примерно на {{:data.minLeft}} мин. {{else}}Сейчас батарея ничего не отдаёт. {{/if}}{{if data.minFull >= 0}}До полного заряда около {{:data.minFull}} мин.{{/if}}
+		</div>
+	</div>
+	<div class="nsrCard">
+		<div class="nsrCap">ЗАРЯДКА СЕЙЧАС</div>
+		<div class="nsrVal nsrV_info">{{:data.inLoad}} <span class="nsrUnitTxt">кВт</span></div>
+		{{:helper.displayBar(data.inLoad, 0, data.inMax, 'good')}}
+		<div class="nsrSub">задано {{:data.inLevel}} из {{:data.inMax}} кВт</div>
+	</div>
+	<div class="nsrCard">
+		<div class="nsrCap">ОТДАЧА СЕЙЧАС</div>
+		<div class="nsrVal nsrV_info">{{:data.outLoad}} <span class="nsrUnitTxt">кВт</span></div>
+		{{:helper.displayBar(data.outLoad, 0, data.outMax, 'good')}}
+		<div class="nsrSub">задано {{:data.outLevel}} из {{:data.outMax}} кВт</div>
+	</div>
+</div>
+<h3>Управление</h3>
+<div class="nsrGrid">
+	<div class="nsrCard nsrCardA nsrWide">
+		<div class="nsrCap">ЗАРЯДКА ОТ СЕТИ</div>
+		<div class="nsrVal nsrV_{{:data.inMode ? 'good' : 'average'}}">{{:data.inMode ? 'ВКЛЮЧЕНА' : 'ВЫКЛЮЧЕНА'}} <span class="nsrUnitTxt">предел тока {{:data.inLevel}} кВт</span></div>
+		<div class="nsrBtns">
+			{{:helper.link(data.inMode ? 'Выключить' : 'Включить', null, {'cmode' : 1}, null, data.inMode ? 'selected' : null)}}
+			{{:helper.link('Мин', null, {'input' : 'min'}, data.inLevel > 0 ? null : 'disabled')}}
+			{{:helper.link('-10', null, {'nsb_in' : -10}, data.inLevel > 0 ? null : 'disabled')}}
+			{{:helper.link('-1', null, {'nsb_in' : -1}, data.inLevel > 0 ? null : 'disabled')}}
+			{{:helper.link('+1', null, {'nsb_in' : 1}, data.inLevel < data.inMax ? null : 'disabled')}}
+			{{:helper.link('+10', null, {'nsb_in' : 10}, data.inLevel < data.inMax ? null : 'disabled')}}
+			{{:helper.link('Макс', null, {'input' : 'max'}, data.inLevel < data.inMax ? null : 'disabled')}}
+		</div>
+	</div>
+	<div class="nsrCard nsrCardA nsrWide">
+		<div class="nsrCap">ОТДАЧА В СЕТЬ</div>
+		<div class="nsrVal nsrV_{{:data.outOnline ? 'good' : 'average'}}">{{:data.outOnline ? 'ВКЛЮЧЕНА' : 'ВЫКЛЮЧЕНА'}} <span class="nsrUnitTxt">предел тока {{:data.outLevel}} кВт</span></div>
+		<div class="nsrBtns">
+			{{:helper.link(data.outOnline ? 'Выключить' : 'Включить', null, {'online' : 1}, null, data.outOnline ? 'selected' : null)}}
+			{{:helper.link('Мин', null, {'output' : 'min'}, data.outLevel > 0 ? null : 'disabled')}}
+			{{:helper.link('-10', null, {'nsb_out' : -10}, data.outLevel > 0 ? null : 'disabled')}}
+			{{:helper.link('-1', null, {'nsb_out' : -1}, data.outLevel > 0 ? null : 'disabled')}}
+			{{:helper.link('+1', null, {'nsb_out' : 1}, data.outLevel < data.outMax ? null : 'disabled')}}
+			{{:helper.link('+10', null, {'nsb_out' : 10}, data.outLevel < data.outMax ? null : 'disabled')}}
+			{{:helper.link('Макс', null, {'output' : 'max'}, data.outLevel < data.outMax ? null : 'disabled')}}
+		</div>
+	</div>
+</div>
+<div class="nsrInfo">Батарея заряжается от избытка мощности генератора и отдаёт ток в сеть последней, когда генераторов не хватает. Предел тока заряда ограничивает, сколько она берёт у генератора, предел отдачи показывает, сколько она может дать. Несколько батарей на одной сети делят нагрузку между собой.</div>
