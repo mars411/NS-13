@@ -165,7 +165,16 @@ var/global/list/nsr_centrifuge_recipes = list(
 	update_icon()
 
 /obj/machinery/submarine_dredge/on_update_icon()
-	icon_state = (running && !inoperable()) ? "mining_drill_active" : "mining_drill"
+	// В стоке "mining_drill_active" это только накладка (движущаяся часть), а не целый спрайт: ставили её как icon_state, и половина сборщика пропадала (ревизия 64).
+	ClearOverlays()
+	if(running && !inoperable())
+		icon_state = "mining_drill_braced"
+		AddOverlays("mining_drill_active")
+		var/status = clamp(round((hopper_total() / NSR_DREDGE_CAPACITY) * 4), 0, 3)
+		AddOverlays(emissive_appearance(icon, "mining_drill_lights_[status]"))
+		AddOverlays("mining_drill_lights_[status]")
+	else
+		icon_state = "mining_drill"
 
 /obj/machinery/submarine_dredge/Process(wait)
 	if(!running || inoperable())

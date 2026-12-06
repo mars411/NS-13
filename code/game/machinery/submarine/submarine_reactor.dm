@@ -1995,12 +1995,40 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /// Труба для воды контура: от конденсатора до питательного насоса и от насоса до входного порта. Своего типа соединения (CONNECT_TYPE_WATER), поэтому
 /// к паровым трубам не стыкуется. Внутри счёт в молях вещества Water (GAS_LIQUID_WATER, не пар). Если труба лопнула или с неё сняли
 /// соседа, вода вытекает в помещение и сразу конденсируется в лужи (ZAS), то есть утечка воды это лужа, без облака пара.
-/// Свой спрайт подменит цвет: пока обычный спрайт трубы, окрашенный в голубой.
+/// Спрайт (ревизия 64, по просьбе автора): труба мусоропровода из icons/obj/pipes/disposal.dmi, окрашенная в голубой; так воду видно издалека и она
+/// не путается с паровыми трубами. Прямой кусок это "pipe-s", поворот "pipe-c".
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water
 	name = "water pipe"
 	desc = "A one meter section of pipe carrying water."
 	connect_types = CONNECT_TYPE_WATER
 	color = PIPE_COLOR_CYAN
+
+/obj/machinery/atmospherics/pipe/simple/visible/submarine_water/on_update_icon(safety = 0)
+	..()
+	if(QDELETED(src) || !atmos_initalized)
+		return
+	// dir трубы не трогаем (по нему считаются соединения), направление спрайта задаём у накладки.
+	var/state = "pipe-s"
+	var/draw_dir = NORTH
+	switch(dir)
+		if(EAST, WEST)
+			draw_dir = EAST
+		if(SOUTHWEST)
+			state = "pipe-c"
+			draw_dir = SOUTH
+		if(NORTHWEST)
+			state = "pipe-c"
+			draw_dir = WEST
+		if(NORTHEAST)
+			state = "pipe-c"
+			draw_dir = NORTH
+		if(SOUTHEAST)
+			state = "pipe-c"
+			draw_dir = EAST
+	var/image/pipe_image = image('icons/obj/pipes/disposal.dmi', icon_state = state, dir = draw_dir)
+	pipe_image.color = pipe_color
+	ClearOverlays()
+	AddOverlays(pipe_image)
 
 /// Утечка только наружу. Стоковая труба с открытым концом выравнивает газ с помещением в обе стороны и «вдыхает» воздух.
 /// В воде воздуха быть не должно, поэтому здесь из трубы может только вытекать: чем выше давление воды над давлением
