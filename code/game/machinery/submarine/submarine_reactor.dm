@@ -1872,6 +1872,8 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		here.assume_air(released)
 	SSradiation.radiate(src, NSR_RADS_RUPTURE)
 	explosion(here, blast_range)
+	// Ревизия 68: корпус в броне остаётся, вокруг него обломки (submarine_corium.dm).
+	schedule_aftermath(NSR_DEBRIS_COUNT, 0)
 
 /// Расплав: повреждение топлива дошло до 100%. Если в этот момент вокруг есть вода и давление, расплав падает в воду и она вскипает разом (паровой взрыв,
 /// сила по blast_energy). Если воды или давления нет (потеря теплоносителя), расплав тихий, но зона остаётся радиоактивной навсегда.
@@ -1885,11 +1887,14 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	sound_alarm(NS_SND_TRIP, 100)
 	if(energy < NSR_BLAST_MIN)
 		nsr_visible(SPAN_DANGER("\The [src] collapses into a glowing molten mass!"), SPAN_DANGER("[src] оседает раскалённой расплавленной массой!"))
+		schedule_aftermath(0, NSR_CORIUM_TILES)
 		return
 	nsr_visible(SPAN_DANGER("\The [src] collapses into a molten mass, and the water around it flashes into steam in one blast!"), SPAN_DANGER("[src] оседает расплавленной массой, и вода вокруг мгновенно вспыхивает паром одним взрывом!"))
 	var/turf/here = get_turf(src)
 	if(here)
 		explosion(here, blast_range)
+	// Ревизия 68: корпус остаётся, вокруг него кориум и обломки (submarine_corium.dm).
+	schedule_aftermath(NSR_DEBRIS_COUNT, NSR_CORIUM_TILES)
 
 // --- Текст для пульта ---
 

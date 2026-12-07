@@ -136,3 +136,26 @@
 /obj/decal/cleanable/submarine_coolant/examine(mob/user, distance)
 	. = ..()
 	nsr_examine_ru(user, "Теплоноситель первого контура. Он слабо светится, а счётчик Гейгера рядом не умолкает.")
+
+/obj/decal/cleanable/submarine_hazard/debris/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Искорёженные радиоактивные обломки сосуда реактора и его начинки. Лопатой их сгребают в куски отходов, а куски кладут в свинцовый контейнер.")
+
+/obj/decal/cleanable/submarine_hazard/corium/examine(mob/user, distance)
+	. = ..()
+	if(hot)
+		nsr_examine_ru(user, "Светящаяся лужа расплавленного топлива и металла из активной зоны. Жжёт всё, что её касается, и смертельно фонит. Нужно подождать, пока застынет.")
+	else
+		nsr_examine_ru(user, "Твёрдая чёрная корка из расплавленного топлива и металла. Всё ещё фонит. Лопатой её разбивают на куски отходов.")
+
+/obj/item/submarine_waste/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Тяжёлый радиоактивный кусок обломков реактора. Держать его при себе не стоит: положите в свинцовый контейнер.")
+
+/obj/structure/submarine_waste_container/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Тяжёлая бочка со свинцовой облицовкой для радиоактивных отходов. Вмещает несколько кусков, полная запечатывается. Таскается за руку (Ctrl+клик).")
+
+/obj/structure/closet/crate/submarine_cleanup/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Лопаты для расчистки реактора и кориума после аварии. Рядом стоят свинцовые контейнеры для отходов.")
