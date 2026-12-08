@@ -65,10 +65,16 @@
 /obj/machinery/submarine_reactor_section/examine(mob/user, distance)
 	. = ..()
 	nsr_examine_ru(user, casing_open ? "Броневая плита снята. Сквозь открытый каркас видны топливные каналы, трубы теплоносителя и голая стенка сосуда, излучение здесь намного сильнее. Прикрутите плиту обратно гаечным ключом." : "Тяжёлая секция сосуда реактора в свинцово-композитной броне. Броневая плита держится на болтах.")
+	// Ревизия 69: состояние перестройки разрушенного реактора.
+	if(core && !QDELETED(core) && core.is_dead())
+		to_chat(user, SPAN_NOTICE(nsr_trf(user, core.rebuild_status_text(FALSE), core.rebuild_status_text(TRUE))))
 
 /obj/machinery/submarine_reactor_core/examine(mob/user, distance)
 	. = ..()
 	nsr_examine_ru(user, casing_open ? "Броневая плита ядра снята. Приводы стержней СУЗ, топливные каналы и трубы теплоносителя сосуда оголены, излучение здесь намного сильнее. Прикрутите плиту обратно гаечным ключом." : "Сердце подлодки. Вода кипит вокруг топливных стержней, а пар идёт к турбине.")
+	// Ревизия 69: состояние перестройки разрушенного реактора.
+	if(is_dead())
+		to_chat(user, SPAN_NOTICE(nsr_trf(user, rebuild_status_text(FALSE), rebuild_status_text(TRUE))))
 
 /obj/machinery/atmospherics/unary/tank/submarine_reactor_steam_port/examine(mob/user, distance)
 	. = ..()
@@ -159,3 +165,7 @@
 /obj/structure/closet/crate/submarine_cleanup/examine(mob/user, distance)
 	. = ..()
 	nsr_examine_ru(user, "Лопаты для расчистки реактора и кориума после аварии. Рядом стоят свинцовые контейнеры для отходов.")
+
+/obj/structure/closet/crate/submarine_rebuild_kit/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Всё для одной перестройки разрушенного реактора: сталь, графит, свинец, кабель, кусок трубы и четыре стержня СУЗ.")

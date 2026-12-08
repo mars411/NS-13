@@ -894,6 +894,7 @@
 #include "code\game\machinery\submarine\submarine_annunciator.dm"
 #include "code\game\machinery\submarine\submarine_battery.dm"
 #include "code\game\machinery\submarine\submarine_corium.dm"
+#include "code\game\machinery\submarine\submarine_rebuild.dm"
 #include "code\game\machinery\submarine\submarine_beacon.dm"
 #include "code\game\machinery\submarine\submarine_fuel.dm"
 #include "code\game\machinery\submarine\submarine_enrichment.dm"

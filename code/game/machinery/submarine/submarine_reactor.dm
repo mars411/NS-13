@@ -234,6 +234,9 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	return ..()
 
 /obj/machinery/submarine_reactor_section/use_tool(obj/item/tool, mob/living/user, list/click_params)
+	// Ревизия 69: перестройка разрушенного реактора идёт через любую из четырёх частей.
+	if(core && !QDELETED(core) && core.is_dead() && core.rebuild_tool(tool, user))
+		return TRUE
 	// ТВЭЛы, стержни и лом работают через любую из четырёх частей реактора (правки 26.1), у той, по которой кликнули, плита должна быть снята.
 	if(core && !QDELETED(core) && core.fuel_tool(tool, user, src))
 		return TRUE
@@ -647,6 +650,9 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	return length(sections) + 1
 
 /obj/machinery/submarine_reactor_core/use_tool(obj/item/tool, mob/living/user, list/click_params)
+	// Ревизия 69: разрушенный реактор перестраивается (submarine_rebuild.dm).
+	if(is_dead() && rebuild_tool(tool, user))
+		return TRUE
 	if(leaking && isWelder(tool))
 		return weld_leak(tool, user)
 	if(fuel_tool(tool, user, src))
@@ -1210,7 +1216,9 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 
 /obj/machinery/submarine_reactor_core/Process(wait)
 	if(melted)
-		SSradiation.radiate(src, NSR_RADS_MELTDOWN)
+		// Ревизия 69: когда остов вырезан сваркой, расплав убран и ядро больше не фонит.
+		if(!rebuild_cleared)
+			SSradiation.radiate(src, NSR_RADS_MELTDOWN)
 		return
 	if(ruptured)
 		return

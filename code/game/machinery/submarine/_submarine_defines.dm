@@ -287,6 +287,19 @@
 #define NSR_WASTE_RADS            1.5         // излучение куска радиоактивных отходов (вне контейнера)
 #define NSR_WASTE_PER_CONTAINER   4           // сколько кусков вмещает свинцовый контейнер
 #define NSR_WASTE_CONTAINER_RADS  0.4         // излучение контейнера на каждый кусок внутри
+
+// ---- из submarine_rebuild.dm (ревизия 69, идея Е9, часть 2: перестройка реактора; все числа черновые [TBD])
+#define MATERIAL_LEAD             "lead"      // свинец: в стоковом Бэе его нет, материал добавлен в submarine_rebuild.dm
+#define NSR_REBUILD_STEEL         10          // листов стали на каркас нового реактора
+#define NSR_REBUILD_GRAPHITE      8           // листов графита на кладку замедлителя
+#define NSR_REBUILD_LEAD          8           // листов свинца на защитную обшивку
+#define NSR_REBUILD_CABLE         10          // единиц кабеля на проводку приводов
+#define NSR_REBUILD_CUT_TIME      (8 SECONDS) // вырезать остов сваркой
+#define NSR_REBUILD_PART_TIME     (3 SECONDS) // заложить одну партию материала, трубу или стержень
+#define NSR_REBUILD_WELD_TIME     (10 SECONDS) // заварить собранный сосуд
+#define NSR_REBUILD_CUT_FUEL      5           // топлива сварки на резку остова
+#define NSR_REBUILD_WELD_FUEL     8           // топлива сварки на сварку сосуда
+#define NSR_REBUILD_WRECK_WASTE   2           // кусков отходов из самого остова (и ещё по куску из каждого ТВЭЛа внутри)
 #define NSR_SPILL_STEAM_MOLES     25     // моль пара в помещение на каждый процент вытекшей воды при полном вскипании (вода горячее 300 C)
 
 // Ревизия 19: автоматика реактора (подпитка по уровню, стержни по температуре) и аварийная защита (авто-SCRAM)
