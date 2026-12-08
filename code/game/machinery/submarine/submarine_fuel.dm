@@ -150,6 +150,14 @@ var/global/list/nsr_rod_types = list(
 	. = ..()
 	set_wear(wear)
 
+/obj/item/submarine_control_rod/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	return ..()
+
+/// Ревизия 70: изношенный стержень активирован нейтронами и фонит (сильнее, чем больше износ).
+/obj/item/submarine_control_rod/Process()
+	SSradiation.radiate(src, NSR_ROD_RADS_MAX * wear / 100)
+
 /// Название материала (английское: на экран пульта оно идёт через nsr_ru()).
 /obj/item/submarine_control_rod/proc/material_name()
 	var/list/type_info = nsr_rod_types[rod_material]
@@ -170,4 +178,8 @@ var/global/list/nsr_rod_types = list(
 		state_text = " It is badly worn: time to replace it."
 	else if(wear > 0)
 		state_text = " It has some wear."
-	desc = "A [material_name()] control rod for the submarine reactor. [hint][state_text]"
+	desc = "A [material_name()] control rod for the submarine reactor. [hint][state_text][wear >= NSR_ROD_RADS_WEAR ? " Neutron activation made it radioactive: the more worn, the more it glows." : ""]"
+	if(wear >= NSR_ROD_RADS_WEAR)
+		START_PROCESSING(SSobj, src)
+	else
+		STOP_PROCESSING(SSobj, src)

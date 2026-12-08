@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" font-family="'DejaVu Sans Condensed','DejaVu Sans',sans-serif">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a2338"/><stop offset="0.55" stop-color="#071a2b"/><stop offset="1" stop-color="#040e18"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9dffbd" stop-opacity="0.95"/><stop offset="0.45" stop-color="#3ddc84" stop-opacity="0.45"/><stop offset="1" stop-color="#3ddc84" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="beam" cx="0" cy="0.5" r="1">
+      <stop offset="0" stop-color="#cfe8ff" stop-opacity="0.22"/><stop offset="1" stop-color="#cfe8ff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="hazard" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="14" height="28" fill="#e8eef4"/><rect x="14" width="14" height="28" fill="none"/>
+    </pattern>
+    <clipPath id="hull"><path d="M70 300 C70 262 118 240 190 240 L1010 240 C1110 240 1180 268 1212 300 C1180 332 1110 360 1010 360 L190 360 C118 360 70 338 70 300 Z"/></clipPath>
+  </defs>
+  <rect width="1280" height="440" fill="url(#sea)"/>
+  <!-- depth scale -->
+  <g stroke="#2b4a63" stroke-width="1" opacity="0.8">
+    <line x1="30" y1="30" x2="30" y2="410"/>
+    <g id="ticks"></g>
+  </g>
+  <g fill="#4d7390" font-size="11" letter-spacing="1.5">
+    <text x="40" y="38">0 m</text><text x="40" y="134">1000</text><text x="40" y="230">2000</text><text x="40" y="326">3000</text><text x="40" y="402">3800 m</text>
+  </g>
+  <g stroke="#2b4a63" stroke-width="1">
+    <line x1="22" y1="30" x2="38" y2="30"/><line x1="22" y1="126" x2="38" y2="126"/><line x1="22" y1="222" x2="38" y2="222"/><line x1="22" y1="318" x2="38" y2="318"/><line x1="22" y1="394" x2="38" y2="394"/>
+  </g>
+  <!-- sea floor -->
+  <path d="M0 418 L90 404 L170 412 L260 396 L340 408 L430 398 L520 410 L610 400 L700 412 L790 396 L880 408 L970 398 L1060 410 L1150 400 L1280 412 L1280 440 L0 440 Z" fill="#061523" stroke="#17354d" stroke-width="1.5"/>
+  <path d="M0 428 L120 420 L260 426 L420 418 L600 427 L760 419 L930 426 L1100 419 L1280 426" fill="none" stroke="#10283b" stroke-width="1"/>
+  <!-- bubbles -->
+  <g fill="none" stroke="#6f9bb8" stroke-width="1.2" opacity="0.75">
+    <circle cx="96" cy="212" r="4"/><circle cx="108" cy="188" r="6"/><circle cx="92" cy="160" r="3"/><circle cx="118" cy="132" r="5"/><circle cx="102" cy="104" r="3.5"/>
+    <circle cx="1118" cy="206" r="3.5"/><circle cx="1130" cy="176" r="5.5"/><circle cx="1112" cy="150" r="3"/>
+    <circle cx="1240" cy="330" r="3"/><circle cx="1252" cy="300" r="4.5"/>
+  </g>
+  <!-- sonar beam from the bow -->
+  <path d="M1212 300 L1280 250 L1280 350 Z" fill="url(#beam)"/>
+  <g fill="none" stroke="#9fc4e0" stroke-width="1.5" opacity="0.7">
+    <path d="M1226 280 A 28 28 0 0 1 1226 320"/><path d="M1243 268 A 46 46 0 0 1 1243 332"/><path d="M1260 256 A 66 66 0 0 1 1260 344"/>
+  </g>
+  <!-- the submarine, cutaway -->
+  <g>
+    <!-- fin and periscope -->
+    <path d="M690 240 L700 202 L790 202 L802 240 Z" fill="#0b2236" stroke="#e6eef5" stroke-width="3" stroke-linejoin="round"/>
+    <line x1="728" y1="202" x2="728" y2="176" stroke="#e6eef5" stroke-width="3"/><line x1="728" y1="176" x2="746" y2="176" stroke="#e6eef5" stroke-width="3"/>
+    <line x1="762" y1="202" x2="762" y2="188" stroke="#e6eef5" stroke-width="3"/>
+    <!-- propeller and rudders -->
+    <g stroke="#e6eef5" stroke-width="3" stroke-linecap="round">
+      <path d="M72 300 L48 300"/><path d="M52 270 Q40 300 52 330"/>
+      <path d="M132 246 L92 214 L120 214 L160 242" fill="none"/><path d="M132 354 L92 386 L120 386 L160 358" fill="none"/>
+    </g>
+    <!-- hull -->
+    <path d="M70 300 C70 262 118 240 190 240 L1010 240 C1110 240 1180 268 1212 300 C1180 332 1110 360 1010 360 L190 360 C118 360 70 338 70 300 Z" fill="#0b2236" stroke="#e6eef5" stroke-width="4" stroke-linejoin="round"/>
+    <g clip-path="url(#hull)">
+      <!-- bulkheads -->
+      <g stroke="#e6eef5" stroke-width="3">
+        <line x1="190" y1="240" x2="190" y2="360"/><line x1="400" y1="240" x2="400" y2="360"/><line x1="640" y1="240" x2="640" y2="360"/><line x1="840" y1="240" x2="840" y2="360"/><line x1="1000" y1="240" x2="1000" y2="360"/>
+      </g>
+      <!-- hatches in the bulkheads -->
+      <g fill="#0b2236" stroke="#e6eef5" stroke-width="2.5">
+        <rect x="183" y="286" width="14" height="28" rx="7"/><rect x="393" y="286" width="14" height="28" rx="7"/><rect x="633" y="286" width="14" height="28" rx="7"/><rect x="833" y="286" width="14" height="28" rx="7"/><rect x="993" y="286" width="14" height="28" rx="7"/>
+      </g>
+      <!-- floor line -->
+      <line x1="70" y1="338" x2="1212" y2="338" stroke="#3c6382" stroke-width="2"/>
+      <!-- turbine hall: shaft, turbine casings, generator -->
+      <g stroke="#9fc4e0" stroke-width="2.5" fill="none">
+        <line x1="200" y1="300" x2="392" y2="300"/>
+        <path d="M232 276 L262 276 L276 300 L262 324 L232 324 Z"/><path d="M290 270 L330 270 L346 300 L330 330 L290 330 Z"/>
+        <rect x="350" y="280" width="34" height="40" rx="6"/>
+        <path d="M255 338 L255 326 M310 338 L310 332 M366 338 L366 322"/>
+      </g>
+      <g stroke="#9fc4e0" stroke-width="2"><line x1="245" y1="282" x2="245" y2="318"/><line x1="255" y1="280" x2="255" y2="320"/><line x1="305" y1="276" x2="305" y2="324"/><line x1="318" y1="274" x2="318" y2="326"/></g>
+      <!-- steam pipes -->
+      <path d="M392 256 L300 256 L300 270 M392 262 L240 262 L240 276" stroke="#6f9bb8" stroke-width="2" fill="none"/>
+      <!-- reactor hall: core and rods -->
+      <circle cx="520" cy="300" r="78" fill="url(#glow)"/>
+      <circle cx="520" cy="300" r="40" fill="#0b2236" stroke="#8cf0b0" stroke-width="3.5"/>
+      <circle cx="520" cy="300" r="26" fill="none" stroke="#8cf0b0" stroke-width="2" stroke-dasharray="5 5"/>
+      <g stroke="#e6eef5" stroke-width="3"><line x1="504" y1="244" x2="504" y2="284"/><line x1="520" y1="244" x2="520" y2="278"/><line x1="536" y1="244" x2="536" y2="284"/></g>
+      <g stroke="#9fc4e0" stroke-width="2" fill="none"><rect x="412" y="268" width="26" height="64" rx="5"/><rect x="602" y="268" width="26" height="64" rx="5"/><path d="M438 292 L480 292 M560 292 L602 292"/></g>
+      <path d="M470 246 L420 246 L420 262 M570 246 L620 246 L620 262" stroke="#6f9bb8" stroke-width="2" fill="none"/>
+      <!-- control room: consoles and a window onto the reactor -->
+      <g stroke="#9fc4e0" stroke-width="2.5" fill="none">
+        <rect x="662" y="296" width="52" height="42" rx="4"/><rect x="722" y="300" width="42" height="38" rx="4"/><rect x="772" y="296" width="52" height="42" rx="4"/>
+        <rect x="670" y="304" width="36" height="14" rx="2"/><rect x="780" y="304" width="36" height="14" rx="2"/>
+      </g>
+      <g fill="#8cf0b0"><circle cx="680" cy="326" r="3"/><circle cx="694" cy="326" r="3"/></g>
+      <g fill="#ffd166"><circle cx="708" cy="326" r="3"/><circle cx="792" cy="326" r="3"/></g>
+      <g fill="#ff6b6b"><circle cx="806" cy="326" r="3"/></g>
+      <!-- battery bay: cells -->
+      <g stroke="#9fc4e0" stroke-width="2.5" fill="none">
+        <rect x="858" y="276" width="30" height="62" rx="4"/><rect x="896" y="276" width="30" height="62" rx="4"/><rect x="934" y="276" width="30" height="62" rx="4"/>
+      </g>
+      <g stroke="#8cf0b0" stroke-width="3"><line x1="873" y1="296" x2="873" y2="320"/><line x1="911" y1="290" x2="911" y2="320"/><line x1="949" y1="302" x2="949" y2="320"/></g>
+      <!-- bow: sonar dome and torpedo tubes -->
+      <g stroke="#9fc4e0" stroke-width="2.5" fill="none">
+        <path d="M1030 272 L1150 272 M1030 300 L1170 300 M1030 328 L1150 328"/><circle cx="1180" cy="300" r="14"/>
+      </g>
+    </g>
+  </g>
+  <!-- title -->
+  <g fill="#f2f7fb">
+    <text x="92" y="148" font-size="128" font-weight="700" letter-spacing="2">NS-13</text>
+  </g>
+  <rect x="94" y="166" width="500" height="4" fill="#f2f7fb"/>
+  <text x="94" y="198" font-size="23" fill="#f2f7fb" letter-spacing="4">SUB-SURFACE SYSTEM // BAYSTATION</text>
+  <!-- right block: tagline and warning strip -->
+  <g fill="#9fc4e0" font-size="17" letter-spacing="1.5">
+    <text x="640" y="82">NUCLEAR SUBMARINE SURVIVAL</text>
+    <text x="640" y="108" fill="#e6eef5" font-size="19">Выживание на атомной подлодке на дне океана</text>
+  </g>
+  <g transform="translate(640 140)">
+    <rect x="0" y="0" width="330" height="22" fill="url(#hazard)" opacity="0.92"/>
+    <rect x="0" y="0" width="330" height="22" fill="none" stroke="#e8eef4" stroke-width="2"/>
+  </g>
+  <g fill="#f2f7fb">
+    <circle cx="1022" cy="154" r="4.2"/>
+    <path d="M1032.0 171.3 A20 20 0 0 1 1012.0 171.3 L1018.0 160.9 A8 8 0 0 0 1026.0 160.9 Z"/>
+    <path d="M1002.0 154.0 A20 20 0 0 1 1012.0 136.7 L1018.0 147.1 A8 8 0 0 0 1014.0 154.0 Z"/>
+    <path d="M1032.0 136.7 A20 20 0 0 1 1042.0 154.0 L1030.0 154.0 A8 8 0 0 0 1026.0 147.1 Z"/>
+  </g>
+  <g fill="none" stroke="#f2f7fb" stroke-width="2"><circle cx="1022" cy="154" r="25"/></g>
+  <text x="1066" y="159" font-size="14" fill="#6f9bb8" letter-spacing="2">REACTOR // TURBINE</text>
+</svg>

@@ -230,3 +230,9 @@ GLOBAL_LIST_EMPTY(nsr_hover)
 /proc/nsr_tip_value(label, value, color = "#9fd8ff")
 	return "[label]: <b><span style='color:[color]'>[value]</span></b>"
 
+/// Отказ действия с пояснением и звуком отказа (ревизия 70: раньше звук был только у реактора, люка и кнопок стола, у турбины и остальных приборов отказ был беззвучным).
+/proc/nsr_deny(mob/user, message)
+	if(!user)
+		return
+	to_chat(user, SPAN_WARNING(message))
+	playsound(get_turf(user), NS_SND_DENIED, 35, FALSE)

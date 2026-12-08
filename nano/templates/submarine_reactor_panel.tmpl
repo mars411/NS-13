@@ -197,8 +197,11 @@
 		<div class="nsrBtns">
 			{{:helper.link('-10', null, {'action' : 'rods_move', 'amount' : -10}, (!data.rodsAuto && data.rodsTarget > 0) ? null : 'disabled')}}
 			{{:helper.link('-1', null, {'action' : 'rods_move', 'amount' : -1}, (!data.rodsAuto && data.rodsTarget > 0) ? null : 'disabled')}}
+			{{:helper.link('-0.1', null, {'action' : 'rods_move', 'amount' : -0.1}, (!data.rodsAuto && data.rodsTarget > 0) ? null : 'disabled')}}
+			{{:helper.link('+0.1', null, {'action' : 'rods_move', 'amount' : 0.1}, (data.rodsAuto || data.scrammed || data.rodsTarget >= 100) ? 'disabled' : null)}}
 			{{:helper.link('+1', null, {'action' : 'rods_move', 'amount' : 1}, (data.rodsAuto || data.scrammed || data.rodsTarget >= 100) ? 'disabled' : null)}}
 			{{:helper.link('+10', null, {'action' : 'rods_move', 'amount' : 10}, (data.rodsAuto || data.scrammed || data.rodsTarget >= 100) ? 'disabled' : null)}}
+			{{:helper.link('Задать…', null, {'action' : 'rods_set'}, (data.rodsAuto || data.scrammed) ? 'disabled' : null)}}
 		</div>
 	</div>
 	{{for data.rodList}}
@@ -210,8 +213,11 @@
 		<div class="nsrBtns">
 			{{:helper.link('-10', null, {'action' : 'rod_move', 'rod' : value.n, 'amount' : -10}, (!data.rodsAuto && value.target > 0) ? null : 'disabled')}}
 			{{:helper.link('-1', null, {'action' : 'rod_move', 'rod' : value.n, 'amount' : -1}, (!data.rodsAuto && value.target > 0) ? null : 'disabled')}}
+			{{:helper.link('-0.1', null, {'action' : 'rod_move', 'rod' : value.n, 'amount' : -0.1}, (!data.rodsAuto && value.target > 0) ? null : 'disabled')}}
+			{{:helper.link('+0.1', null, {'action' : 'rod_move', 'rod' : value.n, 'amount' : 0.1}, (data.rodsAuto || value.locked || value.seized || value.target >= 100) ? 'disabled' : null)}}
 			{{:helper.link('+1', null, {'action' : 'rod_move', 'rod' : value.n, 'amount' : 1}, (data.rodsAuto || value.locked || value.seized || value.target >= 100) ? 'disabled' : null)}}
 			{{:helper.link('+10', null, {'action' : 'rod_move', 'rod' : value.n, 'amount' : 10}, (data.rodsAuto || value.locked || value.seized || value.target >= 100) ? 'disabled' : null)}}
+			{{:helper.link('Задать…', null, {'action' : 'rod_set', 'rod' : value.n}, (data.rodsAuto || value.locked || value.seized) ? 'disabled' : null)}}
 		</div>
 	</div>
 	{{/for}}

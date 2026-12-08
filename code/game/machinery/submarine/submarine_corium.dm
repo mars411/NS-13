@@ -109,7 +109,7 @@
 	if(dig_blocked(user))
 		return TRUE
 	user.nsr_visible(SPAN_NOTICE("\The [user] starts shovelling \the [src]."), SPAN_NOTICE("[user] начинает сгребать лопатой [src]."))
-	if(!do_after(user, NSR_DIG_TIME, src) || QDELETED(src) || dig_blocked(user))
+	if(!NSR_DO_AFTER(user, NSR_DIG_TIME, src) || QDELETED(src) || dig_blocked(user))
 		return TRUE
 	var/turf/T = get_turf(src)
 	for(var/i in 1 to waste_yield)

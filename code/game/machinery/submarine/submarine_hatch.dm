@@ -87,7 +87,7 @@
 	playsound(src, NS_SND_WRENCH, 60, TRUE)
 	add_fingerprint(user)
 	wheel_user = user
-	var/finished = do_after(user, HATCH_TURN_TIME, src)
+	var/finished = NSR_DO_AFTER(user, HATCH_TURN_TIME, src)
 	wheel_user = null
 	if(!finished || QDELETED(src) || operating)
 		return

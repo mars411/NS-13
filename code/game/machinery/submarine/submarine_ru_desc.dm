@@ -56,7 +56,7 @@
 			state_text = "Сильно изношен: пора менять."
 		else if(wear > 0)
 			state_text = "Есть износ."
-		to_chat(user, "[capitalize(adj)] стержень СУЗ для реактора подлодки. [hint] [state_text]")
+		to_chat(user, "[capitalize(adj)] стержень СУЗ для реактора подлодки. [hint] [state_text][wear >= NSR_ROD_RADS_WEAR ? " Активирован нейтронами и фонит: чем больше износ, тем сильнее." : ""]")
 
 /obj/structure/submarine_reactor_plate/examine(mob/user, distance)
 	. = ..()

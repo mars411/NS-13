@@ -690,14 +690,14 @@ var/global/list/nst_tab_alarms = list(
 	if(breaker_closed)
 		return TRUE
 	if(overloaded)
-		to_chat(user, SPAN_WARNING(nsr_tr("Cannot connect: the generator is burnt out. Needed: [repair_missing()].", "Нельзя подключить: генератор сгорел. Нужно: [repair_missing(TRUE)].")))
+		nsr_deny(user, nsr_tr("Cannot connect: the generator is burnt out. Needed: [repair_missing()].", "Нельзя подключить: генератор сгорел. Нужно: [repair_missing(TRUE)]."))
 		return FALSE
 	var/rpm_now = shaft_rpm()
 	if(rpm_now < NST_RPM_SYNC_LO || rpm_now > NST_RPM_SYNC_HI)
-		to_chat(user, SPAN_WARNING(nsr_tr("Cannot connect: the shaft must be within [NST_RPM_SYNC_LO]-[NST_RPM_SYNC_HI] rpm (now [round(rpm_now)]).", "Нельзя подключить: вал должен быть в пределах [NST_RPM_SYNC_LO]-[NST_RPM_SYNC_HI] об/мин (сейчас [round(rpm_now)]).")))
+		nsr_deny(user, nsr_tr("Cannot connect: the shaft must be within [NST_RPM_SYNC_LO]-[NST_RPM_SYNC_HI] rpm (now [round(rpm_now)]).", "Нельзя подключить: вал должен быть в пределах [NST_RPM_SYNC_LO]-[NST_RPM_SYNC_HI] об/мин (сейчас [round(rpm_now)])."))
 		return FALSE
 	if(!powernet)
-		to_chat(user, SPAN_WARNING(nsr_trf(user, "Cannot connect: there is no grid cable under the generator.", "Нельзя подключить: под генератором нет кабеля сети.")))
+		nsr_deny(user, nsr_trf(user, "Cannot connect: there is no grid cable under the generator.", "Нельзя подключить: под генератором нет кабеля сети."))
 		return FALSE
 	breaker_closed = TRUE
 	trip_reason = ""
@@ -734,7 +734,7 @@ var/global/list/nst_tab_alarms = list(
 /obj/machinery/power/submarine_turbine_generator/proc/act_governor_toggle(mob/user)
 	if(!governor_ok)
 		if(user)
-			to_chat(user, SPAN_WARNING(nsr_tr("The governor has failed.", "Регулятор отказал.")))
+			nsr_deny(user, nsr_tr("The governor has failed.", "Регулятор отказал."))
 		return
 	governor_on = !governor_on
 
@@ -750,11 +750,11 @@ var/global/list/nst_tab_alarms = list(
 /obj/machinery/power/submarine_turbine_generator/proc/act_adm_move(mob/user, amount)
 	if(governor_on && governor_ok)
 		if(user)
-			to_chat(user, SPAN_WARNING(nsr_tr("The governor holds the admission valve. Switch it off for manual control.", "Регулятор держит впускной клапан. Выключите его для ручного управления.")))
+			nsr_deny(user, nsr_tr("The governor holds the admission valve. Switch it off for manual control.", "Регулятор держит впускной клапан. Выключите его для ручного управления."))
 		return FALSE
 	if(stop_tripped)
 		if(user)
-			to_chat(user, SPAN_WARNING(nsr_tr("The stop valve is shut: reset it first.", "Стопорный клапан закрыт: сначала сбросьте его.")))
+			nsr_deny(user, nsr_tr("The stop valve is shut: reset it first.", "Стопорный клапан закрыт: сначала сбросьте его."))
 		return FALSE
 	admission = clamp(admission + amount, 0, 100)
 	return TRUE
@@ -783,10 +783,10 @@ var/global/list/nst_tab_alarms = list(
 	if(!stop_tripped)
 		return TRUE
 	if(shaft_rpm() >= NST_RPM_STOP_RESET)
-		to_chat(user, SPAN_WARNING(nsr_trf(user, "Cannot reset the stop valve: the shaft must slow below [NST_RPM_STOP_RESET] rpm first.", "Нельзя сбросить стопорный клапан: вал должен замедлиться ниже [NST_RPM_STOP_RESET] об/мин.")))
+		nsr_deny(user, nsr_trf(user, "Cannot reset the stop valve: the shaft must slow below [NST_RPM_STOP_RESET] rpm first.", "Нельзя сбросить стопорный клапан: вал должен замедлиться ниже [NST_RPM_STOP_RESET] об/мин."))
 		return FALSE
 	if(lp2 && !QDELETED(lp2) && lp2.air2.return_pressure() / NSR_KPA_PER_BAR > NST_COND_TRIP_BAR * 0.5)
-		to_chat(user, SPAN_WARNING(nsr_trf(user, "Cannot reset the stop valve: the pressure at the condenser is still too high. Cool it down first.", "Нельзя сбросить стопорный клапан: давление у конденсатора ещё слишком высокое. Сначала остудите его.")))
+		nsr_deny(user, nsr_trf(user, "Cannot reset the stop valve: the pressure at the condenser is still too high. Cool it down first.", "Нельзя сбросить стопорный клапан: давление у конденсатора ещё слишком высокое. Сначала остудите его."))
 		return FALSE
 	stop_tripped = FALSE
 	stop_reason = ""
@@ -1401,12 +1401,12 @@ var/global/list/nst_tab_alarms = list(
 			var/part_count = found.find_parts()
 			to_chat(user, SPAN_NOTICE(nsr_tr("Linked to turbine '[found.turbine_id]', [part_count] of 3 turbine sections detected, [get_condenser() ? "condenser" : "no condenser"], [get_relief() ? "relief valve" : "no relief valve"].", "Связь с турбиной '[found.turbine_id]': найдено секций турбины [part_count] из 3, [get_condenser() ? "конденсатор подключён" : "нет конденсатора"], [get_relief() ? "предохранительный клапан подключён" : "нет предохранительного клапана"].")))
 		else
-			to_chat(user, SPAN_WARNING(nsr_tr("No turbine '[turbine_id]' found.", "Турбина '[turbine_id]' не найдена.")))
+			nsr_deny(user, nsr_tr("No turbine '[turbine_id]' found.", "Турбина '[turbine_id]' не найдена."))
 		return TOPIC_REFRESH
 
 	var/obj/machinery/power/submarine_turbine_generator/G = get_unit()
 	if(!G)
-		to_chat(user, SPAN_WARNING(nsr_tr("No link to a turbine.", "Нет связи с турбиной.")))
+		nsr_deny(user, nsr_tr("No link to a turbine.", "Нет связи с турбиной."))
 		return TOPIC_HANDLED
 
 	switch(action)
@@ -1434,9 +1434,9 @@ var/global/list/nst_tab_alarms = list(
 			if(G.protection_bypass)
 				G.set_protection_bypass(FALSE, user)
 			else if(!nst_bypass_allowed())
-				to_chat(user, SPAN_WARNING(nsr_tr("The server settings forbid bypassing the turbine protection.", "Настройки сервера запрещают обход защиты турбины.")))
+				nsr_deny(user, nsr_tr("The server settings forbid bypassing the turbine protection.", "Настройки сервера запрещают обход защиты турбины."))
 			else if(!can_bypass(user))
-				to_chat(user, SPAN_WARNING(nsr_tr("The ID reader refuses: engineering access is required to bypass the turbine protection.", "Кардридер отказывает: для обхода защиты турбины нужен инженерный допуск.")))
+				nsr_deny(user, nsr_tr("The ID reader refuses: engineering access is required to bypass the turbine protection.", "Кардридер отказывает: для обхода защиты турбины нужен инженерный допуск."))
 			else
 				var/bypass_label = nsr_tr("Bypass", "Отключить")
 				var/bypass_answer = alert(user, nsr_tr("Bypass the turbine protection? The stop valve will no longer close by itself on overspeed or high condenser pressure, and the turbine can be damaged.", "Отключить защиту турбины? Стопорный клапан перестанет закрываться сам при разгоне и высоком давлении у конденсатора, турбину можно повредить."), nsr_tr("Turbine protection", "Защита турбины"), bypass_label, nsr_tr("Cancel", "Отмена"))
@@ -1446,13 +1446,13 @@ var/global/list/nst_tab_alarms = list(
 			var/cool_amount = text2num(href_list["amount"])
 			var/obj/machinery/atmospherics/binary/submarine_condenser/cond = get_condenser()
 			if(!cond)
-				to_chat(user, SPAN_WARNING(nsr_tr("No condenser is connected to this turbine.", "К этой турбине не подключён конденсатор.")))
+				nsr_deny(user, nsr_tr("No condenser is connected to this turbine.", "К этой турбине не подключён конденсатор."))
 			else if(cool_amount in list(-10, -1, 1, 10))
 				cond.act_cool_move(user, cool_amount)
 		if("cond_auto")
 			var/obj/machinery/atmospherics/binary/submarine_condenser/cond = get_condenser()
 			if(!cond)
-				to_chat(user, SPAN_WARNING(nsr_tr("No condenser is connected to this turbine.", "К этой турбине не подключён конденсатор.")))
+				nsr_deny(user, nsr_tr("No condenser is connected to this turbine.", "К этой турбине не подключён конденсатор."))
 			else
 				cond.toggle_auto()
 		if("cond_auto_set")

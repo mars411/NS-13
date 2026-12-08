@@ -2,6 +2,8 @@
 /area/ns13
 	name = "\improper NS-13"
 	icon_state = "engineering"
+	// Ревизия 70: когда взрыв разрушает пол, под ним открывается море, а не космос (базовый турф по умолчанию).
+	base_turf = /turf/space/ns13_sea
 
 /area/ns13/deck3
 	name = "\improper Deck 3"

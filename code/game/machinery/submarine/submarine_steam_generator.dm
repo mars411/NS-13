@@ -241,7 +241,7 @@
 /// Рука у парогенератора: местный паровой клапан (то же, что кнопка на пульте реактора).
 /obj/machinery/submarine_steam_generator/physical_attack_hand(mob/user)
 	if(ruptured)
-		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] has burst, there is no valve left to turn.", "[src] разорван, вентиля больше нет.")))
+		nsr_deny(user, nsr_trf(user, "\The [src] has burst, there is no valve left to turn.", "[src] разорван, вентиля больше нет."))
 		return TRUE
 	set_steam_valve(!steam_valve_closed)
 	nsr_visible(SPAN_NOTICE("\The [user] [steam_valve_closed ? "closes" : "opens"] the steam valve of \the [src]."), SPAN_NOTICE("[user] [steam_valve_closed ? "закрывает" : "открывает"] паровой клапан [src]."))
@@ -252,23 +252,23 @@
 	if(!isWelder(tool))
 		return ..()
 	if(ruptured)
-		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] has burst, there is nothing to weld here.", "[src] разорван, варить здесь нечего.")))
+		nsr_deny(user, nsr_trf(user, "\The [src] has burst, there is nothing to weld here.", "[src] разорван, варить здесь нечего."))
 		return TRUE
 	if(!tube_leak)
 		to_chat(user, SPAN_NOTICE(nsr_trf(user, "The tubes of \the [src] do not leak, there is nothing to plug.", "Трубки [src] не текут, глушить нечего.")))
 		return TRUE
 	if(tubes_plugged >= NSR_TUBE_PLUG_MAX)
-		to_chat(user, SPAN_WARNING(nsr_trf(user, "Too many tubes of \the [src] are plugged already: it would not heat the steam any more. It needs a new tube bundle.", "Слишком много трубок [src] уже заглушено: пар он больше не нагреет. Нужен новый трубный пучок.")))
+		nsr_deny(user, nsr_trf(user, "Too many tubes of \the [src] are plugged already: it would not heat the steam any more. It needs a new tube bundle.", "Слишком много трубок [src] уже заглушено: пар он больше не нагреет. Нужен новый трубный пучок."))
 		return TRUE
 	if(!can_plug_tubes())
-		to_chat(user, SPAN_WARNING(nsr_trf(user, "The tubes are too hot or under pressure to plug. Cool the reactor below [NSR_LEAK_REPAIR_TEMP] C and let both circuits drop below [NSR_LEAK_REPAIR_PRESSURE] bar first.", "Трубки слишком горячие или под давлением, заглушить нельзя. Остудите реактор ниже [NSR_LEAK_REPAIR_TEMP] C и сбросьте давление в обоих контурах ниже [NSR_LEAK_REPAIR_PRESSURE] бар.")))
+		nsr_deny(user, nsr_trf(user, "The tubes are too hot or under pressure to plug. Cool the reactor below [NSR_LEAK_REPAIR_TEMP] C and let both circuits drop below [NSR_LEAK_REPAIR_PRESSURE] bar first.", "Трубки слишком горячие или под давлением, заглушить нельзя. Остудите реактор ниже [NSR_LEAK_REPAIR_TEMP] C и сбросьте давление в обоих контурах ниже [NSR_LEAK_REPAIR_PRESSURE] бар."))
 		return TRUE
 	var/obj/item/weldingtool/welder = tool
 	if(!welder.remove_fuel(5, user))
 		return TRUE
 	user.nsr_visible(SPAN_NOTICE("\The [user] starts plugging the leaking tubes of \the [src]."), SPAN_NOTICE("[user] начинает глушить текущие трубки [src]."))
 	playsound(src, NS_SND_WELD, 50, TRUE)
-	if(!do_after(user, NSR_TUBE_PLUG_TIME, src) || !tube_leak || !can_plug_tubes())
+	if(!NSR_DO_AFTER(user, NSR_TUBE_PLUG_TIME, src) || !tube_leak || !can_plug_tubes())
 		return TRUE
 	tube_leak = FALSE
 	tubes_plugged = min(NSR_TUBE_PLUG_MAX, tubes_plugged + NSR_TUBE_PLUG_STEP)
@@ -482,11 +482,11 @@
 		to_chat(user, SPAN_NOTICE(nsr_trf(user, "The bearings of \the [src] are fine.", "Подшипники [src] в порядке.")))
 		return TRUE
 	if(spin > 0 || (core && !QDELETED(core) && core.core_temperature > NSR_PPUMP_REPAIR_TEMP))
-		to_chat(user, SPAN_WARNING(nsr_trf(user, "The rotor still turns or the water is too hot to take the pump apart. Stop it and let the reactor cool below [NSR_PPUMP_REPAIR_TEMP] C.", "Ротор ещё вращается или вода слишком горячая, чтобы разобрать насос. Остановите его и дайте реактору остыть ниже [NSR_PPUMP_REPAIR_TEMP] C.")))
+		nsr_deny(user, nsr_trf(user, "The rotor still turns or the water is too hot to take the pump apart. Stop it and let the reactor cool below [NSR_PPUMP_REPAIR_TEMP] C.", "Ротор ещё вращается или вода слишком горячая, чтобы разобрать насос. Остановите его и дайте реактору остыть ниже [NSR_PPUMP_REPAIR_TEMP] C."))
 		return TRUE
 	user.nsr_visible(SPAN_NOTICE("\The [user] starts replacing the bearings of \the [src]."), SPAN_NOTICE("[user] начинает менять подшипники [src]."))
 	playsound(src, NS_SND_WRENCH, 50, TRUE)
-	if(!do_after(user, NSR_PPUMP_REPAIR_TIME, src) || spin > 0)
+	if(!NSR_DO_AFTER(user, NSR_PPUMP_REPAIR_TIME, src) || spin > 0)
 		return TRUE
 	wear = 0
 	seized = FALSE

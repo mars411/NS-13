@@ -176,7 +176,7 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 		return TRUE
 	user.nsr_visible(SPAN_NOTICE("\The [user] starts welding \the [src]."), SPAN_NOTICE("[user] начинает варить [src]."), SPAN_NOTICE("You start welding \the [src]."), SPAN_NOTICE("Вы начинаете варить [src]."))
 	playsound(src, NS_SND_WELD, 50, TRUE)
-	if(!do_after(user, NSR_PIPE_WELD_TIME, src))
+	if(!NSR_DO_AFTER(user, NSR_PIPE_WELD_TIME, src))
 		return TRUE
 	if(R && (R.core_temperature > NSR_PIPE_REPAIR_TEMP || R.primary_pressure > NSR_PIPE_REPAIR_PRESSURE))
 		return TRUE

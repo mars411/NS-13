@@ -256,7 +256,7 @@ var/global/list/nsr_centrifuge_recipes = list(
 		return TOPIC_HANDLED
 	if(action == "toggle")
 		if(!running && hopper_total() >= NSR_DREDGE_CAPACITY)
-			to_chat(user, SPAN_WARNING(nsr_tr("The hopper is full. Take the nodules out first.", "Бункер полон. Сначала достаньте конкреции.")))
+			nsr_deny(user, nsr_tr("The hopper is full. Take the nodules out first.", "Бункер полон. Сначала достаньте конкреции."))
 			return TOPIC_HANDLED
 		set_running(!running)
 		return TOPIC_REFRESH
@@ -333,10 +333,10 @@ var/global/list/nsr_centrifuge_recipes = list(
 /// Положить выгоревший ТВЭЛ на переработку (ревизия 62). Принимает только выгоревшие от NSR_FUEL_WARN процентов.
 /obj/machinery/submarine_centrifuge/proc/load_spent(obj/item/submarine_fuel_element/E, mob/user)
 	if(E.burnup < NSR_FUEL_WARN)
-		to_chat(user, SPAN_WARNING(nsr_tr("\The [E] still has life in it: only elements burned past [NSR_FUEL_WARN] % go into reprocessing.", "В [E] ещё много топлива: на переработку идут только ТВЭЛы, выгоревшие больше чем на [NSR_FUEL_WARN] %.")))
+		nsr_deny(user, nsr_tr("\The [E] still has life in it: only elements burned past [NSR_FUEL_WARN] % go into reprocessing.", "В [E] ещё много топлива: на переработку идут только ТВЭЛы, выгоревшие больше чем на [NSR_FUEL_WARN] %."))
 		return TRUE
 	if(stock["spent"] >= NSR_CENTRIFUGE_SPENT_MAX)
-		to_chat(user, SPAN_WARNING(nsr_tr("\The [src] already holds as many spent elements as it can take.", "В центрифуге уже столько выгоревших ТВЭЛов, сколько влезает.")))
+		nsr_deny(user, nsr_tr("\The [src] already holds as many spent elements as it can take.", "В центрифуге уже столько выгоревших ТВЭЛов, сколько влезает."))
 		return TRUE
 	if(!user.unEquip(E, src))
 		return TRUE
@@ -359,7 +359,7 @@ var/global/list/nsr_centrifuge_recipes = list(
 		sack.ore[type] -= n
 		moved += n
 	if(!moved)
-		to_chat(user, SPAN_WARNING(nsr_tr("Nothing goes in: the sack is empty or \the [src] is full of that material.", "Ничего не помещается: мешок пуст или центрифуга уже полна этого сырья.")))
+		nsr_deny(user, nsr_tr("Nothing goes in: the sack is empty or \the [src] is full of that material.", "Ничего не помещается: мешок пуст или центрифуга уже полна этого сырья."))
 		return TRUE
 	user.nsr_visible(SPAN_NOTICE("\The [user] pours \a [sack] into \the [src]."), SPAN_NOTICE("[user] высыпает [sack] в [src]."))
 	playsound(src, 'sound/effects/rustle1.ogg', 40, TRUE)
@@ -378,10 +378,10 @@ var/global/list/nsr_centrifuge_recipes = list(
 	if(!recipe)
 		return
 	if(inoperable())
-		to_chat(user, SPAN_WARNING(nsr_tr("\The [src] has no power.", "У центрифуги нет питания.")))
+		nsr_deny(user, nsr_tr("\The [src] has no power.", "У центрифуги нет питания."))
 		return
 	if(stock[recipe["ore"]] < recipe["cost"])
-		to_chat(user, SPAN_WARNING(nsr_tr("Not enough material for that.", "Не хватает сырья.")))
+		nsr_deny(user, nsr_tr("Not enough material for that.", "Не хватает сырья."))
 		return
 	stock[recipe["ore"]] -= recipe["cost"]
 	set_job(id, recipe["time"])

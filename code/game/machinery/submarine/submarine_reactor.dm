@@ -186,7 +186,10 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		return FALSE
 	hull.nsr_visible(SPAN_NOTICE("\The [user] starts [is_open ? "securing" : "unbolting"] the armour plate of \the [hull]."), SPAN_NOTICE("[user] начинает [is_open ? "закреплять" : "откручивать"] броневую плиту [hull]."))
 	playsound(hull, NS_SND_WRENCH, 50, TRUE)
-	if(!do_after(user, NSR_CASING_TIME, hull))
+	if(!NSR_DO_AFTER(user, NSR_CASING_TIME, hull))
+		return FALSE
+	// Ревизия 70: состояние плиты могло измениться за время работы (другой клик или другой человек), иначе плиты множились.
+	if(!hull.vars["casing_open"] != !is_open)
 		return FALSE
 	if(is_open)
 		var/obj/structure/submarine_reactor_plate/plate = locate(/obj/structure/submarine_reactor_plate) in range(1, hull)
@@ -346,6 +349,10 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	/// 0 - норма, 1 - предупреждение, 2 - критично.
 	var/alarm_level = 0
 	var/next_alarm_time = 0
+	/// Ревизия 70: время следующего повтора сигнала первой ступени.
+	var/next_warn_time = 0
+	/// Ревизия 70: непрерывная сирена по температуре и давлению, по одному звуковому жетону на пульт.
+	var/list/alarm_loops
 	/// 0 - звук тревог включён. Иначе уровень тревоги, при котором звук заглушили: он молчит, пока тревога не станет сильнее или не кончится (ревизия 16).
 	var/alarm_mute_level = 0
 	/// Табло (ревизия 17, общий класс с ревизии 18): уровни плиток, подтверждения и «первопричина» нового события; ниже прошлое повреждение топлива.
@@ -523,6 +530,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 
 /obj/machinery/submarine_reactor_core/Destroy()
 	GLOB.submarine_reactors -= src
+	update_alarm_loops(FALSE)
 	for(var/obj/machinery/submarine_reactor_section/S in sections)
 		S.core = null
 	sections = null
@@ -832,7 +840,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		to_chat(user, SPAN_WARNING(reason))
 		return TRUE
 	user.nsr_visible(SPAN_NOTICE("\The [user] starts lowering \a [E] into \the [hull]."), SPAN_NOTICE("[user] начинает опускать [E] в [hull]."))
-	if(!do_after(user, NSR_FUEL_SWAP_TIME, src) || fuel_swap_block_reason() || fuel_elements[slot] || !user.unEquip(E, src))
+	if(!NSR_DO_AFTER(user, NSR_FUEL_SWAP_TIME, src) || fuel_swap_block_reason() || fuel_elements[slot] || !user.unEquip(E, src))
 		return TRUE
 	fuel_elements[slot] = E
 	update_fuel_stats()
@@ -873,7 +881,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	if(!pick)
 		return TRUE
 	user.nsr_visible(SPAN_NOTICE("\The [user] starts prying \a [pick] out of \the [hull]."), SPAN_NOTICE("[user] начинает вытаскивать ломом [pick] из [hull]."))
-	if(!do_after(user, NSR_FUEL_SWAP_TIME, src) || fuel_swap_block_reason() || fuel_elements[slot] != pick)
+	if(!NSR_DO_AFTER(user, NSR_FUEL_SWAP_TIME, src) || fuel_swap_block_reason() || fuel_elements[slot] != pick)
 		return TRUE
 	fuel_elements[slot] = null
 	pick.forceMove(get_turf(user))
@@ -896,7 +904,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		return FALSE
 	for(var/i in 1 to NSR_ROD_COUNT)
 		if(index == 0 || index == i)
-			var/new_target = clamp(rod_target[i] + amount, 0, 100)
+			var/new_target = round(clamp(rod_target[i] + amount, 0, 100), 0.01)
 			// Заклинивший стержень вверх не идёт: цель не выше его положения.
 			if(amount > 0 && rod_seized(i))
 				new_target = min(new_target, max(rod_pos[i], rod_target[i]))
@@ -907,6 +915,16 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /// Двигает цель всех стержней сразу.
 /obj/machinery/submarine_reactor_core/proc/adjust_rods(amount)
 	return adjust_rod(0, amount)
+
+/// Задать цель стержня (0 для всех) точным числом, в том числе дробным (ревизия 70: автоматика умела дробные цели, оператор нет).
+/obj/machinery/submarine_reactor_core/proc/set_rods(index, value)
+	if(is_dead() || scrammed || !isnum(value) || !isnum(index) || index < 0 || index > NSR_ROD_COUNT)
+		return FALSE
+	value = clamp(round(value, 0.01), 0, 100)
+	for(var/i in 1 to NSR_ROD_COUNT)
+		if(index == 0 || index == i)
+			adjust_rod(i, value - rod_target[i])
+	return TRUE
 
 /// Пересчитывает средние значения по стержням.
 /obj/machinery/submarine_reactor_core/proc/update_rod_averages()
@@ -1216,11 +1234,13 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 
 /obj/machinery/submarine_reactor_core/Process(wait)
 	if(melted)
+		update_alarm_loops(FALSE)
 		// Ревизия 69: когда остов вырезан сваркой, расплав убран и ядро больше не фонит.
 		if(!rebuild_cleared)
 			SSradiation.radiate(src, NSR_RADS_MELTDOWN)
 		return
 	if(ruptured)
+		update_alarm_loops(FALSE)
 		return
 
 	var/dt = 2
@@ -1346,7 +1366,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		return TRUE
 	var/index = options[choice]
 	user.nsr_visible(SPAN_NOTICE("\The [user] starts swapping a control rod drive of \the [src]."), SPAN_NOTICE("[user] начинает менять стержень СУЗ в [src]."))
-	if(!do_after(user, NSR_FUEL_SWAP_TIME, src) || fuel_swap_block_reason() || QDELETED(new_rod) || !user.unEquip(new_rod, src))
+	if(!NSR_DO_AFTER(user, NSR_FUEL_SWAP_TIME, src) || fuel_swap_block_reason() || QDELETED(new_rod) || !user.unEquip(new_rod, src))
 		return TRUE
 	var/list/old_info = nsr_rod_types[rod_mat[index]]
 	var/old_type = old_info ? old_info["path"] : /obj/item/submarine_control_rod
@@ -1679,6 +1699,18 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	adjust_rods(amount)
 	return TRUE
 
+/// Задать цель всех стержней или одного точным (в том числе дробным) числом вручную (ревизия 70).
+/obj/machinery/submarine_reactor_core/proc/act_rods_set(mob/user, index, value)
+	if(scrammed)
+		if(user)
+			refuse(user, nsr_tr("The control rods are locked by SCRAM. Reset it first.", "Стержни СУЗ заперты SCRAM. Сначала сбросьте его."))
+		return FALSE
+	if(auto_rods)
+		if(user)
+			refuse(user, nsr_tr("The rod automation is on. Switch it off to move the rods by hand.", "Включена автоматика стержней. Выключите её, чтобы двигать стержни вручную."))
+		return FALSE
+	return set_rods(index, value)
+
 /// Переключатель аварийной защиты реактора. Зовут и окно пульта, и тумблер на столе (ревизия 39). Язык игрока уже выбран вызывающим.
 /obj/machinery/submarine_reactor_core/proc/act_rps_toggle(mob/user)
 	rps_enabled = !rps_enabled
@@ -1729,25 +1761,57 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		else if(new_level > alarm_mute_level)
 			alarm_mute_level = 0
 	var/muted = alarm_mute_level > 0
-	// Тревога по давлению или температуре (пар, ядро, первичный контур) звучит своим сигналом, чтобы оператор слышал класс аварии: остальные звучат прежним.
+	// Тревога по давлению или температуре (пар, ядро, первичный контур) звучит своим сигналом, чтобы оператор сразу понимал, что именно не так.
 	var/thermal = new_level > 0 && max(tiles["temp"], tiles["steam"], tiles["ppress_hi"]) >= new_level
+	// Ревизия 70: по температуре и давлению сирена звучит непрерывно, пока тревога держится (раньше звучала раз в несколько секунд).
+	update_alarm_loops(thermal && !muted)
 	if(new_level > alarm_level && !muted)
-		if(thermal)
-			sound_alarm(NS_SND_ALARM_PRESSURE, 75, TRUE)
-		else
+		if(!thermal)
 			sound_alarm(NS_SND_ALARM_WARN, 60, TRUE)
+			next_warn_time = world.time + NSR_ALARM_WARN_REPEAT
+		else
+			nsr_audible_alarm_text()
+	// Ревизия 70: первая ступень (ещё не опасность) не один гудок, а повторяющийся двойной: он не даёт про неё забыть.
+	if(new_level == 1 && !thermal && !muted && world.time >= next_warn_time)
+		sound_alarm(NS_SND_ALARM_WARN, 60)
+		addtimer(new Callback(src, PROC_REF(warn_alarm_second)), NSR_ALARM_WARN_GAP)
+		next_warn_time = world.time + NSR_ALARM_WARN_REPEAT
 	if(new_level >= 2 && !muted && world.time >= next_alarm_time)
 		sound_alarm(NS_SND_ALARM_CRIT, 70)
-		if(thermal)
-			addtimer(new Callback(src, PROC_REF(pressure_alarm_followup)), NSR_ALARM_FOLLOWUP)
 		next_alarm_time = world.time + NSR_ALARM_REPEAT
 	alarm_level = new_level
 
-/// Сигнал давления или температуры вслед за ann_crit на критической ступени. Если за это время тревогу заглушили или она прошла, молчит.
-/obj/machinery/submarine_reactor_core/proc/pressure_alarm_followup()
-	if(QDELETED(src) || alarm_mute_level || alarm_level < 2)
+/// Вторая нота двойного сигнала первой ступени, если тревога ещё держится и не заглушена.
+/obj/machinery/submarine_reactor_core/proc/warn_alarm_second()
+	if(QDELETED(src) || alarm_mute_level || alarm_level != 1)
 		return
-	sound_alarm(NS_SND_ALARM_PRESSURE, 75)
+	sound_alarm(NS_SND_ALARM_WARN, 60)
+
+/// Текст на пультах, когда включается сирена по температуре и давлению (сама сирена идёт петлёй, см. update_alarm_loops).
+/obj/machinery/submarine_reactor_core/proc/nsr_audible_alarm_text()
+	for(var/obj/machinery/computer/submarine_reactor_console/C in GLOB.submarine_reactor_consoles)
+		if(QDELETED(C) || C.reactor_id != reactor_id)
+			continue
+		C.nsr_audible(SPAN_WARNING("\The [C] emits a warning tone."), SPAN_WARNING("[C] издаёт предупреждающий сигнал."))
+
+/// Включить или выключить непрерывную сирену по температуре и давлению на пультах этого реактора (по одному жетону на пульт).
+/// Если у реактора нет пультов, сирена звучит у ядра.
+/obj/machinery/submarine_reactor_core/proc/update_alarm_loops(on)
+	if(!on)
+		if(alarm_loops)
+			for(var/token in alarm_loops)
+				qdel(token)
+			alarm_loops = null
+		return
+	if(alarm_loops)
+		return
+	alarm_loops = list()
+	for(var/obj/machinery/computer/submarine_reactor_console/C in GLOB.submarine_reactor_consoles)
+		if(QDELETED(C) || C.reactor_id != reactor_id)
+			continue
+		alarm_loops += GLOB.sound_player.PlayLoopingSound(C, "nsr_alarm_\ref[C]", NS_SND_ALARM_PRESSURE, volume = NSR_ALARM_LOOP_VOLUME, range = 8, falloff = 3, prefer_mute = TRUE)
+	if(!length(alarm_loops))
+		alarm_loops += GLOB.sound_player.PlayLoopingSound(src, "nsr_alarm_\ref[src]", NS_SND_ALARM_PRESSURE, volume = NSR_ALARM_LOOP_VOLUME, range = 8, falloff = 3, prefer_mute = TRUE)
 
 /// Сигнал тревоги звучит на пультах БЩУ этого реактора, а не у самого реактора.
 /// Если у реактора нет ни одного пульта, сигнал звучит у ядра, чтобы авария не прошла молча.
@@ -1854,7 +1918,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		return TRUE
 	user.nsr_visible(SPAN_NOTICE("\The [user] starts welding the crack in \the [src]."), SPAN_NOTICE("[user] начинает заваривать трещину в [src]."))
 	playsound(src, NS_SND_WELD, 50, TRUE)
-	if(!do_after(user, NSR_LEAK_WELD_TIME, src) || !leaking)
+	if(!NSR_DO_AFTER(user, NSR_LEAK_WELD_TIME, src) || !leaking)
 		return TRUE
 	if(core_temperature > NSR_LEAK_REPAIR_TEMP || primary_pressure > NSR_LEAK_REPAIR_PRESSURE)
 		return TRUE
@@ -2287,7 +2351,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 			to_chat(user, SPAN_WARNING(nsr_trf(user, "You need [NSR_PUMP_REPAIR_WIRE] pieces of cable to rewind the motor.", "Для перемотки мотора нужно кабеля: [NSR_PUMP_REPAIR_WIRE] шт.")))
 			return TRUE
 		user.nsr_visible(SPAN_NOTICE("\The [user] starts rewinding the burnt motor of \the [src]."), SPAN_NOTICE("[user] начинает перематывать сгоревший мотор [src]."))
-		if(!do_after(user, 6 SECONDS, src) || !burnt_out || !coil.use(NSR_PUMP_REPAIR_WIRE))
+		if(!NSR_DO_AFTER(user, 6 SECONDS, src) || !burnt_out || !coil.use(NSR_PUMP_REPAIR_WIRE))
 			return TRUE
 		burnt_out = FALSE
 		heat = 0
@@ -2668,9 +2732,9 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	data["rods"] = round(R.rods_pos, 0.1)
 	var/list/rod_list = list()
 	for(var/i in 1 to NSR_ROD_COUNT)
-		rod_list += list(list("n" = i, "pos" = round(R.rod_pos[i], 0.1), "target" = R.rod_target[i], "moving" = abs(R.rod_pos[i] - R.rod_target[i]) >= 0.5, "locked" = R.scrammed, "wear" = round(R.rod_wear[i]), "wearCls" = R.rod_wear_class(i), "seized" = R.rod_seized(i), "mat" = R.rod_material_name(i)))
+		rod_list += list(list("n" = i, "pos" = round(R.rod_pos[i], 0.1), "target" = round(R.rod_target[i], 0.1), "moving" = abs(R.rod_pos[i] - R.rod_target[i]) >= 0.5, "locked" = R.scrammed, "wear" = round(R.rod_wear[i]), "wearCls" = R.rod_wear_class(i), "seized" = R.rod_seized(i), "mat" = R.rod_material_name(i)))
 	data["rodList"] = rod_list
-	data["rodsTarget"] = R.rods_target
+	data["rodsTarget"] = round(R.rods_target, 0.1)
 	data["rodsMoving"] = abs(R.rods_pos - R.rods_target) >= 0.5
 	data["feedwater"] = R.feedwater_valve
 	data["steamValve"] = R.steam_valve
@@ -2856,13 +2920,22 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	switch(action)
 		if("rods_move")
 			var/rods_amount = text2num(href_list["amount"])
-			if(!(rods_amount in list(-10, -1, 1, 10)))
+			// Ревизия 70: шаги теперь и дробные (0.1), поэтому не список, а диапазон.
+			if(!isnum(rods_amount) || rods_amount == 0 || abs(rods_amount) > 10)
 				return TOPIC_HANDLED
 			R.act_rods_move(user, rods_amount)
+		if("rods_set", "rod_set")
+			var/set_index = (action == "rod_set") ? text2num(href_list["rod"]) : 0
+			if(isnull(set_index) || set_index < 0 || set_index > NSR_ROD_COUNT || round(set_index) != set_index)
+				return TOPIC_HANDLED
+			var/set_value = input(user, nsr_tr("Rod target, % (decimals allowed, e.g. 64.2):", "Цель стержней, % (можно дробное, например 64.2):"), nsr_tr("Control rods", "Стержни СУЗ"), round(set_index ? R.rod_target[set_index] : R.rods_target, 0.1)) as null|num
+			if(isnull(set_value) || QDELETED(user) || user.incapacitated() || QDELETED(R))
+				return TOPIC_HANDLED
+			R.act_rods_set(user, set_index, set_value)
 		if("rod_move")
 			var/rod = text2num(href_list["rod"])
 			var/rod_amount = text2num(href_list["amount"])
-			if(isnull(rod) || !(rod_amount in list(-10, -1, 1, 10)))
+			if(isnull(rod) || !isnum(rod_amount) || rod_amount == 0 || abs(rod_amount) > 10)
 				return TOPIC_HANDLED
 			if(R.scrammed)
 				to_chat(user, SPAN_WARNING(nsr_tr("The control rods are locked by SCRAM. Reset it first.", "Стержни СУЗ заперты SCRAM. Сначала сбросьте его.")))

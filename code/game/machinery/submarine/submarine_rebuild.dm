@@ -201,7 +201,7 @@
 			return TRUE
 		user.nsr_visible(SPAN_NOTICE("\The [user] starts cutting the wrecked vessel out of \the [src]."), SPAN_NOTICE("[user] начинает вырезать разрушенный остов из [src]."))
 		playsound(src, NS_SND_WELD, 50, TRUE)
-		if(!do_after(user, NSR_REBUILD_CUT_TIME, src) || QDELETED(src) || !is_dead() || rebuild_cleared || rebuild_hazards_near())
+		if(!NSR_DO_AFTER(user, NSR_REBUILD_CUT_TIME, src) || QDELETED(src) || !is_dead() || rebuild_cleared || rebuild_hazards_near())
 			return TRUE
 		rebuild_cut_out(user)
 		return TRUE
@@ -216,7 +216,7 @@
 		return TRUE
 	user.nsr_visible(SPAN_NOTICE("\The [user] starts welding the new vessel of \the [src] together."), SPAN_NOTICE("[user] начинает сваривать новый сосуд [src]."))
 	playsound(src, NS_SND_WELD, 50, TRUE)
-	if(!do_after(user, NSR_REBUILD_WELD_TIME, src) || QDELETED(src) || !is_dead() || rebuild_welded || rebuild_missing())
+	if(!NSR_DO_AFTER(user, NSR_REBUILD_WELD_TIME, src) || QDELETED(src) || !is_dead() || rebuild_welded || rebuild_missing())
 		return TRUE
 	rebuild_welded = TRUE
 	user.nsr_visible(SPAN_NOTICE("\The [user] welds the new vessel of \the [src] shut."), SPAN_NOTICE("[user] заваривает новый сосуд [src]."))
@@ -246,7 +246,7 @@
 		to_chat(user, SPAN_NOTICE(nsr_trf(user, "\The [src] already has all of that.", "Этого в [src] уже достаточно.")))
 		return TRUE
 	user.nsr_visible(SPAN_NOTICE("\The [user] starts laying \the [stack] into \the [src]."), SPAN_NOTICE("[user] начинает закладывать [stack] в [src]."))
-	if(!do_after(user, NSR_REBUILD_PART_TIME, src) || QDELETED(src) || !is_dead() || QDELETED(stack))
+	if(!NSR_DO_AFTER(user, NSR_REBUILD_PART_TIME, src) || QDELETED(src) || !is_dead() || QDELETED(stack))
 		return TRUE
 	var/amount = min(rebuild_need(kind), stack.get_amount())
 	if(amount <= 0 || !stack.use(amount))
@@ -260,7 +260,7 @@
 		to_chat(user, SPAN_NOTICE(nsr_trf(user, "\The [src] already has its pipe.", "Труба в [src] уже есть.")))
 		return TRUE
 	user.nsr_visible(SPAN_NOTICE("\The [user] starts fitting a pipe into \the [src]."), SPAN_NOTICE("[user] начинает вставлять трубу в [src]."))
-	if(!do_after(user, NSR_REBUILD_PART_TIME, src) || QDELETED(src) || !is_dead() || rebuild_pipe || !user.unEquip(tool, src))
+	if(!NSR_DO_AFTER(user, NSR_REBUILD_PART_TIME, src) || QDELETED(src) || !is_dead() || rebuild_pipe || !user.unEquip(tool, src))
 		return TRUE
 	qdel(tool)
 	rebuild_pipe = TRUE
@@ -283,7 +283,7 @@
 	if(length(rebuild_rods) >= NSR_ROD_COUNT)
 		return TRUE
 	user.nsr_visible(SPAN_NOTICE("\The [user] starts installing a control rod drive of \the [src]."), SPAN_NOTICE("[user] начинает ставить привод стержня СУЗ в [src]."))
-	if(!do_after(user, NSR_REBUILD_PART_TIME, src) || QDELETED(src) || !is_dead() || QDELETED(rod) || length(rebuild_rods) >= NSR_ROD_COUNT || !user.unEquip(rod, src))
+	if(!NSR_DO_AFTER(user, NSR_REBUILD_PART_TIME, src) || QDELETED(src) || !is_dead() || QDELETED(rod) || length(rebuild_rods) >= NSR_ROD_COUNT || !user.unEquip(rod, src))
 		return TRUE
 	if(!rebuild_rods)
 		rebuild_rods = list()
