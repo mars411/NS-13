@@ -131,7 +131,9 @@
 	darksight_range = 4
 	darksight_tint = DARKTINT_MODERATE
 
-	spawn_flags = SPECIES_CAN_JOIN | SPECIES_IS_WHITELISTED
+	// NS-13 (ревизия 71): скреллы отказались от программы NanoTrasen на Аква-Прим (декрет 402-B), поэтому в меню создания персонажа их нет.
+	// Вид остаётся для антагонистов-экотеррористов, его можно выдать только кодом или админом.
+	spawn_flags = SPECIES_IS_RESTRICTED
 	appearance_flags = SPECIES_APPEARANCE_HAS_HAIR_COLOR | SPECIES_APPEARANCE_HAS_STATIC_HAIR | SPECIES_APPEARANCE_HAS_LIPS | SPECIES_APPEARANCE_HAS_UNDERWEAR | SPECIES_APPEARANCE_HAS_SKIN_COLOR
 
 	flesh_color = "#8cd7a3"

@@ -1,5 +1,13 @@
 <p align="center"><img src=".github/ns13-banner-v3.png" alt="NS-13: Sub-Surface System // Baystation" width="100%"></p>
 
+## NS-13: Nanotrasen Submarine
+
+Глубоководный симулятор выживания на форке Baystation 12. Планета **Аква-Прим** это древний океан, где почти не осталось суши (уцелели лишь редкие скальные атоллы), а на дне NanoTrasen добывает гидротермальные конкреции с ураном, торием и цезием. Лодки класса **NS** штампуют конвейером, потому что прежние регулярно гибнут: номер NS-13 говорит сам за себя. В бездне гибнет хрупкая космическая электроника, поэтому на лодках стоят водо-водяной реактор, паровая турбина, свинцовые аккумуляторы и механические реле. Скреллы от этой программы отказались, а на борту действует правило «никто не придёт».
+
+Подробнее: [реактор и турбина](code/game/machinery/submarine/README.md). Документ дизайна (GDD) и лор ведёт автор проекта.
+
+---
+
 # Baystation
 [Website/Wiki](https://baystation.xyz) &nbsp; &nbsp; [Discord](https://baystation.xyz/discord) &nbsp; &nbsp; [DMDoc](https://dmdoc.baystation.xyz) &nbsp; &nbsp; [Code (here!)](https://baystation.xyz/github)
 
