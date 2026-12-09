@@ -1,4 +1,4 @@
-<p align="center"><img src=".github/ns13-banner-v2.png" alt="NS-13: Sub-Surface System // Baystation" width="100%"></p>
+<p align="center"><img src=".github/ns13-banner-v3.png" alt="NS-13: Sub-Surface System // Baystation" width="100%"></p>
 
 # Baystation
 [Website/Wiki](https://baystation.xyz) &nbsp; &nbsp; [Discord](https://baystation.xyz/discord) &nbsp; &nbsp; [DMDoc](https://dmdoc.baystation.xyz) &nbsp; &nbsp; [Code (here!)](https://baystation.xyz/github)
