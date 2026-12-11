@@ -705,6 +705,12 @@ var/global/list/nst_tab_alarms = list(
 		p += 360
 	return p
 
+/// Можно ли замкнуть автомат прямо сейчас без наказания: разница оборотов и фаза в допуске. Для лампы синхронизма на столе (ревизия 74).
+/obj/machinery/power/submarine_turbine_generator/proc/sync_ready()
+	if(breaker_closed || rpm <= 0)
+		return FALSE
+	return abs(rpm - grid_ref_rpm()) <= NST_SYNC_SLIP && abs(sync_phase_now()) <= NST_SYNC_PHASE
+
 /// Раз в такт: фиксирует фазу на этот момент и запоминает разницу оборотов с сетью.
 /obj/machinery/power/submarine_turbine_generator/proc/update_sync(rpm_now)
 	sync_phase = sync_phase_now()

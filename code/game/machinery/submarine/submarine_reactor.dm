@@ -1540,7 +1540,10 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		if(makeup_pump.auto)
 			makeup_pump.run_auto(level_raw, dt)
 			makeup_pump.update_flow()
-		primary_inventory += (makeup_pump.flow / 100) * NSR_MAKEUP_RATE * dt
+		// Ревизия 74: воду берём из технического бака (или сливаем в него); бак не даёт больше, чем в нём есть
+		var/makeup_want = (makeup_pump.flow / 100) * NSR_MAKEUP_RATE * dt
+		makeup_want = clamp(makeup_want, -primary_inventory, 150 - primary_inventory)
+		primary_inventory += makeup_pump.exchange_tank(makeup_want)
 	primary_inventory = clamp(primary_inventory, 0, 150)
 	primary_pressure = clamp(primary_pressure + pressure_change, 1, 400)
 
@@ -2819,10 +2822,28 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 			var/obj/machinery/submarine_makeup_pump/mk = R.makeup_pump
 			data["mkSetting"] = round(mk.setting)
 			data["mkState"] = nsr_ru(mk.get_state_text())
-			data["mkClass"] = (mk.get_state_text() == "NO POWER") ? "bad" : "good"
+			data["mkClass"] = (mk.get_state_text() == "NO POWER" || mk.get_state_text() == "TANK EMPTY") ? "bad" : "good"
 			data["mkAuto"] = mk.auto
 			data["mkAutoSet"] = mk.auto_set
 			data["mkAutoText"] = nsr_ru(mk.auto_text)
+			// Технический бак и забортный приёмник (ревизия 74)
+			var/obj/machinery/submarine_water_tank/wt = nsr_find_water_tank(mk.reactor_id)
+			data["hasTank"] = !!wt
+			if(wt)
+				var/tank_pct = round(wt.level_pct())
+				data["tankPct"] = tank_pct
+				data["tankClass"] = (tank_pct < NSR_TANK_CRIT) ? "bad" : ((tank_pct < NSR_TANK_WARN) ? "average" : "good")
+				var/obj/machinery/submarine_sea_intake/si
+				for(var/obj/machinery/submarine_sea_intake/I in GLOB.submarine_sea_intakes)
+					if(I.reactor_id == mk.reactor_id && !QDELETED(I))
+						si = I
+						break
+				data["hasIntake"] = !!si
+				if(si)
+					var/intake_state = si.get_state_text()
+					data["intakeState"] = nsr_ru(intake_state)
+					data["intakeClass"] = (intake_state == "FILLING" || intake_state == "TANK FULL") ? "good" : ((intake_state == "CLOSED") ? "average" : "bad")
+					data["filterClog"] = si.cartridge ? round(si.cartridge.clog) : 100
 		data["hasPrimaryPump"] = !!R.primary_pump
 		if(R.primary_pump)
 			var/obj/machinery/submarine_primary_pump/pp = R.primary_pump

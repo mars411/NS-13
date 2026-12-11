@@ -77,6 +77,14 @@ var/global/list/nsr_ru_table = list(
 	"CLOSED" = "ЗАКРЫТ",
 	"MAKING UP" = "ПОДПИТКА",
 	"DRAINING" = "СЛИВ",
+	// Бак воды и забортный приёмник (ревизия 74)
+	"TANK EMPTY" = "БАК ПУСТ",
+	"INTAKE DAMAGED" = "ПРИЁМНИК ПОВРЕЖДЁН",
+	"NO FILTER" = "НЕТ ФИЛЬТРА",
+	"FILTER CLOGGED" = "ФИЛЬТР ЗАСОРЕН",
+	"NO TANK" = "НЕТ БАКА",
+	"TANK FULL" = "БАК ПОЛОН",
+	"FILLING" = "НАБОР ВОДЫ",
 	// Парогенераторы
 	"RUPTURED" = "РАЗРЫВ",
 	"NO STEAM PORT" = "НЕТ ПАРОВОГО ВЫХОДА",

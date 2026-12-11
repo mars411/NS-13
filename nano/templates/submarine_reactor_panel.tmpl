@@ -422,6 +422,9 @@
 		{{:helper.link(data.pzrBlock ? 'Отсечной клапан: ЗАКРЫТ' : 'Отсечной клапан: открыт', null, {'action' : 'pzr_block'}, null, data.pzrBlock ? 'selected' : null)}}
 	</div>
 {{/if}}
+{{if data.twoCircuit && data.hasTank}}
+<div class="nsrRow"><div class="nsrCap">Бак воды</div>		<span class='{{:data.tankClass}}'><b>{{:data.tankPct}} %</b></span>{{if data.hasIntake}}, забортный приёмник: <span class='{{:data.intakeClass}}'><b>{{:data.intakeState}}</b></span>, фильтр засорён на {{:data.filterClog}} %{{/if}}</div>
+{{/if}}
 {{if data.twoCircuit && data.hasMakeup}}
 <div class="nsrRow"><div class="nsrCap">Насос подпитки</div>		<span class='{{:data.mkClass}}'><b>{{:data.mkState}}</b></span>, задано {{:data.mkSetting}} % (минус значит слив)
 		<div style="clear: both; padding-top: 4px;">

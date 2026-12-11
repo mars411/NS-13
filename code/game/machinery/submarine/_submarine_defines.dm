@@ -284,6 +284,24 @@
 #define NS_CONSOLE_FAULT_TIME     (25 SECONDS) // ревизия 73: сколько после взрыва реактора или секции турбины пульты горят красным (сбой)
 #define NSR_CORIUM_BURN_TIME      60          // через сколько секунд горячий кориум прожигает пол на палубу ниже (ревизия 73, решение автора: не глубже одной палубы; работает, только если ниже есть палуба)
 #define NSR_CORIUM_BURN           15          // ожог каждой ноге, когда ступаешь на горячий кориум
+
+// Ревизия 74: технический бак воды, забортный приёмник и фильтр (submarine_water.dm). Единица воды в баке это 1% номинального запаса первичного контура.
+#define NSR_TANK_MAX              200    // единиц воды в техническом баке
+#define NSR_TANK_START            150    // сколько воды в баке при старте
+#define NSR_TANK_WARN             30     // % бака: ниже этого строка на пульте жёлтая, ниже NSR_TANK_CRIT красная
+#define NSR_TANK_CRIT             10
+#define NSR_INTAKE_RATE           0.15   // единиц воды в секунду через чистый фильтр (насос подпитки на 100% берёт NSR_MAKEUP_RATE = 0.25)
+#define NSR_INTAKE_POWER          1500   // Вт, пока приёмник качает
+#define NSR_FILTER_CLOG_PER_UNIT  0.25   // % засорения фильтра на каждую единицу прокачанной воды: засоряется после 400 единиц
+#define NSR_FILTER_BACKWASH_CUT   50     // на сколько % продувка снимает засорение
+#define NSR_FILTER_RESIDUE        10     // % необратимого засорения, который каждая продувка добавляет фильтру
+#define NSR_BACKWASH_COST         8      // единиц воды из бака уходит на одну продувку
+#define NSR_BACKWASH_TIME         (8 SECONDS)
+#define NSR_FILTER_SWAP_TIME      (5 SECONDS)
+#define NSR_INTAKE_REPAIR_TIME    (10 SECONDS)
+#define NSR_INTAKE_LEAK_STEP      (4 SECONDS) // как часто повреждённый приёмник с открытым клапаном подливает забортную воду на пол
+#define NSR_INTAKE_LEAK_AMOUNT    30     // сколько воды за раз
+#define NSR_INTAKE_LEAK_DEPTH     FLUID_SHALLOW // выше этой глубины на клетке приёмника лужа уже не растёт
 #define NSR_CORIUM_WASTE          2           // кусков отходов из одной клетки шлака
 #define NSR_DIG_TIME              (5 SECONDS) // сколько лопатой убирать одну кучку
 #define NSR_WASTE_RADS            1.5         // излучение куска радиоактивных отходов (вне контейнера)

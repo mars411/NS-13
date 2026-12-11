@@ -422,6 +422,9 @@
 		{{:helper.link(data.pzrBlock ? 'Block valve: CLOSED' : 'Block valve: open', null, {'action' : 'pzr_block'}, null, data.pzrBlock ? 'selected' : null)}}
 	</div>
 {{/if}}
+{{if data.twoCircuit && data.hasTank}}
+<div class="nsrRow"><div class="nsrCap">Water tank</div>		<span class='{{:data.tankClass}}'><b>{{:data.tankPct}} %</b></span>{{if data.hasIntake}}, sea intake: <span class='{{:data.intakeClass}}'><b>{{:data.intakeState}}</b></span>, filter clogged {{:data.filterClog}} %{{/if}}</div>
+{{/if}}
 {{if data.twoCircuit && data.hasMakeup}}
 <div class="nsrRow"><div class="nsrCap">Makeup pump</div>		<span class='{{:data.mkClass}}'><b>{{:data.mkState}}</b></span>, set {{:data.mkSetting}} % (minus drains)
 		<div style="clear: both; padding-top: 4px;">

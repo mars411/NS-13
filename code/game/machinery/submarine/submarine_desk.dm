@@ -609,6 +609,16 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 /obj/structure/turbine_part/lamp/alarm/is_lit(obj/machinery/power/submarine_turbine_generator/G)
 	return G.annunciator.has_unacked()
 
+/// Янтарная: вал идёт в такт с сетью, разница оборотов и фаза в допуске, автомат можно замыкать (ревизия 74). При замкнутом автомате не горит.
+/obj/structure/turbine_part/lamp/sync
+	name = "SYNC OK lamp"
+	desc = "An amber lamp. Lit while the shaft keeps step with the grid: the speed difference and the phase are inside the limits, so the breaker can be closed now. Dark with the breaker closed."
+	ru_desc = "Янтарная лампа. Горит, пока вал идёт в такт с сетью: разница оборотов и фаза в допуске, автомат можно замыкать. При замкнутом автомате не горит."
+	lit_color = "amber"
+
+/obj/structure/turbine_part/lamp/sync/is_lit(obj/machinery/power/submarine_turbine_generator/G)
+	return G.sync_ready()
+
 /// Жёлтая: автоматическая защита отключена (обход, перерезанный провод).
 /obj/structure/turbine_part/lamp/protection
 	name = "PROTECTION OFF lamp"
@@ -799,6 +809,9 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 
 /obj/structure/turbine_part/lamp/alarm
 	ru_name = "Лампа: непринятая тревога"
+
+/obj/structure/turbine_part/lamp/sync
+	ru_name = "Лампа: синхронизм с сетью"
 
 /obj/structure/turbine_part/lamp/protection
 	ru_name = "Лампа: защита отключена"
