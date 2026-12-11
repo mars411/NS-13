@@ -1927,6 +1927,13 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	playsound(src, NS_SND_BUILT, 50, TRUE)
 	return TRUE
 
+/// Сбой пультов реактора после взрыва (ревизия 73, решение автора): окна и плитки краснеют на NS_CONSOLE_FAULT_TIME, на пультах низкий гудок.
+/obj/machinery/submarine_reactor_core/proc/console_fault()
+	annunciator.fault_until = world.time + NS_CONSOLE_FAULT_TIME
+	for(var/obj/machinery/computer/submarine_reactor_console/C in GLOB.submarine_reactor_consoles)
+		if(C.get_reactor() == src)
+			playsound(C, NS_SND_LOW_BUZZER, 60, FALSE, 7)
+
 /// Взрыв от давления. Рвёт сосуд и всё вокруг; радиус по энергии (blast_energy): горячий контур даёт эталонный NSR_RUPTURE_RANGE, пустой и холодный меньше.
 /// Батареи должны стоять дальше (вопрос карты).
 /obj/machinery/submarine_reactor_core/proc/rupture()
@@ -1944,6 +1951,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		here.assume_air(released)
 	SSradiation.radiate(src, NSR_RADS_RUPTURE)
 	explosion(here, blast_range)
+	console_fault()
 	// Ревизия 68: корпус в броне остаётся, вокруг него обломки (submarine_corium.dm).
 	schedule_aftermath(NSR_DEBRIS_COUNT, 0)
 
@@ -1965,6 +1973,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	var/turf/here = get_turf(src)
 	if(here)
 		explosion(here, blast_range)
+	console_fault()
 	// Ревизия 68: корпус остаётся, вокруг него кориум и обломки (submarine_corium.dm).
 	schedule_aftermath(NSR_DEBRIS_COUNT, NSR_CORIUM_TILES)
 
@@ -2673,6 +2682,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	data["alarmMuted"] = R.alarm_mute_level > 0
 	data["alarmUnacked"] = R.has_unacked_alarm()
 	data["alarmTiles"] = R.annunciator.ui_tiles()
+	data["fault"] = R.annunciator.fault_active()
 	data["damage"] = round(R.core_damage, 0.1)
 	data["damageClass"] = (R.core_damage >= NSR_DAMAGE_CRIT) ? "bad" : ((R.core_damage >= NSR_DAMAGE_WARN) ? "average" : "good")
 	data["leaking"] = R.leaking

@@ -561,6 +561,12 @@ var/global/list/nst_tab_alarms = list(
 	var/breaker_closed = FALSE
 	/// Сколько секунд обороты уже держатся в рабочем окне при включённом регуляторе (для автоподключения, ревизия 21).
 	var/auto_sync_timer = 0
+	/// Интегральная часть ПИ-регулятора, % хода заслонки (ревизия 73).
+	var/governor_integral = 0
+	/// Фаза вала относительно сети в градусах (-180..180, 0 это синфазно) на момент sync_phase_time; разница оборотов с сетью на этот момент (ревизия 73).
+	var/sync_phase = 0
+	var/sync_phase_time = 0
+	var/sync_slip = 0
 	/// TRUE, если стопорный клапан закрыт (сработал сам или по кнопке). Сбрасывается только вручную.
 	var/stop_tripped = FALSE
 	/// Мощность пара на валу за последний тик, Вт.
@@ -655,6 +661,11 @@ var/global/list/nst_tab_alarms = list(
 /obj/machinery/power/submarine_turbine_generator/proc/shaft_rpm()
 	return sqrt(2 * max(shaft_energy, 0) / NST_SHAFT_INERTIA) * NST_RPM_PER_RADS
 
+/// Множитель работы пара от оборотов (ревизия 73): работа струи по лопаткам идёт как 4x(1-x), x = обороты / NST_VR_RUN. На рабочих оборотах он около 1.
+/proc/nst_speed_factor(rpm_now)
+	var/x = clamp(rpm_now / NST_VR_RUN, 0, 1)
+	return max(NST_VR_FLOOR, 4 * x * (1 - x) / NST_VR_NORM)
+
 /// Сколько запросить у турбины для сети. Генератор следует за нагрузкой: отдаёт чуть больше, чем сеть брала в прошлый такт,
 /// а если сеть выбрала всё, что дают, поднимает подачу (так нагрузка, появившаяся с нуля, набирается за несколько тактов).
 /obj/machinery/power/submarine_turbine_generator/proc/grid_demand()
@@ -678,13 +689,46 @@ var/global/list/nst_tab_alarms = list(
 	if(reason == "OVERSPEED" || reason == "UNDERSPEED")
 		add_cycle()
 
-/// Пытается подключить генератор к сети. Только в рабочем окне оборотов и если под генератором есть сеть.
+/// Частота сети в оборотах вала (ревизия 73): номинал NST_RPM_RATED и медленное «плавание» вокруг него, чтобы фаза не стояла на месте.
+/obj/machinery/power/submarine_turbine_generator/proc/grid_ref_rpm()
+	return NST_RPM_RATED + NST_GRID_WANDER * sin(world.time / 10 / NST_GRID_WANDER_PERIOD * 360)
+
+/// Фаза вала относительно сети сейчас, градусы (-180..180, 0 это синфазно). Растёт со скоростью (вал минус сеть) * NST_SYNC_RATE.
+/obj/machinery/power/submarine_turbine_generator/proc/sync_phase_now()
+	if(breaker_closed)
+		return 0
+	var/elapsed = clamp((world.time - sync_phase_time) / 10, 0, 5)
+	var/p = sync_phase + sync_slip * NST_SYNC_RATE * elapsed
+	while(p > 180)
+		p -= 360
+	while(p <= -180)
+		p += 360
+	return p
+
+/// Раз в такт: фиксирует фазу на этот момент и запоминает разницу оборотов с сетью.
+/obj/machinery/power/submarine_turbine_generator/proc/update_sync(rpm_now)
+	sync_phase = sync_phase_now()
+	sync_slip = rpm_now - grid_ref_rpm()
+	sync_phase_time = world.time
+
+/// Автомат замкнули не в фазе: скачок тока выбивает его обратно, лопасти получают цикл нагрузки, а при большом сдвиге пробивает обмотки генератора.
+/obj/machinery/power/submarine_turbine_generator/proc/out_of_phase(mob/user, phase)
+	trip_reason = "OUT OF PHASE"
+	nsr_visible(SPAN_DANGER("The breaker slams shut out of phase and the current surge throws it open again!"), SPAN_DANGER("Автомат замыкается не в фазе, и скачок тока выбивает его обратно!"))
+	playsound(src, NS_SND_TRIP, 80, TRUE)
+	if(user)
+		to_chat(user, SPAN_WARNING(nsr_tr("The shaft was [round(phase)] degrees off the grid phase.", "Вал был сдвинут относительно фазы сети на [round(phase)] градусов.")))
+	add_cycle()
+	if(phase > NST_SYNC_BURN)
+		overload()
+
+/// Пытается подключить генератор к сети. Нужны: обороты вала рядом с сетью (NST_SYNC_SLIP), кабель под генератором и совпадение фазы (NST_SYNC_PHASE), иначе скачок тока.
 /// Может ли регулятор сам подключить генератор (ревизия 21): он включён и исправен, генератор цел, есть кабель, автомат не отключён вручную и не после
 /// поломки (потерянная лопасть, разрушенная секция), стопорный клапан не закрыт. После срабатывания по оборотам или по отсутствию сети подключает снова.
 /obj/machinery/power/submarine_turbine_generator/proc/auto_sync_ok()
 	if(!governor_on || !governor_ok || stop_tripped || breaker_closed || overloaded || !powernet)
 		return FALSE
-	return (trip_reason in list("", "UNDERSPEED", "OVERSPEED", "NO GRID"))
+	return (trip_reason in list("", "UNDERSPEED", "OVERSPEED", "NO GRID", "OUT OF PHASE"))
 
 /obj/machinery/power/submarine_turbine_generator/proc/try_close_breaker(mob/user)
 	if(breaker_closed)
@@ -693,13 +737,19 @@ var/global/list/nst_tab_alarms = list(
 		nsr_deny(user, nsr_tr("Cannot connect: the generator is burnt out. Needed: [repair_missing()].", "Нельзя подключить: генератор сгорел. Нужно: [repair_missing(TRUE)]."))
 		return FALSE
 	var/rpm_now = shaft_rpm()
-	if(rpm_now < NST_RPM_SYNC_LO || rpm_now > NST_RPM_SYNC_HI)
-		nsr_deny(user, nsr_tr("Cannot connect: the shaft must be within [NST_RPM_SYNC_LO]-[NST_RPM_SYNC_HI] rpm (now [round(rpm_now)]).", "Нельзя подключить: вал должен быть в пределах [NST_RPM_SYNC_LO]-[NST_RPM_SYNC_HI] об/мин (сейчас [round(rpm_now)])."))
+	var/grid_now = grid_ref_rpm()
+	if(abs(rpm_now - grid_now) > NST_SYNC_SLIP)
+		nsr_deny(user, nsr_tr("Cannot connect: the shaft ([round(rpm_now)] rpm) is out of step with the grid ([round(grid_now)] rpm). The difference must be under [NST_SYNC_SLIP] rpm.", "Нельзя подключить: вал ([round(rpm_now)] об/мин) не в такт с сетью ([round(grid_now)] об/мин). Разница должна быть меньше [NST_SYNC_SLIP] об/мин."))
 		return FALSE
 	if(!powernet)
 		nsr_deny(user, nsr_trf(user, "Cannot connect: there is no grid cable under the generator.", "Нельзя подключить: под генератором нет кабеля сети."))
 		return FALSE
+	var/phase_now = sync_phase_now()
+	if(abs(phase_now) > NST_SYNC_PHASE)
+		out_of_phase(user, abs(phase_now))
+		return FALSE
 	breaker_closed = TRUE
+	sync_phase = 0
 	trip_reason = ""
 	nsr_visible(SPAN_NOTICE("The generator breaker closes with a heavy clunk."), SPAN_NOTICE("Автомат генератора замыкается с тяжёлым щелчком."))
 	playsound(src, NS_SND_BREAKER, 40, TRUE)
@@ -737,6 +787,9 @@ var/global/list/nst_tab_alarms = list(
 			nsr_deny(user, nsr_tr("The governor has failed.", "Регулятор отказал."))
 		return
 	governor_on = !governor_on
+	if(governor_on)
+		// Включение без толчка: заслонка остаётся где была, интеграл подбирается под неё.
+		governor_integral = clamp(admission - NST_GOV_KP * (governor_set - shaft_rpm()) / 1000, -100, 100)
 
 /// Автомат генератора: разомкнуть, если замкнут, иначе попробовать замкнуть (условия синхронизации проверяет try_close_breaker).
 /obj/machinery/power/submarine_turbine_generator/proc/act_breaker_toggle(mob/user)
@@ -791,6 +844,7 @@ var/global/list/nst_tab_alarms = list(
 	stop_tripped = FALSE
 	stop_reason = ""
 	admission = 0
+	governor_integral = 0
 	nsr_visible(SPAN_NOTICE("The turbine stop valve is reset and the admission valve is closed."), SPAN_NOTICE("Стопорный клапан турбины сброшен, впускная заслонка закрыта."))
 	return TRUE
 
@@ -811,6 +865,13 @@ var/global/list/nst_tab_alarms = list(
 			weakest.wreck()
 	return handle_wrecks(broken_before, rows_before)
 
+/// Сбой пультов турбины после разрушения секции (ревизия 73, решение автора): окно и плитки краснеют на NS_CONSOLE_FAULT_TIME, на пультах низкий гудок.
+/obj/machinery/power/submarine_turbine_generator/proc/console_fault()
+	annunciator.fault_until = world.time + NS_CONSOLE_FAULT_TIME
+	for(var/obj/machinery/computer/submarine_turbine_console/C in GLOB.submarine_turbine_consoles)
+		if(C.get_unit() == src)
+			playsound(C, NS_SND_LOW_BUZZER, 60, FALSE, 7)
+
 /// Если с broken_before разрушились секции или с rows_before потеряны ряды лопастей: сорванные лопасти уносят часть энергии вала,
 /// автомат срабатывает от удара. Возвращает TRUE, если что-то случилось.
 /obj/machinery/power/submarine_turbine_generator/proc/handle_wrecks(broken_before, rows_before = 0)
@@ -825,6 +886,7 @@ var/global/list/nst_tab_alarms = list(
 			open_breaker("BLADE LOST")
 		. = TRUE
 	if(wrecked > 0)
+		console_fault()
 		var/was_closed = breaker_closed
 		shaft_energy *= NST_WRECK_ENERGY_KEEP ** wrecked
 		open_breaker("SECTION WRECKED")
@@ -956,24 +1018,39 @@ var/global/list/nst_tab_alarms = list(
 		find_parts()
 	var/rpm_now = shaft_rpm()
 
-	// Регулятор оборотов: медленный интегральный. Пока стопорный клапан закрыт, он стоит, чтобы заслонка не «накручивалась».
+	// Регулятор оборотов (ревизия 73): ПИ с ограничением скорости открытия. Пропорциональная часть не даёт перерегулирования, интегральная держит
+	// уставку под нагрузкой. Интеграл копится только пока заслонка не упёрлась в предел. Пока стопорный клапан закрыт, регулятор стоит.
+	// Автосинхронизация: рядом с номиналом регулятор сам следит за плавающей частотой сети и держит вал чуть быстрее неё.
 	if(governor_on && governor_ok && !stop_tripped)
-		admission = clamp(admission + NST_GOV_GAIN * (governor_set - rpm_now) / 1000 * dt, 0, 100)
+		var/gov_target = governor_set
+		if(auto_sync_ok() && abs(governor_set - NST_RPM_RATED) <= NST_AUTO_SYNC_CATCH)
+			gov_target = grid_ref_rpm() + NST_AUTO_SYNC_BIAS
+		var/gov_err = (gov_target - rpm_now) / 1000
+		var/gov_raw = NST_GOV_KP * gov_err + governor_integral
+		admission = min(admission + NST_GOV_OPEN_RATE * dt, clamp(gov_raw, 0, 100))
+		if((gov_raw > 0 && gov_raw < 100) || (gov_raw >= 100 && gov_err < 0) || (gov_raw <= 0 && gov_err > 0))
+			governor_integral = clamp(governor_integral + NST_GOV_KI * gov_err * dt, -100, 100)
 
 	// Пар идёт через секции по порядку; заслонка есть только у высокого давления.
 	var/work = 0
 	for(var/obj/machinery/atmospherics/binary/submarine_turbine_section/S in get_sections())
 		work += S.run_section(dt, S.stage == NST_STAGE_HP ? (stop_tripped ? 0 : admission / 100) : 1)
-	steam_power = work / dt
+	// Ревизия 73: на малых оборотах струя бьёт по лопаткам почти без пользы (отношение скоростей), пар раскручивает вал медленно и тем быстрее, чем он быстрее.
+	steam_power = work / dt * nst_speed_factor(rpm_now)
 
-	// Трение (парусность) растёт с кубом оборотов.
-	var/friction_power = NST_WINDAGE * (rpm_now / 1000) ** 3
+	// Трение: парусность растёт с кубом оборотов, подшипники и уплотнения линейно (ревизия 73: слабый пар вал уже не держит).
+	var/friction_power = NST_WINDAGE * (rpm_now / 1000) ** 3 + NST_BEARING * (rpm_now / 1000)
+	// Тормоз вала (ревизия 73): когда пара нет, автомат разомкнут и вал почти остановился, он гасит выбег.
+	if(!breaker_closed && rpm_now < NST_BRAKE_RPM && (stop_tripped || admission <= 0.5))
+		friction_power += NST_BRAKE_COEF * (rpm_now / 1000)
 
-	// Автоподключение (ревизия 21): пока регулятор включён, он же и синхронизирует генератор. Когда обороты NST_AUTO_SYNC_HOLD секунд держатся
-	// в рабочем окне, он сам включает автомат. Регулятор выключен: подключать вручную, как раньше.
-	if(auto_sync_ok() && rpm_now >= NST_RPM_SYNC_LO && rpm_now <= NST_RPM_SYNC_HI)
+	// Синхронизация (ревизия 73). Фаза вала относительно сети идёт со скоростью (разница оборотов) * NST_SYNC_RATE; замыкать автомат нужно, когда она у нуля.
+	// Автоподключение (ревизия 21): пока регулятор включён, он же и синхронизирует генератор. Когда вал NST_AUTO_SYNC_HOLD секунд держится рядом с сетью,
+	// он ждёт, пока фаза пройдёт через нуль, и сам включает автомат. Регулятор выключен: подключать вручную по синхроскопу.
+	update_sync(rpm_now)
+	if(auto_sync_ok() && abs(sync_slip) <= NST_AUTO_SYNC_SLIP)
 		auto_sync_timer += dt
-		if(auto_sync_timer >= NST_AUTO_SYNC_HOLD)
+		if(auto_sync_timer >= NST_AUTO_SYNC_HOLD && abs(sync_phase_now()) <= NST_AUTO_SYNC_PHASE)
 			auto_sync_timer = 0
 			try_close_breaker(null)
 	else
@@ -1260,6 +1337,7 @@ var/global/list/nst_tab_alarms = list(
 		return data
 	add_tab_data(user, G, data)
 	data["alarmTiles"] = G.annunciator.ui_tiles()
+	data["fault"] = G.annunciator.fault_active()
 	data["alarmUnacked"] = G.annunciator.has_unacked()
 	var/rpm_now = round(G.rpm)
 	data["rpm"] = rpm_now
@@ -1312,6 +1390,16 @@ var/global/list/nst_tab_alarms = list(
 	data["governorOk"] = G.governor_ok
 	data["governorSet"] = G.governor_set
 	data["breaker"] = G.breaker_closed
+	// Синхроскоп (ревизия 73): стрелка вверх это синфазно.
+	var/sync_p = G.sync_phase_now()
+	var/sync_s = G.rpm - G.grid_ref_rpm()
+	data["gridRpm"] = round(G.grid_ref_rpm())
+	data["syncSlip"] = round(sync_s, 1)
+	data["syncSlipMax"] = NST_SYNC_SLIP
+	data["syncPhase"] = round(sync_p)
+	data["syncAngle"] = round(sync_p)
+	data["syncSlipOk"] = abs(sync_s) <= NST_SYNC_SLIP
+	data["syncInPhase"] = (abs(sync_s) <= NST_SYNC_SLIP) && (abs(sync_p) <= NST_SYNC_PHASE)
 	data["autoSync"] = (G.governor_on && G.governor_ok)
 	data["tripReason"] = nsr_ru(G.trip_reason)
 	data["hasGrid"] = !!G.powernet
@@ -1421,7 +1509,7 @@ var/global/list/nst_tab_alarms = list(
 			G.act_governor_toggle(user)
 		if("gov_set")
 			var/gov_amount = text2num(href_list["amount"])
-			if(!(gov_amount in list(-NST_GOV_SET_STEP, NST_GOV_SET_STEP)))
+			if(!(gov_amount in list(-NST_GOV_SET_STEP, NST_GOV_SET_STEP, -NST_GOV_SET_MID, NST_GOV_SET_MID, -NST_GOV_SET_FINE, NST_GOV_SET_FINE)))
 				return TOPIC_HANDLED
 			G.act_gov_set(user, gov_amount)
 		if("breaker")

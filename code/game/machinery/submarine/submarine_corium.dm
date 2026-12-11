@@ -153,6 +153,8 @@
 	var/hot = TRUE
 	/// Сколько секунд осталось до застывания.
 	var/heat_left = NSR_CORIUM_COOL_TIME
+	/// TRUE, пока кориум ещё может прожечь пол. Кориум, который уже протёк вниз, пол внизу не прожигает (ревизия 73).
+	var/can_burn_through = TRUE
 
 /obj/decal/cleanable/submarine_hazard/corium/Process(wait)
 	..()
@@ -162,8 +164,30 @@
 	if(wait > 0)
 		dt = clamp(wait / 10, 0.5, 5)
 	heat_left -= dt
+	if(can_burn_through && NSR_CORIUM_COOL_TIME - heat_left >= NSR_CORIUM_BURN_TIME)
+		burn_through()
+		if(QDELETED(src))
+			return
 	if(heat_left <= 0)
 		harden()
+
+/// Прожиг пола (решение автора 10.12, ревизия 73): горячий кориум прожигает пол на одну палубу вниз и не глубже. Он не исчезает:
+/// остаётся внизу (там та же горячая лужа с тем, сколько ей осталось), но пол внизу уже не прожигает. Одна попытка. Если ниже нет палубы
+/// или клетка внизу занята, ничего не происходит. На карте сейчас одна палуба, поэтому пока это заложено, но не срабатывает.
+/obj/decal/cleanable/submarine_hazard/corium/proc/burn_through()
+	can_burn_through = FALSE
+	var/turf/T = get_turf(src)
+	if(!T || !HasBelow(T.z) || !istype(T, /turf/simulated/floor))
+		return
+	var/turf/below = GetBelow(T)
+	if(!below || !nsr_aftermath_spot(below))
+		return
+	var/obj/decal/cleanable/submarine_hazard/corium/lower = new(below)
+	lower.can_burn_through = FALSE
+	lower.heat_left = heat_left
+	nsr_visible(SPAN_DANGER("The molten mass burns through the floor and pours down to the deck below!"), SPAN_DANGER("Расплавленная масса прожигает пол и стекает на палубу ниже!"))
+	T.ChangeTurf(/turf/simulated/open)
+	qdel(src)
 
 /// Кориум застыл: перестаёт светиться и жечь, фонит слабее, теперь его можно сгребать.
 /obj/decal/cleanable/submarine_hazard/corium/proc/harden()

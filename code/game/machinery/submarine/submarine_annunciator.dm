@@ -18,6 +18,8 @@
 	var/list/ack = list()
 	/// id плитки, загоревшейся первой при последнем событии (null, когда всё погасло).
 	var/first_out
+	/// До какого времени пульт в сбое (ревизия 73, после взрыва реактора или секции турбины): все плитки красные и мигают, окно красное.
+	var/fault_until = 0
 
 /datum/ns_annunciator/New(list/label_list, list/ru_label_list)
 	..()
@@ -72,10 +74,14 @@
 		if(levels[id])
 			ack[id] = levels[id]
 
+/// Идёт ли сбой пульта.
+/datum/ns_annunciator/proc/fault_active()
+	return world.time < fault_until
+
 /// Плитки для шаблона NanoUI: подпись, уровень, мигает ли, первая ли.
 /datum/ns_annunciator/proc/ui_tiles()
 	var/list/tile_list = list()
 	for(var/id in labels)
-		var/lvl = levels[id] || 0
-		tile_list += list(list("label" = (ru_labels && nsr_is_ru()) ? ru_labels[id] : labels[id], "level" = lvl, "blink" = (lvl > 0 && lvl > (ack[id] || 0)), "first" = (first_out == id)))
+		var/lvl = fault_active() ? 2 : (levels[id] || 0)
+		tile_list += list(list("label" = (ru_labels && nsr_is_ru()) ? ru_labels[id] : labels[id], "level" = lvl, "blink" = (fault_active() || (lvl > 0 && lvl > (ack[id] || 0))), "first" = (first_out == id)))
 	return tile_list

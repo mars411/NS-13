@@ -8,6 +8,18 @@
 	{{:helper.link('Пересканировать связи', 'refresh', {'action' : 'rescan'})}}
 </div>
 {{else}}
+{{if data.fault}}
+<style>
+	* { color: #ff7070 !important; border-color: #c02020 !important; }
+	.barFill, .nsrT0, .nsrT1, .nsrT2, .nsrB_good, .nsrB_average, .nsrB_bad { background: #a01818 !important; }
+	.nsrCard, .nsrRow, .nsrHead, .nsrNode, .item, .notice { background: #3a0808 !important; }
+	h3 { border-bottom-color: #c02020 !important; }
+	.nsrFaultBar { animation: nsrfault 0.8s step-start infinite; -webkit-animation: nsrfault 0.8s step-start infinite; }
+	@keyframes nsrfault { 50% { opacity: 0.25; } }
+	@-webkit-keyframes nsrfault { 50% { opacity: 0.25; } }
+</style>
+<div class="nsrFaultBar" style="padding: 8px; margin: 0 0 8px 0; text-align: center; font-weight: bold; font-size: 14px; background: #6a0000; border: 2px solid #ff3030;">СБОЙ СИСТЕМЫ: связь с датчиками потеряна, показания недостоверны</div>
+{{/if}}
 <style>
 	.nsrTile { float: left; width: 31%; margin: 0 1% 5px 0; padding: 6px 2px; text-align: center; font-size: 11px; font-weight: bold; border: 1px solid #444444; height: 46px; box-sizing: border-box; overflow: hidden; }
 	.nsrT0 { background: #1b1b1b; color: #5c5c5c; }
@@ -160,6 +172,10 @@
 			{{:data.governorSet}} об/мин
 		</div>
 		{{:helper.link('-500', null, {'action' : 'gov_set', 'amount' : -500})}}
+		{{:helper.link('-50', null, {'action' : 'gov_set', 'amount' : -50})}}
+		{{:helper.link('-10', null, {'action' : 'gov_set', 'amount' : -10})}}
+		{{:helper.link('+10', null, {'action' : 'gov_set', 'amount' : 10})}}
+		{{:helper.link('+50', null, {'action' : 'gov_set', 'amount' : 50})}}
 		{{:helper.link('+500', null, {'action' : 'gov_set', 'amount' : 500})}}
 	</div>
 <div class="nsrRow"><div class="nsrCap">Впускной (регулирующий) клапан</div>		{{:helper.displayBar(data.effAdmission, 0, 100, 'good')}}
@@ -189,12 +205,38 @@
 				<span class='bad'>&nbsp;нет кабеля сети</span>
 			{{/if}}
 		{{/if}}
-		<div style="clear: both; color: #a0a0a0;">
-			{{if data.autoSync}}
-				Автосинхронизация: регулятор сам подключает генератор, когда вал продержится в рабочем окне 5 с. Выключатель, который вы разомкнули или который отключился из-за повреждения, сам не включается.
-			{{else}}
-				Автосинхронизация выключена вместе с регулятором: замыкайте выключатель вручную в рабочем окне.
-			{{/if}}
+		<div style="clear: both; padding-top: 6px;">
+			<svg width="120" height="120" viewBox="0 0 120 120" style="float: left; margin-right: 12px;">
+				<circle cx="60" cy="60" r="54" fill="#0c140c" stroke="#6a8a6a" stroke-width="2"/>
+				<path d="M 60 60 L 48.6 17.5 A 44 44 0 0 1 71.4 17.5 Z" fill="#1f7a1f" opacity="0.8"/>
+				<text x="60" y="14" text-anchor="middle" font-size="9" fill="#9fdf9f">0</text>
+				<text x="60" y="117" text-anchor="middle" font-size="9" fill="#a0a0a0">180</text>
+				<line x1="60" y1="60" x2="60" y2="20" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" transform="rotate({{:data.syncAngle}} 60 60)"/>
+				<circle cx="60" cy="60" r="4" fill="#ffffff"/>
+			</svg>
+			<div>
+				<b>Синхроскоп.</b> Сеть {{:data.gridRpm}} об/мин, вал {{:data.rpm}} об/мин, разница {{:data.syncSlip}} (можно не больше {{:data.syncSlipMax}}). Фаза {{:data.syncPhase}}&deg;.
+				{{if data.breaker}}
+					<span class='good'>Генератор в сети.</span>
+				{{else}}
+					{{if data.syncInPhase}}
+						<span class='good'><b>Синхронизм: можно замыкать.</b></span>
+					{{else}}
+						{{if data.syncSlipOk}}
+							<span class='average'>Обороты близки: ждите, пока стрелка встанет в зелёный сектор (15&deg; в обе стороны от верха), и замыкайте.</span>
+						{{else}}
+							<span class='bad'>Обороты не совпадают с сетью: подгоните вал (уставка регулятора или заслонка). Сеть слегка плавает, подстраивайтесь.</span>
+						{{/if}}
+					{{/if}}
+				{{/if}}
+			</div>
+			<div style="color: #a0a0a0;">
+				{{if data.autoSync}}
+					Автосинхронизация: регулятор сам следит за сетью (если уставка около 7500), ждёт, пока вал продержится рядом с ней 10 с, и замыкает выключатель, когда стрелка проходит верх. Обычно это занимает пару минут. Выключатель, который вы разомкнули или который отключился из-за повреждения, сам не включается.
+				{{else}}
+					Автосинхронизация выключена вместе с регулятором: ловите стрелку сами. Замкнуть не в фазе нельзя безнаказанно: выключатель выбьет скачком тока, а при сдвиге больше 120&deg; пробьёт обмотки генератора.
+				{{/if}}
+			</div>
 		</div>
 	</div>
 <div class="nsrRow"><div class="nsrCap">Защита турбины</div>		{{if data.protBypass}}

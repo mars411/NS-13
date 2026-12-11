@@ -97,6 +97,7 @@ var/global/list/nsr_ru_table = list(
 	"UNDERSPEED" = "НЕДОБОР ОБОРОТОВ",
 	"OVERSPEED" = "РАЗГОН",
 	"NO GRID" = "НЕТ СЕТИ",
+	"OUT OF PHASE" = "НЕ В ФАЗЕ",
 	"BLADE LOST" = "ПОТЕРЯНА ЛОПАСТЬ",
 	"SECTION WRECKED" = "СЕКЦИЯ РАЗРУШЕНА",
 	"WRECKED" = "РАЗРУШЕНА",
