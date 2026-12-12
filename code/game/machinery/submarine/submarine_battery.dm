@@ -1,14 +1,21 @@
 /*
-	АККУМУЛЯТОРНЫЕ БАТАРЕИ ЛОДКИ (ревизия 51)
+	МАССИВ СВИНЦОВЫХ БАТАРЕЙ (ревизия 51, переделан в ревизии 75)
 
-	В ГДД (5.1) энергию лодки запасают свинцовые батареи, а щитки помещений берут ток из сети. Батарея это стоковый
-	накопитель (/obj/machinery/power/smes/buildable/preset) с ёмкостью и токами из _submarine_defines.dm: логику заряда,
-	разряда, окно и терминалы мы не переписываем. Включена на заряд и на разряд, заряжается от избытка генератора и отдаёт
-	ток последней, когда генераторов не хватает (так в стоке работает накопитель на одной сети с источниками). Токи и
-	автоматы игрок меняет в окне накопителя, как у обычного накопителя.
+	Энергию лодки запасают свинцовые аккумуляторы (GDD 5.1). Это массив: корпус на стоковом накопителе
+	(/obj/machinery/power/smes/buildable), у которого роль катушек играют **свинцовые элементы**
+	(/obj/item/stock_parts/smes_coil/submarine_lead_cell). Ёмкость и токи массива это сумма его элементов: NS_BATTERY_CELL_CAPACITY
+	и NS_BATTERY_CELL_IO на элемент, до NS_BATTERY_CELLS_MAX элементов. Массив строится с нуля стоковым путём: каркас машины,
+	плата (/obj/item/stock_parts/circuitboard/submarine_battery_array), кабель и элементы; недостающие элементы дособирают в готовый
+	массив (панель открыть отвёрткой). Логику заряда, разряда, терминалы и окно мы не переписываем.
 
-	Терминал каждой батареи стоит на соседней клетке и смотрит на неё; кабель под самой батареей и кабель под терминалом
-	лежат на одной сети (магистраль палубы 3), так что генератор турбины видит зарядку батарей как часть нагрузки.
+	Реализм: зарядка идёт с потерями (КПД NS_BATTERY_EFF), поэтому круговой КПД массива около 85%: из сети берётся больше, чем
+	кладётся в элементы. Массив заряжается от избытка генератора и отдаёт ток последним, когда генераторов не хватает.
+	Ёмкость сильно уменьшена против ревизии 61 (там было 80 кВт*ч на восемь батарей, час хода): теперь два массива по три элемента
+	дают 12 кВт*ч, а на пусковой нагрузке 28 кВт примерно 13 минут при старте на половине заряда. Хода хватает, чтобы вывести реактор
+	на мощность, но не на всё плавание.
+
+	Терминал стоит на соседней клетке и смотрит на массив; кабель под массивом и под терминалом лежат на одной сети (магистраль
+	палубы 3), так что генератор турбины видит зарядку массива как часть нагрузки.
 
 	Ревизия 61: свой спрайт (icons/obj/machines/power/submarine_battery.dmi, те же состояния, что у стокового накопителя, поэтому
 	update_icon из стока работает без правок) и своё окно (nano/templates/submarine_battery_panel.tmpl и _en): заряд, зарядка и
@@ -16,48 +23,121 @@
 	output) работают как раньше; новые nsb_in и nsb_out сдвигают предел тока на кВт, nsb_lang переключает язык окна.
 */
 
-/obj/machinery/power/smes/buildable/preset/submarine_battery
-	name = "lead battery bank"
-	desc = "A rack of lead-acid cells in a sealed steel case: the submarine's energy reserve. The generator charges it, and it feeds the grid when the generator cannot keep up."
+/// Свинцовый элемент: заменяет катушку в массиве батарей (ревизия 75). Тяжёлый, ёмкий, токи скромные.
+/obj/item/stock_parts/smes_coil/submarine_lead_cell
+	name = "lead-acid cell bank"
+	desc = "A heavy sealed block of lead-acid cells. It stores a lot of energy for its size, but charges and discharges slowly. Cells go into a lead battery array."
+	// Временный спрайт: стоковая катушка, окрашенная в свинцово-серый. Заменить своим.
+	icon_state = "smes_coil_weak"
+	color = "#7d8794"
+	base_type = /obj/item/stock_parts/smes_coil/submarine_lead_cell
+	ChargeCapacity = NS_BATTERY_CELL_CAPACITY
+	IOCapacity = NS_BATTERY_CELL_IO
+
+/obj/item/stock_parts/smes_coil/submarine_lead_cell/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Тяжёлый герметичный блок свинцовых аккумуляторов. Хранит много энергии для своего размера, но заряжается и отдаёт ток неспешно. Элементы ставят в массив свинцовых батарей.")
+
+/// Плата массива свинцовых батарей: из каркаса, платы, элементов и кабеля строится массив с нуля (ревизия 75).
+/obj/item/stock_parts/circuitboard/submarine_battery_array
+	name = "circuit board (lead battery array)"
+	build_path = /obj/machinery/power/smes/buildable/submarine_battery_array
+	board_type = "machine"
+	origin_tech = list(TECH_POWER = 3, TECH_ENGINEERING = 3)
+	req_components = list(/obj/item/stock_parts/smes_coil/submarine_lead_cell = 2, /obj/item/stack/cable_coil = 30)
+	additional_spawn_components = list(
+		/obj/item/stock_parts/console_screen = 1,
+		/obj/item/stock_parts/keyboard = 1
+	)
+
+/// Ящик для достройки массива: плата, каркас не нужен (его собирают из стали), четыре запасных элемента и кабель.
+/obj/structure/closet/crate/submarine_battery_parts
+	name = "battery parts crate"
+	desc = "A circuit board and spare lead cells for building or expanding a lead battery array."
+	closet_appearance = /singleton/closet_appearance/crate/plastic
+
+/obj/structure/closet/crate/submarine_battery_parts/WillContain()
+	return list(
+		/obj/item/stock_parts/circuitboard/submarine_battery_array = 1,
+		/obj/item/stock_parts/smes_coil/submarine_lead_cell = 4,
+		/obj/item/stack/cable_coil = 2
+	)
+
+/// Чертежи для станков (ревизия 75). Свинца как материала в игре ещё нет, поэтому элемент пока из стали и стекла.
+/datum/design/circuit/submarine_battery_array
+	name = "lead battery array"
+	desc = "Allows for the construction of circuit boards used to build a lead battery array."
+	id = "submarine_battery_array"
+	req_tech = list(TECH_POWER = 3, TECH_ENGINEERING = 3)
+	build_path = /obj/item/stock_parts/circuitboard/submarine_battery_array
+	sort_string = "JBABC"
+
+/datum/design/item/submarine_lead_cell
+	name = "lead-acid cell bank"
+	desc = "A heavy block of lead-acid cells for a lead battery array."
+	id = "submarine_lead_cell"
+	req_tech = list(TECH_POWER = 3, TECH_MATERIAL = 2)
+	materials = list(MATERIAL_STEEL = 4000, MATERIAL_GLASS = 500)
+	build_path = /obj/item/stock_parts/smes_coil/submarine_lead_cell
+	sort_string = "VAXAE"
+
+/obj/machinery/power/smes/buildable/submarine_battery_array
+	name = "lead battery array"
+	desc = "A rack of lead-acid cell banks in a sealed steel case: the submarine's energy reserve. The generator charges it, and it feeds the grid when the generator cannot keep up. Charging loses some energy as heat."
 	// Ревизия 53: окно и справка без «SMES» (окно берёт заголовок из ui_title, справка из machine_name и machine_desc).
-	ui_title = "Lead Battery Bank"
-	machine_name = "lead battery bank"
-	machine_desc = "A rack of lead-acid cells that stores the submarine's energy. It charges from the generator's surplus and feeds the grid when the generator cannot keep up; the charge and discharge rates are set in its window."
-	// Ревизия 61: свой спрайт (стоковый корпус перекрашен, индикаторы те же), состояния и их имена совпадают со стоковыми.
+	ui_title = "Lead Battery Array"
+	machine_name = "lead battery array"
+	machine_desc = "A rack of lead-acid cell banks that stores the submarine's energy. It charges from the generator's surplus and feeds the grid when the generator cannot keep up. Capacity and current limits come from the installed cells, and charging loses a share of the energy as heat."
+	// Ревизия 61: свой спрайт (стоковый корпус перекрашен, индикаторы те же), состояния и их имена совпадают со стоковым накопителем.
 	icon = 'icons/obj/machines/power/submarine_battery.dmi'
 	overlay_icon = 'icons/obj/machines/power/submarine_battery.dmi'
-	uncreated_component_parts = list(/obj/item/stock_parts/smes_coil/weak = 1)
-	_input_on = TRUE
-	_output_on = TRUE
+	base_type = /obj/machinery/power/smes/buildable/submarine_battery_array
+	maximum_component_parts = list(/obj/item/stock_parts/smes_coil = NS_BATTERY_CELLS_MAX, /obj/item/stock_parts = 15)
 
-/// Ёмкость и токи задаются нашими константами, а не катушкой: так число катушек не влияет на баланс.
-/obj/machinery/power/smes/buildable/preset/submarine_battery/RefreshParts()
-	. = ..()
-	capacity = NS_BATTERY_CAPACITY
-	input_level_max = NS_BATTERY_IO_MAX
-	output_level_max = NS_BATTERY_IO_MAX
-	input_level = clamp(input_level, 0, input_level_max)
-	output_level = clamp(output_level, 0, output_level_max)
-	charge = clamp(charge, 0, capacity)
+/// Зарядка с потерями (ревизия 75): в элементы ложится NS_BATTERY_EFF от взятого из сети, остальное уходит теплом.
+/obj/machinery/power/smes/buildable/submarine_battery_array/input_power(percentage)
+	var/to_input = clamp(target_load * (percentage / 100), 0, target_load)
+	input_available = 0
+	if(percentage == 100)
+		inputting = 2
+	else if(percentage)
+		inputting = 1
+	for(var/obj/item/stock_parts/power/terminal/term in power_components)
+		var/inputted = term.use_power_oneoff(src, to_input, power_channel)
+		add_charge(inputted * NS_BATTERY_EFF)
+		input_available += inputted
 
-/obj/machinery/power/smes/buildable/preset/submarine_battery/Initialize()
-	. = ..()
-	input_level = NS_BATTERY_INPUT
-	output_level = NS_BATTERY_OUTPUT
-	charge = capacity * NS_BATTERY_START
-	update_icon()
+/// Сколько свинцовых элементов стоит в массиве.
+/obj/machinery/power/smes/buildable/submarine_battery_array/proc/cell_count()
+	var/n = 0
+	for(var/obj/item/stock_parts/smes_coil/submarine_lead_cell/C in component_parts)
+		n++
+	return n
 
-/obj/machinery/power/smes/buildable/preset/submarine_battery/examine(mob/user, distance)
+/obj/machinery/power/smes/buildable/submarine_battery_array/examine(mob/user, distance)
 	. = ..()
 	if(distance > 3)
 		return
 	var/percent = capacity ? round(100 * charge / capacity) : 0
-	to_chat(user, SPAN_NOTICE(nsr_trf(user, "Charge: [percent]%.", "Заряд: [percent] %.")))
-	nsr_examine_ru(user, "Блок свинцовых аккумуляторов в герметичном стальном корпусе: запас энергии лодки. Генератор заряжает его, а когда генератору не хватает мощности, батарея отдаёт ток в сеть. Токи заряда и разряда меняются в окне накопителя.")
+	to_chat(user, SPAN_NOTICE(nsr_trf(user, "Charge: [percent]%, [cell_count()] of [NS_BATTERY_CELLS_MAX] cells installed.", "Заряд: [percent] %, установлено элементов: [cell_count()] из [NS_BATTERY_CELLS_MAX].")))
+	nsr_examine_ru(user, "Стойка блоков свинцовых аккумуляторов в герметичном стальном корпусе: запас энергии лодки. Генератор заряжает её, а когда генераторов не хватает, массив отдаёт ток в сеть. Ёмкость и предельные токи зависят от числа установленных элементов, зарядка идёт с потерями на нагрев.")
+
+/// Массив, расставленный на карте: три элемента, зарядка и отдача включены, заряд в начале раунда NS_BATTERY_START.
+/obj/machinery/power/smes/buildable/submarine_battery_array/mapped
+	uncreated_component_parts = list(/obj/item/stock_parts/smes_coil/submarine_lead_cell = NS_BATTERY_CELLS_START)
+
+/obj/machinery/power/smes/buildable/submarine_battery_array/mapped/Initialize()
+	. = ..()
+	input_attempt = TRUE
+	output_attempt = TRUE
+	input_level = clamp(NS_BATTERY_INPUT, 0, input_level_max)
+	output_level = clamp(NS_BATTERY_OUTPUT, 0, output_level_max)
+	charge = capacity * NS_BATTERY_START
+	update_icon()
 
 // ---------------------------------------------------------------- окно (ревизия 61)
 
-/obj/machinery/power/smes/buildable/preset/submarine_battery/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
+/obj/machinery/power/smes/buildable/submarine_battery_array/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
 	nsr_lang_for(user)
 	var/list/data = build_ui_data()
 	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
@@ -68,10 +148,13 @@
 		ui.set_auto_update(1)
 
 /// Данные окна: числа в кВт и кВт*ч, состояние и его цвет уже на языке игрока.
-/obj/machinery/power/smes/buildable/preset/submarine_battery/proc/build_ui_data()
+/obj/machinery/power/smes/buildable/submarine_battery_array/proc/build_ui_data()
 	var/list/data = list()
 	var/pct = Percentage()
 	data["nameTag"] = name_tag
+	data["cells"] = cell_count()
+	data["cellsMax"] = NS_BATTERY_CELLS_MAX
+	data["effPct"] = round(NS_BATTERY_EFF * 100)
 	data["pct"] = pct
 	data["pctClass"] = pct >= 50 ? "good" : (pct >= 20 ? "average" : "bad")
 	data["kwh"] = round(charge / 1000, 0.1)
@@ -115,7 +198,7 @@
 	data["stateClass"] = state_class
 	return data
 
-/obj/machinery/power/smes/buildable/preset/submarine_battery/Topic(href, href_list)
+/obj/machinery/power/smes/buildable/submarine_battery_array/Topic(href, href_list)
 	if(..())
 		return 1
 	nsr_lang_for(usr)

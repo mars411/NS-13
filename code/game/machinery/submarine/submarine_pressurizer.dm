@@ -53,8 +53,10 @@
 	var/uncovered = FALSE
 	/// Предохранительный клапан сейчас открыт.
 	var/relief_open = FALSE
-	/// Клапан залип открытым (виден только по тому, что он открыт при давлении ниже порога закрытия).
+	/// Клапан залип открытым (ревизия 75: на пульте пишет STUCK OPEN; лечится отсечным клапаном, см. update_relief).
 	var/relief_stuck = FALSE
+	/// Когда залипший клапан отпустит, если отсечной клапан так и стоит закрытым (0 значит, отсчёта нет).
+	var/relief_free_at = 0
 	/// Оператор открыл клапан вручную.
 	var/relief_manual = FALSE
 	/// Блок-клапан закрыт: клапан изолирован, вода и давление через него не уходят.
@@ -101,7 +103,17 @@
 /obj/machinery/submarine_pressurizer/proc/update_relief(pressure)
 	if(block_closed)
 		relief_open = FALSE
+		// Ревизия 75: залипший клапан отпускает, когда отсечной клапан простоял закрытым NSR_PZR_UNSTICK_TIME (седло промывается).
+		if(relief_stuck)
+			if(!relief_free_at)
+				relief_free_at = world.time + NSR_PZR_UNSTICK_TIME
+			else if(world.time >= relief_free_at)
+				relief_stuck = FALSE
+				relief_free_at = 0
+				playsound(src, NS_SND_RELIEF, 40, TRUE)
+				nsr_visible(SPAN_NOTICE("The relief valve of \the [src] frees itself with a clunk."), SPAN_NOTICE("Предохранительный клапан [src] отпускает с глухим щелчком."))
 		return FALSE
+	relief_free_at = 0
 	var/was_open = relief_open
 	if(relief_stuck || relief_manual)
 		relief_open = TRUE
@@ -110,9 +122,11 @@
 	else
 		relief_open = pressure >= NSR_PZR_RELIEF_OPEN
 	if(was_open && !relief_open && prob(NSR_PZR_RELIEF_STICK_PCT))
-		// Закрыться должен был, но залип. Никакой надписи нет: это видно по пульту.
+		// Закрыться должен был, но залип (ревизия 75: об этом теперь пишет и пульт, STUCK OPEN, и сам клапан).
 		relief_stuck = TRUE
 		relief_open = TRUE
+		playsound(src, NS_SND_RELIEF, 60, TRUE)
+		nsr_visible(SPAN_DANGER("The relief valve of \the [src] jams open!"), SPAN_DANGER("Предохранительный клапан [src] заклинило в открытом положении!"))
 	if(relief_open && !was_open)
 		playsound(src, NS_SND_RELIEF, 60, TRUE)
 		nsr_visible(SPAN_WARNING("The relief valve of \the [src] opens with a hiss."), SPAN_WARNING("Предохранительный клапан [src] открывается с шипением."))
@@ -145,6 +159,8 @@
 /obj/machinery/submarine_pressurizer/proc/get_relief_text()
 	if(block_closed)
 		return "ISOLATED"
+	if(relief_stuck && relief_open)
+		return "STUCK OPEN"
 	return relief_open ? "OPEN" : "CLOSED"
 
 /obj/machinery/submarine_pressurizer/examine(mob/user, distance)
@@ -152,7 +168,7 @@
 	nsr_examine_ru(user, "Высокий сосуд над контуром реактора. Паровая подушка внутри держит воду реактора под давлением, чтобы она не кипела: электронагреватели поднимают давление, душ из более холодной воды снижает его, а предохранительный клапан стравливает излишек.")
 	if(distance <= 3 && core && !QDELETED(core))
 		nsr_lang_for(user)
-		var/relief_ru = get_relief_text() == "OPEN" ? "открыт" : (get_relief_text() == "CLOSED" ? "закрыт" : "отсечён")
+		var/relief_ru = get_relief_text() == "OPEN" ? "открыт" : (get_relief_text() == "CLOSED" ? "закрыт" : (get_relief_text() == "STUCK OPEN" ? "залип открытым" : "отсечён"))
 		to_chat(user, nsr_tr("Its gauge shows [round(core.primary_pressure)] bar and [round(core.pzr_level())]% water. The relief valve is [lowertext(get_relief_text())].", "Манометр показывает [round(core.primary_pressure)] бар и [round(core.pzr_level())]% воды. Предохранительный клапан [relief_ru]."))
 
 // ----------------------------------------------------------------------------

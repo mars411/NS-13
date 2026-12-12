@@ -8,17 +8,8 @@
 	{{:helper.link('Rescan links', 'refresh', {'action' : 'rescan'})}}
 </div>
 {{else}}
-{{if data.fault}}
-<style>
-	* { color: #ff7070 !important; border-color: #c02020 !important; }
-	.barFill, .nsrT0, .nsrT1, .nsrT2, .nsrB_good, .nsrB_average, .nsrB_bad { background: #a01818 !important; }
-	.nsrCard, .nsrRow, .nsrHead, .nsrNode, .item, .notice { background: #3a0808 !important; }
-	h3 { border-bottom-color: #c02020 !important; }
-	.nsrFaultBar { animation: nsrfault 0.8s step-start infinite; -webkit-animation: nsrfault 0.8s step-start infinite; }
-	@keyframes nsrfault { 50% { opacity: 0.25; } }
-	@-webkit-keyframes nsrfault { 50% { opacity: 0.25; } }
-</style>
-<div class="nsrFaultBar" style="padding: 8px; margin: 0 0 8px 0; text-align: center; font-weight: bold; font-size: 14px; background: #6a0000; border: 2px solid #ff3030;">SYSTEM FAULT: sensor link lost, readings unreliable</div>
+{{if data.buzz}}
+<div class='average'>The console fault buzzer is sounding: acknowledge the alarms (the acknowledge button or a click on the beacon).</div>
 {{/if}}
 <style>
 	.nsrTile { float: left; width: 31%; margin: 0 1% 5px 0; padding: 6px 2px; text-align: center; font-size: 11px; font-weight: bold; border: 1px solid #444444; height: 46px; box-sizing: border-box; overflow: hidden; }

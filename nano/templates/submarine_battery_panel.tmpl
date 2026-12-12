@@ -29,7 +29,7 @@
 </style>
 <div class="nsrHead">
 	<div class="nsrHeadTop">
-		<span class="nsrName">СВИНЦОВАЯ БАТАРЕЯ{{if data.nameTag}} {{:data.nameTag}}{{/if}}</span>
+		<span class="nsrName">СВИНЦОВЫЙ МАССИВ БАТАРЕЙ{{if data.nameTag}} {{:data.nameTag}}{{/if}}</span>
 		<span class="nsrBadge nsrB_{{:data.stateClass}}">{{:data.stateText}}</span>
 	</div>
 	<div class="nsrHeadBtn">{{:helper.link('English', 'globe', {'nsb_lang' : 1})}}</div>
@@ -40,6 +40,7 @@
 </div>
 {{/if}}
 <div class="nsrGrid">
+<div class="nsrInfo">Элементов: {{:data.cells}} из {{:data.cellsMax}}. Зарядка идёт с потерями на нагрев: в элементы ложится {{:data.effPct}} % взятого из сети.</div>
 	<div class="nsrCard nsrCardA nsrWide">
 		<div class="nsrCap">ЗАРЯД</div>
 		<div class="nsrVal nsrV_{{:data.pctClass}}">{{:data.pct}} <span class="nsrUnitTxt">% ({{:data.kwh}} из {{:data.kwhMax}} кВт&middot;ч)</span></div>

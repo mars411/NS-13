@@ -28,7 +28,7 @@ var/global/list/nsr_ru_table = list(
 	"CRITICAL" = "КРИТИЧНО",
 	"WARNING" = "ПРЕДУПРЕЖДЕНИЕ",
 	"AUTO SCRAM" = "АВТО-SCRAM",
-	"OVERDRIVE" = "ФОРСАЖ",
+	"ACCELERATOR" = "УСКОРИТЕЛЬ",
 	"OFFLINE" = "ОСТАНОВЛЕН",
 	"NOMINAL" = "НОРМА",
 	// Причины SCRAM и условия защиты
@@ -73,6 +73,7 @@ var/global/list/nsr_ru_table = list(
 	"OFF" = "ВЫКЛ",
 	"HEATING" = "НАГРЕВ",
 	"ISOLATED" = "ОТСЕЧЁН",
+	"STUCK OPEN" = "ЗАЛИП ОТКРЫТЫМ",
 	"OPEN" = "ОТКРЫТ",
 	"CLOSED" = "ЗАКРЫТ",
 	"MAKING UP" = "ПОДПИТКА",

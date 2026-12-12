@@ -96,6 +96,9 @@ var/global/list/nsr_tab_alarms = list(
 	"steam" = list("steam", "water", "sg", "valve")
 )
 
+/// Действия окна пульта, которые теряются вместе с сосудом реактора (ревизия 75). Остальное (насосы, компенсатор, подпитка, парогенераторы, подтверждение тревог) работает, пока цело.
+var/global/list/nsr_vessel_actions = list("rods_move", "rods_set", "rod_set", "rod_move", "boost_toggle", "rods_auto", "rods_auto_set", "rps_toggle", "feed_up", "feed_down", "steam_up", "steam_down", "scram", "reset")
+
 var/global/list/nsr_alarm_labels = list(
 	"temp" = "CORE TEMP",
 	"steam" = "SECONDARY PRESS HIGH",
@@ -357,6 +360,8 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	var/alarm_mute_level = 0
 	/// Табло (ревизия 17, общий класс с ревизии 18): уровни плиток, подтверждения и «первопричина» нового события; ниже прошлое повреждение топлива.
 	var/datum/ns_annunciator/annunciator
+	/// Зацикленные гудки сбоя пультов (по одному на пульт), пока тревоги не подтвердили.
+	var/list/buzz_tokens = list()
 	var/alarm_last_damage = 0
 	/// Повреждение топлива, 0-100% (ревизия 16). Растёт, пока зона горячее NSR_DAMAGE_TEMP, и необратимо. При 100% зона плавится.
 	var/core_damage = 0
@@ -530,6 +535,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 
 /obj/machinery/submarine_reactor_core/Destroy()
 	GLOB.submarine_reactors -= src
+	fault_buzz_stop()
 	update_alarm_loops(FALSE)
 	for(var/obj/machinery/submarine_reactor_section/S in sections)
 		S.core = null
@@ -1182,11 +1188,11 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		var/why = boost_block_reason()
 		if(why)
 			if(user)
-				refuse(user, nsr_tr("Overdrive cannot be switched on: [lowertext(why)].", "Форсаж нельзя включить: [nsr_ru(why)]."))
+				refuse(user, nsr_tr("The neutron accelerator cannot be switched on: [lowertext(why)].", "Нейтронный ускоритель нельзя включить: [nsr_ru(why)]."))
 			return
 	boost = !boost
 	if(user)
-		to_chat(user, SPAN_NOTICE(nsr_tr("Overdrive [boost ? "on: more heat from the same rods, a smaller margin" : "off"].", "Форсаж [boost ? "включён: больше тепла от тех же стержней, меньше запас" : "выключен"].")))
+		to_chat(user, SPAN_NOTICE(nsr_tr("Neutron accelerator [boost ? "on: it fires neutron beams into the core, more heat from the same rods, a smaller margin" : "off"].", "Нейтронный ускоритель [boost ? "включён: стреляет пучками нейтронов в зону, больше тепла от тех же стержней, меньше запас" : "выключен"].")))
 
 /// Реактор работает или горячий: низкие пороги защиты действуют только тогда (иначе холодный реактор «нарушал» бы их всегда).
 /obj/machinery/submarine_reactor_core/proc/rps_active()
@@ -1666,6 +1672,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /// Подтвердить все горящие плитки (мигание прекращается) и заглушить сирену до ухудшения (кнопка на пульте).
 /obj/machinery/submarine_reactor_core/proc/acknowledge_alarms()
 	annunciator.acknowledge()
+	fault_buzz_stop()
 	if(alarm_level > 0)
 		alarm_mute_level = alarm_level
 
@@ -1676,14 +1683,14 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /// Кнопка «подтвердить и заглушить»: вернуть сирену, если она заглушена, иначе подтвердить горящие плитки. Зовут и окно пульта, и кнопка на столе (ревизия 38).
 /// Язык игрока уже выбран вызывающим.
 /obj/machinery/submarine_reactor_core/proc/act_alarm_mute(mob/user)
-	if(alarm_mute_level)
+	if(alarm_mute_level && !annunciator.fault_buzz)
 		alarm_mute_level = 0
 	else
 		act_alarm_ack(user)
 
 /// Только подтвердить горящие тревоги и заглушить сирену, не возвращая её. Зовут лампа тревоги на столе и настенный маяк (ревизия 42).
 /obj/machinery/submarine_reactor_core/proc/act_alarm_ack(mob/user)
-	if(alarm_level > 0 || has_unacked_alarm())
+	if(alarm_level > 0 || has_unacked_alarm() || annunciator.fault_buzz)
 		acknowledge_alarms()
 	else if(user)
 		to_chat(user, SPAN_NOTICE(nsr_tr("No alarm is lit.", "Ни одна тревога не горит.")))
@@ -1930,12 +1937,23 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	playsound(src, NS_SND_BUILT, 50, TRUE)
 	return TRUE
 
-/// Сбой пультов реактора после взрыва (ревизия 73, решение автора): окна и плитки краснеют на NS_CONSOLE_FAULT_TIME, на пультах низкий гудок.
+/// Сбой пультов реактора после взрыва (ревизия 73, переделано в ревизии 75 по решению автора): на пультах звучит низкий гудок (и на маяке), пока
+/// тревоги не подтвердят на пульте или нажатием на маяк. Окна и плитки не красятся и ничего не блокируют.
 /obj/machinery/submarine_reactor_core/proc/console_fault()
-	annunciator.fault_until = world.time + NS_CONSOLE_FAULT_TIME
+	if(annunciator.fault_buzz)
+		return
+	annunciator.fault_buzz = TRUE
 	for(var/obj/machinery/computer/submarine_reactor_console/C in GLOB.submarine_reactor_consoles)
 		if(C.get_reactor() == src)
-			playsound(C, NS_SND_LOW_BUZZER, 60, FALSE, 7)
+			buzz_tokens += GLOB.sound_player.PlayLoopingSound(C, "nsrbz_\ref[C]", NS_SND_LOW_BUZZER, volume = NS_FAULT_BUZZ_VOLUME, range = 7, falloff = 3, prefer_mute = TRUE)
+
+/// Гудок сбоя пультов: выключить.
+/obj/machinery/submarine_reactor_core/proc/fault_buzz_stop()
+	annunciator.fault_buzz = FALSE
+	for(var/datum/sound_token/T in buzz_tokens)
+		qdel(T)
+	buzz_tokens.Cut()
+
 
 /// Взрыв от давления. Рвёт сосуд и всё вокруг; радиус по энергии (blast_energy): горячий контур даёт эталонный NSR_RUPTURE_RANGE, пустой и холодный меньше.
 /// Батареи должны стоять дальше (вопрос карты).
@@ -1998,7 +2016,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	if(scrammed)
 		return rps_tripped ? "AUTO SCRAM" : "SCRAM"
 	if(boost_mult > 1.01)
-		return "OVERDRIVE"
+		return "ACCELERATOR"
 	if(rods_pos <= 0 && core_temperature < NSR_BOIL_TEMP)
 		return "OFFLINE"
 	return "NOMINAL"
@@ -2685,7 +2703,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	data["alarmMuted"] = R.alarm_mute_level > 0
 	data["alarmUnacked"] = R.has_unacked_alarm()
 	data["alarmTiles"] = R.annunciator.ui_tiles()
-	data["fault"] = R.annunciator.fault_active()
+	data["buzz"] = R.annunciator.fault_buzz
 	data["damage"] = round(R.core_damage, 0.1)
 	data["damageClass"] = (R.core_damage >= NSR_DAMAGE_CRIT) ? "bad" : ((R.core_damage >= NSR_DAMAGE_WARN) ? "average" : "good")
 	data["leaking"] = R.leaking
@@ -2814,6 +2832,8 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 			data["pzrRelief"] = nsr_ru(pz.get_relief_text())
 			data["pzrReliefClass"] = pz.relief_open ? "bad" : (pz.block_closed ? "average" : "good")
 			data["pzrReliefManual"] = pz.relief_manual
+			data["pzrReliefStuck"] = pz.relief_stuck
+			data["pzrUnstickSec"] = (pz.relief_stuck && pz.relief_free_at) ? max(0, round((pz.relief_free_at - world.time) / 10)) : 0
 			data["pzrBlock"] = pz.block_closed
 		data["primaryPressureClass"] = pressure_class
 		data["inventory"] = round(R.primary_inventory, 0.1)
@@ -2944,8 +2964,10 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	if(!R)
 		to_chat(user, SPAN_WARNING(nsr_tr("No link to a reactor unit.", "Нет связи с реактором.")))
 		return TOPIC_HANDLED
-	if(R.is_dead())
-		to_chat(user, SPAN_DANGER(nsr_tr("The reactor is beyond control.", "Реактор вышел из-под контроля.")))
+	// Ревизия 75 (решение автора): сломанным управлять нельзя, целым можно. Потерянный сосуд лишает стержней, SCRAM, автоматики и арматуры на нём,
+	// а насосы, компенсатор давления и подпитка, пока целы, слушаются пульта.
+	if(R.is_dead() && (action in nsr_vessel_actions))
+		to_chat(user, SPAN_WARNING(nsr_tr("The reactor vessel is lost: the rods, SCRAM and the valves on it cannot be worked. The pumps and the pressurizer that are still intact can.", "Сосуд реактора потерян: стержни, SCRAM и арматура на нём недоступны. Целые насосы и компенсатор давления управляются.")))
 		return TOPIC_REFRESH
 
 	switch(action)

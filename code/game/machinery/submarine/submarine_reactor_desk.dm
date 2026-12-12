@@ -43,6 +43,8 @@
 	var/ru_name = ""
 	/// К какой цепи вспомогательного стола относится орган (NSR_AUX_*), 0 если ни к какой. Оборванная или заклинившая цепь делает орган мёртвым.
 	var/circuit = 0
+	/// Относится ли орган к сосуду реактора (стержни, SCRAM, защита, ускоритель): потерянный сосуд делает его бесполезным. Остальные органы (насосы, компенсатор, подпитка) работают, пока цел их прибор.
+	var/vessel_bound = FALSE
 
 /obj/structure/reactor_part/Initialize()
 	. = ..()
@@ -153,8 +155,8 @@
 	if(!R)
 		to_chat(user, SPAN_WARNING(nsr_tr("The button does nothing: there is no link to a reactor.", "Кнопка ничего не делает: нет связи с реактором.")))
 		return
-	if(R.is_dead())
-		to_chat(user, SPAN_DANGER(nsr_tr("The reactor is beyond control.", "Реактор вышел из-под контроля.")))
+	if(R.is_dead() && vessel_bound)
+		to_chat(user, SPAN_DANGER(nsr_tr("The reactor vessel is lost: this control does nothing now.", "Сосуд реактора потерян: этот орган больше ничего не делает.")))
 		return
 	press(user, R)
 
@@ -174,6 +176,7 @@
 
 /// Сброс SCRAM (зелёная): сработает, когда ядро остыло и защита не держит.
 /obj/structure/reactor_part/button/reset
+	vessel_bound = TRUE
 	name = "RESET SCRAM button"
 	desc = "A green button. Resets the SCRAM once the core has cooled and the protection condition is gone."
 	ru_desc = "Зелёная кнопка. Сбрасывает SCRAM, когда ядро остыло и условие защиты ушло."
@@ -187,6 +190,7 @@
 
 /// SCRAM под защитной крышкой (красная). Первый клик поднимает крышку, второй жмёт кнопку, Alt-клик опускает крышку.
 /obj/structure/reactor_part/button/scram
+	vessel_bound = TRUE
 	name = "SCRAM button"
 	desc = "A big red button under a protective cover. Drops all the control rods into the core at once."
 	ru_desc = "Большая красная кнопка под защитной крышкой. Мгновенно сбрасывает все стержни СУЗ в активную зону."
@@ -235,6 +239,7 @@
 
 /// Кнопка сдвига всех стержней на amount процентов (ревизия 39). Работает как кнопки «-10», «-1», «+1», «+10» в окне пульта.
 /obj/structure/reactor_part/button/rods
+	vessel_bound = TRUE
 	name = "ROD button"
 	desc = "A button that moves all the control rods by a fixed step. Up raises the rods (more power), down lowers them."
 	ru_desc = "Кнопка сдвигает все стержни СУЗ на фиксированный шаг. Вверх поднимает стержни (больше мощности), вниз опускает."
@@ -400,8 +405,8 @@
 	if(!R)
 		to_chat(user, SPAN_WARNING(nsr_tr("The switch does nothing: there is no link to a reactor.", "Тумблер ничего не делает: нет связи с реактором.")))
 		return
-	if(R.is_dead())
-		to_chat(user, SPAN_DANGER(nsr_tr("The reactor is beyond control.", "Реактор вышел из-под контроля.")))
+	if(R.is_dead() && vessel_bound)
+		to_chat(user, SPAN_DANGER(nsr_tr("The reactor vessel is lost: this control does nothing now.", "Сосуд реактора потерян: этот орган больше ничего не делает.")))
 		return
 	flip(user, R)
 	refresh()
@@ -413,6 +418,7 @@
 
 /// Защита реактора: вверху включена (аварийный SCRAM по условиям).
 /obj/structure/reactor_part/toggle/protection
+	vessel_bound = TRUE
 	name = "REACTOR PROTECTION switch"
 	desc = "A toggle switch. Up means the reactor protection is armed: it drops the rods by itself when a limit is crossed."
 	ru_desc = "Тумблер. Вверху защита реактора включена: при выходе за предел она сама сбрасывает стержни."
@@ -425,6 +431,7 @@
 
 /// Автоматика стержней: вверху включена (держит заданную температуру ядра).
 /obj/structure/reactor_part/toggle/rods_auto
+	vessel_bound = TRUE
 	name = "ROD AUTOMATION switch"
 	desc = "A toggle switch. Up means the rod automation is on and moves the rods by itself. Switch it off to move the rods by hand."
 	ru_desc = "Тумблер. Вверху автоматика стержней включена и двигает стержни сама. Выключите её, чтобы двигать стержни вручную."
@@ -437,9 +444,10 @@
 
 /// Форсаж: вверху включён.
 /obj/structure/reactor_part/toggle/boost
-	name = "OVERDRIVE switch"
-	desc = "A toggle switch. Up means the overdrive is on: more heat from the same rods, a smaller margin. It cannot be switched on while the reactor is damaged or tripped."
-	ru_desc = "Тумблер. Вверху форсаж включён: больше тепла от тех же стержней, меньше запас. Нельзя включить при повреждённом или остановленном реакторе."
+	vessel_bound = TRUE
+	name = "NEUTRON ACCELERATOR switch"
+	desc = "A toggle switch with an NT stamp: Neutron Accelerator 3000. Up means the accelerator fires neutron beams into the core: more heat from the same rods, a smaller margin. It cannot be switched on while the reactor is damaged or tripped."
+	ru_desc = "Тумблер с клеймом НТ: Нейтронный ускоритель 3000. Вверху ускоритель стреляет пучками нейтронов в активную зону: больше тепла от тех же стержней, меньше запас. Нельзя включить при повреждённом или остановленном реакторе."
 
 /obj/structure/reactor_part/toggle/boost/is_on(obj/machinery/submarine_reactor_core/R)
 	return R.boost
@@ -617,6 +625,42 @@
 
 /obj/structure/reactor_part/lamp/rods_auto/is_lit(obj/machinery/submarine_reactor_core/R)
 	return R.auto_rods && R.automation_available()
+
+/// Лампа тревоги одной плитки табло (ревизия 75, просьба автора: все тревоги на физический пульт). Жёлтая при предупреждении, красная при аварии,
+/// мигает, пока тревогу не подтвердили. Нажатие подтверждает тревоги, как лампа непринятой тревоги. Плитка задаётся tile_id (ключ nsr_alarm_labels).
+/obj/structure/reactor_part/lamp/alarm/tile
+	name = "alarm lamp"
+	desc = "An annunciator lamp. Amber means a warning, red means an alarm; it blinks until the alarm is acknowledged. Click it to acknowledge the alarms."
+	ru_desc = "Лампа табло. Жёлтая означает предупреждение, красная аварию, мигает, пока тревогу не подтвердили. Нажмите на неё, чтобы подтвердить тревоги."
+	lit_color = "red"
+	/// Какая плитка табло реактора (ключ nsr_alarm_labels).
+	var/tile_id = ""
+
+/obj/structure/reactor_part/lamp/alarm/tile/Initialize()
+	. = ..()
+	var/label = nsr_alarm_labels[tile_id]
+	if(label)
+		name = "[label] lamp"
+		ru_name = "Лампа: [nsr_alarm_labels_ru[tile_id]]"
+
+/obj/structure/reactor_part/lamp/alarm/tile/is_lit(obj/machinery/submarine_reactor_core/R)
+	return (R.annunciator.levels[tile_id] || 0) > 0
+
+/obj/structure/reactor_part/lamp/alarm/tile/refresh()
+	var/obj/machinery/submarine_reactor_core/R = find_unit()
+	var/obj/structure/reactor_part/panel/P = find_panel()
+	var/new_state = "lamp_off"
+	if(P && P.lamp_cut)
+		new_state = "lamp_off"
+	else if(P && world.time < P.lamp_test_until)
+		new_state = "lamp_red"
+	else if(R)
+		var/lvl = R.annunciator.levels[tile_id] || 0
+		if(lvl)
+			var/blink = lvl > (R.annunciator.ack[tile_id] || 0)
+			new_state = (lvl >= 2) ? (blink ? "lamp_red_blink" : "lamp_red") : (blink ? "lamp_amber_blink" : "lamp_amber")
+	if(icon_state != new_state)
+		icon_state = new_state
 
 // ----------------------------------------------------------------------------
 // ДИСПЛЕЙ
@@ -882,7 +926,7 @@ GLOBAL_LIST_EMPTY(reactor_desk_panels)
 	ru_name = "Автоматика стержней"
 
 /obj/structure/reactor_part/toggle/boost
-	ru_name = "Форсаж"
+	ru_name = "Нейтронный ускоритель"
 	circuit = NSR_AUX_AUTO
 
 /obj/structure/reactor_part/toggle/feed_auto

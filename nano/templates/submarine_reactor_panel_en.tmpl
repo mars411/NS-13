@@ -8,17 +8,8 @@
 	{{:helper.link('Rescan links', 'refresh', {'action' : 'rescan'})}}
 </div>
 {{else}}
-{{if data.fault}}
-<style>
-	* { color: #ff7070 !important; border-color: #c02020 !important; }
-	.barFill, .nsrT0, .nsrT1, .nsrT2, .nsrB_good, .nsrB_average, .nsrB_bad { background: #a01818 !important; }
-	.nsrCard, .nsrRow, .nsrHead, .nsrNode, .item, .notice { background: #3a0808 !important; }
-	h3 { border-bottom-color: #c02020 !important; }
-	.nsrFaultBar { animation: nsrfault 0.8s step-start infinite; -webkit-animation: nsrfault 0.8s step-start infinite; }
-	@keyframes nsrfault { 50% { opacity: 0.25; } }
-	@-webkit-keyframes nsrfault { 50% { opacity: 0.25; } }
-</style>
-<div class="nsrFaultBar" style="padding: 8px; margin: 0 0 8px 0; text-align: center; font-weight: bold; font-size: 14px; background: #6a0000; border: 2px solid #ff3030;">SYSTEM FAULT: sensor link lost, readings unreliable</div>
+{{if data.buzz}}
+<div class='average'>The console fault buzzer is sounding: acknowledge the alarms (the acknowledge button or a click on the beacon).</div>
 {{/if}}
 <div class="nsrHead">
 	<div class="nsrHeadTop">
@@ -111,7 +102,7 @@
 {{/if}}
 {{if data.dead}}
 <div class='notice'>
-	<b>REACTOR LOST. NO CONTROL POSSIBLE.</b>
+	<b>REACTOR VESSEL LOST.</b> The rods, SCRAM, the rod automation, the protection and the valves on the vessel cannot be worked any more. The pumps, the pressurizer and the makeup, as long as they are intact, still answer the panel.
 </div>
 {{/if}}
 {{if !data.dead}}
@@ -244,7 +235,7 @@
 		<div class="nsrNote">Iodine {{:data.iodine}} %, rod travel lost to xenon: {{:data.xenonPenalty}} %. Xenon builds up after a shutdown or a power cut and burns out under power: a hot restart in the pit needs more rods.</div>
 	</div>
 </div>
-<h3>Automation, boost and protection</h3>
+<h3>Automation, neutron accelerator and protection</h3>
 {{if !data.dead}}
 {{if data.twoCircuit}}
 <div class="nsrRow"><div class="nsrCap">Rod automation</div>		{{if data.rodsAuto}}
@@ -264,7 +255,7 @@
 			{{:helper.link('+10', null, {'action' : 'rods_auto_set', 'amount' : 10}, (data.rodsAutoSet < data.rodsAutoMax) ? null : 'disabled')}}
 		</div>
 	</div>
-<div class="nsrRow"><div class="nsrCap">Overdrive</div>		{{if data.boost}}
+<div class="nsrRow"><div class="nsrCap">Neutron Accelerator 3000 (NT)</div>		{{if data.boost}}
 			<span class='average'><b>ON</b></span>, power x{{:data.boostMult}}
 		{{else}}
 			{{if data.boostMult > 1.01}}
@@ -273,7 +264,7 @@
 				<span class='good'><b>OFF</b></span>
 			{{/if}}
 		{{/if}}
-		<div style="clear: both; color: #a0a0a0;">+30 % heat from the same rods: more steam and electricity, but the margin to the limits shrinks, the radiation and the decay heat grow. Switches off by itself on SCRAM.</div>
+		<div style="clear: both; color: #a0a0a0;">Neutron beams fired into the core speed the reaction up: +30 % heat from the same rods, more steam and electricity, but the margin to the limits shrinks, the radiation and the decay heat grow. Switches off by itself on SCRAM.</div>
 		{{if data.boostBlock && !data.boost}}
 			<div class='average'>{{:data.boostBlock}}</div>
 		{{/if}}
@@ -367,7 +358,6 @@
 		{{/if}}
 	</div>
 <h3>Primary circuit controls</h3>
-{{if !data.dead}}
 {{if data.twoCircuit && data.hasPrimaryPump}}
 <div class="nsrRow"><div class="nsrCap">Main coolant pump</div>		{{:helper.displayBar(data.ppSpeed, 0, 100, 'good')}}
 		<div class="statusValue">
@@ -422,6 +412,9 @@
 		{{:helper.link(data.pzrBlock ? 'Block valve: CLOSED' : 'Block valve: open', null, {'action' : 'pzr_block'}, null, data.pzrBlock ? 'selected' : null)}}
 	</div>
 {{/if}}
+{{if data.pzrReliefStuck}}
+<div class="nsrAlert"><b>The relief valve is stuck open.</b> It will not close by itself and keeps bleeding water and pressure. Close the block valve and keep it closed for 15 seconds: the seat flushes and the valve frees itself.{{if data.pzrUnstickSec > 0}} {{:data.pzrUnstickSec}} s left.{{/if}}</div>
+{{/if}}
 {{if data.twoCircuit && data.hasTank}}
 <div class="nsrRow"><div class="nsrCap">Water tank</div>		<span class='{{:data.tankClass}}'><b>{{:data.tankPct}} %</b></span>{{if data.hasIntake}}, sea intake: <span class='{{:data.intakeClass}}'><b>{{:data.intakeState}}</b></span>, filter clogged {{:data.filterClog}} %{{/if}}</div>
 {{/if}}
@@ -454,7 +447,6 @@
 			</div>
 		</div>
 	</div>
-{{/if}}
 {{/if}}
 {{/if}}
 {{/if}}
@@ -519,7 +511,6 @@
 			<span class='average'>none, free water valve</span>
 		{{/if}}
 	</div>
-{{if !data.dead}}
 {{if data.hasPump}}
 <div class="nsrRow"><div class="nsrCap">Feedwater pump</div>		<svg width="150" height="125" viewBox="0 0 120 100">
 			<circle cx="60" cy="60" r="40" fill="none" stroke="#3a3a3a" stroke-width="9" stroke-dasharray="188.5 400" transform="rotate(135 60 60)"/>
@@ -599,7 +590,6 @@
 			{{:helper.link('Open +10', 'triangle-1-n', {'action' : 'feed_up'}, (data.feedwater < 100) ? null : 'disabled')}}
 		</div>
 	</div>
-{{/if}}
 {{/if}}
 {{/if}}
 {{/if}}

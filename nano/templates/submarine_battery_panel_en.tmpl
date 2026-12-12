@@ -29,7 +29,7 @@
 </style>
 <div class="nsrHead">
 	<div class="nsrHeadTop">
-		<span class="nsrName">LEAD BATTERY{{if data.nameTag}} {{:data.nameTag}}{{/if}}</span>
+		<span class="nsrName">LEAD BATTERY ARRAY{{if data.nameTag}} {{:data.nameTag}}{{/if}}</span>
 		<span class="nsrBadge nsrB_{{:data.stateClass}}">{{:data.stateText}}</span>
 	</div>
 	<div class="nsrHeadBtn">{{:helper.link('Русский', 'globe', {'nsb_lang' : 1})}}</div>
@@ -40,6 +40,7 @@
 </div>
 {{/if}}
 <div class="nsrGrid">
+<div class="nsrInfo">Cells: {{:data.cells}} of {{:data.cellsMax}}. Charging loses energy as heat: {{:data.effPct}}% of what is drawn from the grid goes into the cells.</div>
 	<div class="nsrCard nsrCardA nsrWide">
 		<div class="nsrCap">CHARGE</div>
 		<div class="nsrVal nsrV_{{:data.pctClass}}">{{:data.pct}} <span class="nsrUnitTxt">% ({{:data.kwh}} of {{:data.kwhMax}} kWh)</span></div>

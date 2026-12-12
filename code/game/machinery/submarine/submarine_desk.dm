@@ -609,6 +609,42 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 /obj/structure/turbine_part/lamp/alarm/is_lit(obj/machinery/power/submarine_turbine_generator/G)
 	return G.annunciator.has_unacked()
 
+/// Лампа тревоги одной плитки табло турбины (ревизия 75, просьба автора: все тревоги на физический пульт). Жёлтая при предупреждении, красная при аварии,
+/// мигает, пока тревогу не подтвердили. Нажатие подтверждает тревоги. Плитка задаётся tile_id (ключ nst_alarm_labels).
+/obj/structure/turbine_part/lamp/alarm/tile
+	name = "alarm lamp"
+	desc = "An annunciator lamp. Amber means a warning, red means an alarm; it blinks until the alarm is acknowledged. Click it to acknowledge the alarms."
+	ru_desc = "Лампа табло. Жёлтая означает предупреждение, красная аварию, мигает, пока тревогу не подтвердили. Нажмите на неё, чтобы подтвердить тревоги."
+	lit_color = "red"
+	/// Какая плитка табло турбины (ключ nst_alarm_labels).
+	var/tile_id = ""
+
+/obj/structure/turbine_part/lamp/alarm/tile/Initialize()
+	. = ..()
+	var/label = nst_alarm_labels[tile_id]
+	if(label)
+		name = "[label] lamp"
+		ru_name = "Лампа: [nst_alarm_labels_ru[tile_id]]"
+
+/obj/structure/turbine_part/lamp/alarm/tile/is_lit(obj/machinery/power/submarine_turbine_generator/G)
+	return (G.annunciator.levels[tile_id] || 0) > 0
+
+/obj/structure/turbine_part/lamp/alarm/tile/refresh()
+	var/obj/machinery/power/submarine_turbine_generator/G = find_unit()
+	var/obj/structure/turbine_part/panel/P = find_panel()
+	var/new_state = "lamp_off"
+	if(P && P.lamp_cut)
+		new_state = "lamp_off"
+	else if(P && world.time < P.lamp_test_until)
+		new_state = "lamp_red"
+	else if(G)
+		var/lvl = G.annunciator.levels[tile_id] || 0
+		if(lvl)
+			var/blink = lvl > (G.annunciator.ack[tile_id] || 0)
+			new_state = (lvl >= 2) ? (blink ? "lamp_red_blink" : "lamp_red") : (blink ? "lamp_amber_blink" : "lamp_amber")
+	if(icon_state != new_state)
+		icon_state = new_state
+
 /// Янтарная: вал идёт в такт с сетью, разница оборотов и фаза в допуске, автомат можно замыкать (ревизия 74). При замкнутом автомате не горит.
 /obj/structure/turbine_part/lamp/sync
 	name = "SYNC OK lamp"

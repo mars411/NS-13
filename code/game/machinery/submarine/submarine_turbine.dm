@@ -599,6 +599,8 @@ var/global/list/nst_tab_alarms = list(
 	var/snd_loop_time = 0
 	/// Табло тревог турбины (ревизия 18).
 	var/datum/ns_annunciator/annunciator
+	/// Зацикленные гудки сбоя пультов (по одному на пульт), пока тревоги не подтвердили.
+	var/list/buzz_tokens = list()
 	/// Причина, по которой закрылся стопорный клапан, для табло (ручная остановка не красная).
 	var/stop_reason = ""
 	/// TRUE, когда оператор обошёл защиту (ревизия 32): стопорный клапан не закрывается сам ни от разгона, ни от давления у конденсатора. Вручную закрыть можно всегда.
@@ -616,6 +618,7 @@ var/global/list/nst_tab_alarms = list(
 
 /obj/machinery/power/submarine_turbine_generator/Destroy()
 	QDEL_NULL(sound_token)
+	fault_buzz_stop()
 	GLOB.submarine_turbines -= src
 	hp = null
 	lp1 = null
@@ -824,8 +827,9 @@ var/global/list/nst_tab_alarms = list(
 
 /// Подтвердить тревоги табло. Зовут и окно пульта, и физическая кнопка на столе (ревизия 34). Язык игрока уже выбран вызывающим.
 /obj/machinery/power/submarine_turbine_generator/proc/act_ack(mob/user)
-	if(annunciator.has_unacked())
+	if(annunciator.has_unacked() || annunciator.fault_buzz)
 		annunciator.acknowledge()
+		fault_buzz_stop()
 	else if(user)
 		to_chat(user, SPAN_NOTICE(nsr_tr("No unacknowledged alarm.", "Неподтверждённых тревог нет.")))
 
@@ -871,12 +875,22 @@ var/global/list/nst_tab_alarms = list(
 			weakest.wreck()
 	return handle_wrecks(broken_before, rows_before)
 
-/// Сбой пультов турбины после разрушения секции (ревизия 73, решение автора): окно и плитки краснеют на NS_CONSOLE_FAULT_TIME, на пультах низкий гудок.
+/// Сбой пультов турбины после разрушения секции (ревизия 73, переделано в ревизии 75 по решению автора): на пультах звучит низкий гудок (и на маяке),
+/// пока тревоги не подтвердят на пульте или нажатием на маяк. Окно и плитки не красятся и ничего не блокируют.
 /obj/machinery/power/submarine_turbine_generator/proc/console_fault()
-	annunciator.fault_until = world.time + NS_CONSOLE_FAULT_TIME
+	if(annunciator.fault_buzz)
+		return
+	annunciator.fault_buzz = TRUE
 	for(var/obj/machinery/computer/submarine_turbine_console/C in GLOB.submarine_turbine_consoles)
 		if(C.get_unit() == src)
-			playsound(C, NS_SND_LOW_BUZZER, 60, FALSE, 7)
+			buzz_tokens += GLOB.sound_player.PlayLoopingSound(C, "nstbz_\ref[C]", NS_SND_LOW_BUZZER, volume = NS_FAULT_BUZZ_VOLUME, range = 7, falloff = 3, prefer_mute = TRUE)
+
+/// Гудок сбоя пультов: выключить.
+/obj/machinery/power/submarine_turbine_generator/proc/fault_buzz_stop()
+	annunciator.fault_buzz = FALSE
+	for(var/datum/sound_token/T in buzz_tokens)
+		qdel(T)
+	buzz_tokens.Cut()
 
 /// Если с broken_before разрушились секции или с rows_before потеряны ряды лопастей: сорванные лопасти уносят часть энергии вала,
 /// автомат срабатывает от удара. Возвращает TRUE, если что-то случилось.
@@ -1343,7 +1357,7 @@ var/global/list/nst_tab_alarms = list(
 		return data
 	add_tab_data(user, G, data)
 	data["alarmTiles"] = G.annunciator.ui_tiles()
-	data["fault"] = G.annunciator.fault_active()
+	data["buzz"] = G.annunciator.fault_buzz
 	data["alarmUnacked"] = G.annunciator.has_unacked()
 	var/rpm_now = round(G.rpm)
 	data["rpm"] = rpm_now
