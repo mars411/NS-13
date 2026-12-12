@@ -1241,12 +1241,14 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /obj/machinery/submarine_reactor_core/Process(wait)
 	if(melted)
 		update_alarm_loops(FALSE)
+		dead_step(wait)
 		// Ревизия 69: когда остов вырезан сваркой, расплав убран и ядро больше не фонит.
 		if(!rebuild_cleared)
 			SSradiation.radiate(src, NSR_RADS_MELTDOWN)
 		return
 	if(ruptured)
 		update_alarm_loops(FALSE)
+		dead_step(wait)
 		return
 
 	var/dt = 2
@@ -1279,6 +1281,20 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 
 	update_alarm()
 	emit_radiation()
+
+/// Ревизия 76: разрушенное или расплавленное ядро больше не считается моделью, но не замирает: пробитый контур сбрасывает давление, вода вытекает, остов остывает.
+/// Раньше давление и температура оставались на значениях взрыва, разорванные трубы текли вечно, их было нельзя заварить (слишком горячо и под давлением), и перестроить реактор не получалось.
+/obj/machinery/submarine_reactor_core/proc/dead_step(wait)
+	var/dt = 2
+	if(wait > 0)
+		dt = clamp(wait / 10, 0.5, 5)
+	primary_pressure = max(1, primary_pressure - (primary_pressure - 1) * NSR_DEAD_VENT_RATE * dt)
+	if(primary_pressure < 1.2)
+		primary_pressure = 1
+	primary_inventory = max(0, primary_inventory - NSR_DEAD_DRAIN * dt)
+	core_temperature = max(NSR_AMBIENT_TEMP, core_temperature - (core_temperature - NSR_AMBIENT_TEMP) * NSR_DEAD_COOL_RATE * dt)
+	if(core_temperature < NSR_AMBIENT_TEMP + 1)
+		core_temperature = NSR_AMBIENT_TEMP
 
 /// Двигает каждый стержень к его цели с конечной скоростью. При SCRAM скорость выше, но не бесконечная. Износ тормозит привод, а на пределе стержень
 /// заклинивает: вверх не идёт совсем, вниз идёт медленно. Ход тоже изнашивает привод.
@@ -2847,7 +2863,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 			data["mkAutoSet"] = mk.auto_set
 			data["mkAutoText"] = nsr_ru(mk.auto_text)
 			// Технический бак и забортный приёмник (ревизия 74)
-			var/obj/machinery/submarine_water_tank/wt = nsr_find_water_tank(mk.reactor_id)
+			var/obj/machinery/atmospherics/unary/tank/submarine_water_tank/wt = nsr_find_water_tank(mk.reactor_id)
 			data["hasTank"] = !!wt
 			if(wt)
 				var/tank_pct = round(wt.level_pct())

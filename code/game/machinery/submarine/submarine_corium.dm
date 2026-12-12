@@ -155,6 +155,9 @@
 	var/heat_left = NSR_CORIUM_COOL_TIME
 	/// TRUE, пока кориум ещё может прожечь пол. Кориум, который уже протёк вниз, пол внизу не прожигает (ревизия 73).
 	var/can_burn_through = TRUE
+	/// Сколько секунд кориум лежит горячим. Прожиг пола считает по нему, а не по heat_left: вода сокращает heat_left, но прожечь пол быстрее не заставляет (ревизия 76).
+	var/hot_age = 0
+	var/next_sizzle = 0
 
 /obj/decal/cleanable/submarine_hazard/corium/Process(wait)
 	..()
@@ -164,7 +167,14 @@
 	if(wait > 0)
 		dt = clamp(wait / 10, 0.5, 5)
 	heat_left -= dt
-	if(can_burn_through && NSR_CORIUM_COOL_TIME - heat_left >= NSR_CORIUM_BURN_TIME)
+	hot_age += dt
+	// Ревизия 76: пол залит водой, кориум остывает сам.
+	var/turf/here = get_turf(src)
+	if(here && here.get_fluid_depth() >= NSR_CORIUM_FLOOD_DEPTH)
+		cool_by_water(dt * NSR_CORIUM_FLOOD_RATE)
+		if(!hot)
+			return
+	if(can_burn_through && hot_age >= NSR_CORIUM_BURN_TIME)
 		burn_through()
 		if(QDELETED(src))
 			return
@@ -188,6 +198,39 @@
 	nsr_visible(SPAN_DANGER("The molten mass burns through the floor and pours down to the deck below!"), SPAN_DANGER("Расплавленная масса прожигает пол и стекает на палубу ниже!"))
 	T.ChangeTurf(/turf/simulated/open)
 	qdel(src)
+
+/// Вода на горячем кориуме (ревизия 76, просьба автора: остудить быстро водой из стакана и огнетушителем). Каждая единица воды сокращает время застывания на NSR_CORIUM_WATER_COOL секунд,
+/// вода вскипает в пар. Хватает воды, и кориум застывает сразу. Зовут: ёмкость с водой (use_tool ниже), струя огнетушителя и брызги (water touch_obj), залитый пол (Process).
+/obj/decal/cleanable/submarine_hazard/corium/proc/cool_by_water(amount)
+	if(!hot || amount <= 0)
+		return
+	heat_left -= amount * NSR_CORIUM_WATER_COOL
+	var/turf/T = get_turf(src)
+	if(T)
+		T.assume_gas(GAS_STEAM, amount * NSR_CORIUM_STEAM_MOLES, NSR_CORIUM_STEAM_TEMP)
+	if(world.time >= next_sizzle)
+		next_sizzle = world.time + 3 SECONDS
+		playsound(src, NS_SND_SIZZLE, 60, TRUE)
+	if(heat_left <= 0)
+		harden()
+		nsr_visible(SPAN_NOTICE("The water hisses and the molten corium crusts over into hard black slag."), SPAN_NOTICE("Вода шипит, и расплавленный кориум застывает твёрдым чёрным шлаком."))
+
+/// Ёмкость с водой (стакан, мензурка, ведро): вылить на горячий кориум.
+/obj/decal/cleanable/submarine_hazard/corium/use_tool(obj/item/tool, mob/living/user, list/click_params)
+	if(!hot || !istype(tool, /obj/item/reagent_containers) || !tool.reagents)
+		return ..()
+	if(!(tool.atom_flags & ATOM_FLAG_OPEN_CONTAINER))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [tool] is closed. Open it first.", "[tool] закрыта. Сначала откройте.")))
+		return TRUE
+	var/water = tool.reagents.get_reagent_amount(/datum/reagent/water)
+	if(water < 1)
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "There is no water in \the [tool].", "В [tool] нет воды.")))
+		return TRUE
+	var/take = min(water, NSR_CORIUM_POUR)
+	tool.reagents.remove_reagent(/datum/reagent/water, take)
+	user.nsr_visible(SPAN_WARNING("\The [user] pours water from \the [tool] over \the [src]."), SPAN_WARNING("[user] выливает воду из [tool] на [src]."), SPAN_NOTICE("You pour water from \the [tool] over \the [src]."), SPAN_NOTICE("Вы выливаете воду из [tool] на [src]."))
+	cool_by_water(take)
+	return TRUE
 
 /// Кориум застыл: перестаёт светиться и жечь, фонит слабее, теперь его можно сгребать.
 /obj/decal/cleanable/submarine_hazard/corium/proc/harden()

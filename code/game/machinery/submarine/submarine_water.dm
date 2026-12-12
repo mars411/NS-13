@@ -19,6 +19,10 @@
 	- Приёмник можно повредить: взрыв рядом (ex_act), а потом и левиафан (вызов damage_intake). Повреждённый приёмник не качает, а если клапан
 	  открыт, подливает забортную воду на пол. Клапан закрывают рукой; чинят сваркой, тоже при закрытом клапане.
 	- Бак и приёмник привязаны к реактору меткой reactor_id (как насос подпитки).
+	- Ревизия 76 (просьба автора: бак физичный, с настоящей водой, и трубы к машинам): бак это настоящий бак на водяной линии (atmos unary tank), вода в нём вещество Water
+	  (GAS_LIQUID_WATER) в газовой смеси, 1 единица = NSR_MOLES_PER_PERCENT моль. От бака идут водяные трубы (/obj/machinery/atmospherics/pipe/simple/visible/submarine_water, тройник manifold/visible/submarine_water)
+	  к забортному приёмнику и к насосу подпитки; обе машины подключены скрытым фланцем (/obj/machinery/atmospherics/unary/tank/submarine_water_port) на своей клетке. Разрезали трубу,
+	  и машина видит только воду своего куска; лопнула труба, и вода вытекает на пол лужей. Газоанализатор на приёмнике и на насосе показывает воду.
 */
 
 GLOBAL_LIST_EMPTY(submarine_water_tanks)
@@ -26,53 +30,179 @@ GLOBAL_LIST_EMPTY(submarine_sea_intakes)
 
 /// Технический бак с этой меткой реактора или null, если на карте его нет.
 /proc/nsr_find_water_tank(reactor_id)
-	for(var/obj/machinery/submarine_water_tank/T in GLOB.submarine_water_tanks)
+	for(var/obj/machinery/atmospherics/unary/tank/submarine_water_tank/T in GLOB.submarine_water_tanks)
 		if(T.reactor_id == reactor_id && !QDELETED(T))
 			return T
 	return null
 
 // ----------------------------------------------------------------------------
+// ВОДА В СЕТИ (ревизия 76)
+// Вода живёт в газовых смесях сети (бак, трубы, фланцы) как вещество Water. Забирают и добавляют воду сразу ко всей сети, пропорционально объёмам смесей:
+// давление остаётся выровненным, а сеть без бака (трубу перерезали) видит только свою воду.
+// ----------------------------------------------------------------------------
+
+/// Моль воды во всей сети, к которой подключён узел U.
+/proc/nsr_net_water_moles(obj/machinery/atmospherics/unary/U)
+	if(!U || !U.air_contents)
+		return 0
+	if(!U.network)
+		return U.air_contents.get_gas(GAS_LIQUID_WATER)
+	. = 0
+	for(var/datum/gas_mixture/G in U.network.gases)
+		. += G.get_gas(GAS_LIQUID_WATER)
+
+/// То же в единицах воды (1 единица это 1% запаса первичного контура).
+/proc/nsr_net_water_units(obj/machinery/atmospherics/unary/U)
+	return nsr_net_water_moles(U) / NSR_MOLES_PER_PERCENT
+
+/// Забрать из сети до moles моль воды. Возвращает, сколько забрано.
+/proc/nsr_net_draw_water(obj/machinery/atmospherics/unary/U, moles)
+	if(!U || moles <= 0)
+		return 0
+	var/total = nsr_net_water_moles(U)
+	if(total <= 0)
+		return 0
+	var/got = min(moles, total)
+	if(!U.network)
+		U.air_contents.adjust_gas(GAS_LIQUID_WATER, -got)
+		return got
+	var/ratio = got / total
+	for(var/datum/gas_mixture/G in U.network.gases)
+		var/have = G.get_gas(GAS_LIQUID_WATER)
+		if(have > 0)
+			G.adjust_gas(GAS_LIQUID_WATER, -have * ratio)
+	return got
+
+/// Добавить в сеть moles моль воды. Возвращает, сколько добавлено.
+/proc/nsr_net_give_water(obj/machinery/atmospherics/unary/U, moles)
+	if(!U || !U.air_contents || moles <= 0)
+		return 0
+	if(!U.network)
+		U.air_contents.adjust_gas_temp(GAS_LIQUID_WATER, moles, NSR_WATER_TEMP)
+		return moles
+	var/total_volume = 0
+	for(var/datum/gas_mixture/G in U.network.gases)
+		total_volume += G.volume
+	if(total_volume <= 0)
+		return 0
+	for(var/datum/gas_mixture/G in U.network.gases)
+		G.adjust_gas_temp(GAS_LIQUID_WATER, moles * G.volume / total_volume, NSR_WATER_TEMP)
+	return moles
+
+/// Скрытый фланец водяной линии на клетке машины (приёмник, насос подпитки) или null.
+/proc/nsr_water_port_at(atom/A)
+	return locate(/obj/machinery/atmospherics/unary/tank/submarine_water_port) in get_turf(A)
+
+// ----------------------------------------------------------------------------
 // ТЕХНИЧЕСКИЙ БАК
 // ----------------------------------------------------------------------------
 
-/obj/machinery/submarine_water_tank
+/// Настоящий бак на водяной линии (ревизия 76, просьба автора: физичный, с настоящей водой Бэя). Вода в нём вещество Water в смеси бака, трубы к приёмнику
+/// и к насосу подпитки соединяют их в одну сеть, газоанализатор показывает воду и давление. Берётся от стокового бака, поэтому порт у него один (dir).
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank
 	name = "reserve water tank"
 	desc = "A big tank of clean technical water. The reactor makeup pump draws from it to replace what the circuit loses. A gauge on its side shows how full it is."
 	// Временный спрайт: стоковый бак, окрашенный в светло-голубой. Заменить своим.
 	icon = 'icons/atmos/tank.dmi'
 	icon_state = "air"
 	color = "#7fb3c9"
-	density = TRUE
-	anchored = TRUE
-	use_power = POWER_USE_OFF
-	construct_state = null
-	uncreated_component_parts = null
-	can_use_tools = FALSE
-	stat_immune = MACHINE_STAT_NOPOWER | MACHINE_STAT_NOSCREEN | MACHINE_STAT_NOINPUT
-
+	volume = NSR_TANK_VOLUME
+	connect_types = CONNECT_TYPE_WATER
 	/// Метка реактора. Должна совпадать с reactor_id насоса подпитки.
 	var/reactor_id = "main"
-	/// Воды в баке, единиц (1 единица это 1% номинального запаса первичного контура).
-	var/stock = NSR_TANK_START
 
-/obj/machinery/submarine_water_tank/Initialize()
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank/Initialize()
 	. = ..()
 	GLOB.submarine_water_tanks += src
+	air_contents.adjust_gas_temp(GAS_LIQUID_WATER, NSR_TANK_START * NSR_MOLES_PER_PERCENT, NSR_WATER_TEMP)
 
-/obj/machinery/submarine_water_tank/Destroy()
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank/Destroy()
 	GLOB.submarine_water_tanks -= src
 	return ..()
 
-/// Заполненность бака, % от NSR_TANK_MAX.
-/obj/machinery/submarine_water_tank/proc/level_pct()
-	return clamp(stock / NSR_TANK_MAX * 100, 0, 100)
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank/use_tool(obj/item/tool, mob/living/user, list/click_params)
+	// Бак стоит на палубе, как обычный бак его не отвернуть.
+	if(isWrench(tool))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] is bolted to the deck.", "[src] прикручен к палубе.")))
+		return TRUE
+	return ..()
 
-/obj/machinery/submarine_water_tank/examine(mob/user, distance)
+/// Воды в баке и подключённых к нему трубах, единиц.
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank/proc/water_units()
+	return nsr_net_water_units(src)
+
+/// Заполненность, % от NSR_TANK_MAX.
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank/proc/level_pct()
+	return clamp(water_units() / NSR_TANK_MAX * 100, 0, 100)
+
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank/examine(mob/user, distance)
 	. = ..()
-	nsr_examine_ru(user, "Большой бак с чистой технической водой. Насос подпитки реактора берёт из него воду взамен потерянной. Манометр на боку показывает, насколько он полон.")
+	nsr_examine_ru(user, "Большой бак с чистой технической водой. Насос подпитки реактора берёт из него воду взамен потерянной. Забортный приёмник его пополняет. Они соединены водяными трубами.")
 	if(distance <= 3)
 		nsr_lang_for(user)
-		to_chat(user, nsr_tr("Its gauge shows [round(level_pct())]% full.", "Манометр показывает [round(level_pct())]% воды."))
+		to_chat(user, nsr_tr("Its gauge shows [round(level_pct())]% full, [round(air_contents.return_pressure())] kPa.", "Манометр показывает [round(level_pct())]% воды, [round(air_contents.return_pressure())] кПа."))
+
+// ----------------------------------------------------------------------------
+// ФЛАНЕЦ И РАЗВЕТВИТЕЛЬ ВОДЯНОЙ ЛИНИИ
+// ----------------------------------------------------------------------------
+
+/// Скрытый фланец: узел сети на клетке машины, которая не умеет быть трубой (забортный приёмник, насос подпитки). Стоит на той же клетке, dir это сторона, куда уходит труба.
+/// Машина берёт воду из сети и отдаёт её сети через него; газоанализатор, наведённый на машину, показывает смесь этого фланца (return_air машины).
+/obj/machinery/atmospherics/unary/tank/submarine_water_port
+	name = "water line flange"
+	desc = "The flange where a machine connects to the technical water line."
+	icon = null
+	icon_state = ""
+	volume = NSR_WATER_PORT_VOLUME
+	connect_types = CONNECT_TYPE_WATER
+	density = FALSE
+	mouse_opacity = 0
+
+/// Фланец не рисует себя и свою заглушку трубы: на клетке стоит сама машина.
+/obj/machinery/atmospherics/unary/tank/submarine_water_port/update_underlays()
+	return
+
+/obj/machinery/atmospherics/unary/tank/submarine_water_port/use_tool(obj/item/tool, mob/living/user, list/click_params)
+	if(isWrench(tool))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] is part of the machine.", "[src] часть машины.")))
+		return TRUE
+	return ..()
+
+/// Тройник водяной трубы: dir это сторона, где трубы нет (как у стокового). Рисуется тем же спрайтом трубы мусоропровода, что и водяная труба: прямая и поворот.
+/obj/machinery/atmospherics/pipe/manifold/visible/submarine_water
+	name = "water pipe junction"
+	desc = "A junction of water pipes."
+	connect_types = CONNECT_TYPE_WATER
+	color = PIPE_COLOR_CYAN
+
+/obj/machinery/atmospherics/pipe/manifold/visible/submarine_water/on_update_icon(safety = 0)
+	..()
+	if(QDELETED(src) || !atmos_initalized)
+		return
+	// Перекладина идёт вдоль оси, на которой есть два конца; отвод (ножка) это поворот к одному из концов.
+	var/bar_draw = EAST
+	var/corner_draw = EAST
+	switch(dir)
+		if(NORTH)
+			bar_draw = EAST
+			corner_draw = EAST // поворот юг-восток
+		if(SOUTH)
+			bar_draw = EAST
+			corner_draw = NORTH // поворот север-восток
+		if(EAST)
+			bar_draw = NORTH
+			corner_draw = WEST // поворот север-запад
+		if(WEST)
+			bar_draw = NORTH
+			corner_draw = NORTH // поворот север-восток
+	var/image/bar = image('icons/obj/pipes/disposal.dmi', icon_state = "pipe-s", dir = bar_draw)
+	bar.color = pipe_color
+	var/image/stem = image('icons/obj/pipes/disposal.dmi', icon_state = "pipe-c", dir = corner_draw)
+	stem.color = pipe_color
+	ClearOverlays()
+	underlays.Cut()
+	AddOverlays(bar)
+	AddOverlays(stem)
 
 // ----------------------------------------------------------------------------
 // ФИЛЬТР
@@ -133,7 +263,8 @@ GLOBAL_LIST_EMPTY(submarine_sea_intakes)
 	anchored = TRUE
 	use_power = POWER_USE_OFF
 	construct_state = null
-	uncreated_component_parts = null
+	// Ревизия 76: компонент питания нужен, без него приёмник всегда считал себя обесточенным (NO POWER)
+	uncreated_component_parts = list(/obj/item/stock_parts/power/apc)
 	can_use_tools = FALSE
 
 	/// Метка реактора. Должна совпадать с reactor_id бака.
@@ -155,6 +286,13 @@ GLOBAL_LIST_EMPTY(submarine_sea_intakes)
 /obj/machinery/submarine_sea_intake/Destroy()
 	GLOB.submarine_sea_intakes -= src
 	QDEL_NULL(cartridge)
+	return ..()
+
+/// Газоанализатор на приёмнике показывает воду в его фланце (ревизия 76).
+/obj/machinery/submarine_sea_intake/return_air()
+	var/obj/machinery/atmospherics/unary/tank/submarine_water_port/P = nsr_water_port_at(src)
+	if(P)
+		return P.air_contents
 	return ..()
 
 /// Взрыв повреждает приёмник, но не уничтожает его: ремонт сваркой (как у брони реактора, ex_act не удаляет).
@@ -183,10 +321,11 @@ GLOBAL_LIST_EMPTY(submarine_sea_intakes)
 		return "NO POWER"
 	if(cartridge.blocked())
 		return "FILTER CLOGGED"
-	var/obj/machinery/submarine_water_tank/T = nsr_find_water_tank(reactor_id)
-	if(!T)
+	var/obj/machinery/atmospherics/unary/tank/submarine_water_port/P = nsr_water_port_at(src)
+	var/obj/machinery/atmospherics/unary/tank/submarine_water_tank/T = nsr_find_water_tank(reactor_id)
+	if(!P || !T || !P.network || P.network != T.network)
 		return "NO TANK"
-	if(T.stock >= NSR_TANK_MAX)
+	if(nsr_net_water_units(P) >= NSR_TANK_MAX)
 		return "TANK FULL"
 	return "FILLING"
 
@@ -201,11 +340,11 @@ GLOBAL_LIST_EMPTY(submarine_sea_intakes)
 		return
 	if(get_state_text() != "FILLING")
 		return
-	var/obj/machinery/submarine_water_tank/T = nsr_find_water_tank(reactor_id)
-	var/amount = min(NSR_INTAKE_RATE * cartridge.flow_factor() * dt, NSR_TANK_MAX - T.stock)
+	var/obj/machinery/atmospherics/unary/tank/submarine_water_port/P = nsr_water_port_at(src)
+	var/amount = min(NSR_INTAKE_RATE * cartridge.flow_factor() * dt, NSR_TANK_MAX - nsr_net_water_units(P))
 	if(amount <= 0)
 		return
-	T.stock += amount
+	nsr_net_give_water(P, amount * NSR_MOLES_PER_PERCENT)
 	flow = amount / dt
 	cartridge.clog = min(100, cartridge.clog + NSR_FILTER_CLOG_PER_UNIT * amount)
 	use_power_oneoff(NSR_INTAKE_POWER)
@@ -276,14 +415,14 @@ GLOBAL_LIST_EMPTY(submarine_sea_intakes)
 
 /// Продувка гаечным ключом: вода из бака гонится обратно в океан и вымывает грязь. Нужны фильтр, ток, открытый клапан и вода в баке.
 /obj/machinery/submarine_sea_intake/proc/backwash(mob/living/user)
-	var/obj/machinery/submarine_water_tank/T = nsr_find_water_tank(reactor_id)
+	var/obj/machinery/atmospherics/unary/tank/submarine_water_port/P = nsr_water_port_at(src)
 	if(!cartridge)
 		to_chat(user, SPAN_NOTICE(nsr_trf(user, "There is no filter in \the [src] to backwash.", "В [src] нет фильтра, продувать нечего.")))
 		return TRUE
-	if(broken || !open || inoperable() || !T)
+	if(broken || !open || inoperable() || !P || !P.network)
 		nsr_deny(user, nsr_trf(user, "Backwashing needs the intake sound, powered, with the valve open and a tank connected.", "Для продувки приёмник должен быть цел, под током, с открытым клапаном и подключённым баком."))
 		return TRUE
-	if(T.stock < NSR_BACKWASH_COST)
+	if(nsr_net_water_units(P) < NSR_BACKWASH_COST)
 		nsr_deny(user, nsr_trf(user, "There is not enough water in the tank to backwash the filter.", "В баке не хватает воды для продувки фильтра."))
 		return TRUE
 	if(cartridge.clog <= cartridge.residue)
@@ -291,9 +430,9 @@ GLOBAL_LIST_EMPTY(submarine_sea_intakes)
 		return TRUE
 	user.nsr_visible(SPAN_NOTICE("\The [user] starts backwashing the filter of \the [src]."), SPAN_NOTICE("[user] начинает продувать фильтр [src]."))
 	playsound(src, NS_SND_WRENCH, 50, TRUE)
-	if(!NSR_DO_AFTER(user, NSR_BACKWASH_TIME, src) || !cartridge || broken || !open || inoperable() || QDELETED(T) || T.stock < NSR_BACKWASH_COST)
+	if(!NSR_DO_AFTER(user, NSR_BACKWASH_TIME, src) || !cartridge || broken || !open || inoperable() || QDELETED(P) || nsr_net_water_units(P) < NSR_BACKWASH_COST)
 		return TRUE
-	T.stock -= NSR_BACKWASH_COST
+	nsr_net_draw_water(P, NSR_BACKWASH_COST * NSR_MOLES_PER_PERCENT)
 	cartridge.residue = min(100, cartridge.residue + NSR_FILTER_RESIDUE)
 	cartridge.clog = max(cartridge.residue, cartridge.clog - NSR_FILTER_BACKWASH_CUT)
 	user.nsr_visible(SPAN_NOTICE("\The [user] backwashes the filter of \the [src]."), SPAN_NOTICE("[user] продувает фильтр [src]."))

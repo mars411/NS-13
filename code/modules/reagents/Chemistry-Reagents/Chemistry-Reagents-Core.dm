@@ -130,6 +130,10 @@
 		TF.AddPower(-volume)
 		if(TF.fire_power <= 0)
 			qdel(TF)
+	// NS-13 (ревизия 76): вода из огнетушителя и брызги остужают горячий кориум (submarine_corium.dm)
+	if(istype(O, /obj/decal/cleanable/submarine_hazard/corium))
+		var/obj/decal/cleanable/submarine_hazard/corium/CM = O
+		CM.cool_by_water(volume)
 
 /datum/reagent/water/touch_mob(mob/living/L, amount)
 	var/mob/living/carbon/human/H = L

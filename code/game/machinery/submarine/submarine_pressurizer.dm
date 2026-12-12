@@ -273,18 +273,28 @@
 /// Обмен водой с техническим баком (ревизия 74). delta это сколько воды (единиц) насос хочет дать контуру: плюс это подпитка, минус слив.
 /// Возвращает, сколько воды реально перешло контуру (со знаком). Если бака на карте нет, воды сколько угодно, как было раньше.
 /obj/machinery/submarine_makeup_pump/proc/exchange_tank(delta)
-	var/obj/machinery/submarine_water_tank/T = nsr_find_water_tank(reactor_id)
-	if(!T)
+	// Ревизия 76: вода идёт по настоящим трубам. Насос берёт её из сети через свой скрытый фланец (или отдаёт в сеть при сливе).
+	var/obj/machinery/atmospherics/unary/tank/submarine_water_port/P = nsr_water_port_at(src)
+	if(!P)
 		tank_empty = FALSE
 		return delta
 	if(delta > 0)
-		var/got = min(delta, T.stock)
-		T.stock -= got
-		tank_empty = (T.stock <= 0)
+		var/got = nsr_net_draw_water(P, delta * NSR_MOLES_PER_PERCENT) / NSR_MOLES_PER_PERCENT
+		tank_empty = (got < delta - 0.0001)
 		return got
 	tank_empty = FALSE
-	T.stock = min(NSR_TANK_MAX, T.stock - delta)
-	return delta
+	var/room = max(0, NSR_TANK_MAX - nsr_net_water_units(P))
+	var/put = min(-delta, room)
+	if(put > 0)
+		nsr_net_give_water(P, put * NSR_MOLES_PER_PERCENT)
+	return -put
+
+/// Газоанализатор на насосе показывает воду в его фланце (ревизия 76).
+/obj/machinery/submarine_makeup_pump/return_air()
+	var/obj/machinery/atmospherics/unary/tank/submarine_water_port/P = nsr_water_port_at(src)
+	if(P)
+		return P.air_contents
+	return ..()
 
 /// Состояние для пульта.
 /obj/machinery/submarine_makeup_pump/proc/get_state_text()

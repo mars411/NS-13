@@ -123,8 +123,11 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 	var/pressure_frac = clamp((R.primary_pressure - 1) / NSR_PRIMARY_PRESSURE, 0, 1.5)
 	if(pressure_frac <= 0.01)
 		return
+	// Ревизия 76: течь конечна: когда воды в контуре не осталось, течь нечем питать.
+	if(R.primary_inventory <= 0.5)
+		return
 	var/weight = leak_weight()
-	var/lost = NSR_PIPE_DRAIN * pressure_frac * weight * dt
+	var/lost = min(NSR_PIPE_DRAIN * pressure_frac * weight * dt, R.primary_inventory)
 	var/turf/T = get_turf(src)
 	if(!T)
 		return
