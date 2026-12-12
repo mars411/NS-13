@@ -626,6 +626,10 @@
 /obj/structure/reactor_part/lamp/rods_auto/is_lit(obj/machinery/submarine_reactor_core/R)
 	return R.auto_rods && R.automation_available()
 
+/// Подпись под лампой табло (ревизия 76): мелкий шрифт с обводкой, до четырёх знаков.
+/proc/nsr_lamp_label(text)
+	return "<center><span style=\"font-family: 'Small Fonts'; font-size: 5px; color: #D7DEE6; -dm-text-outline: 1px #000000\">[text]</span></center>"
+
 /// Лампа тревоги одной плитки табло (ревизия 75, просьба автора: все тревоги на физический пульт). Жёлтая при предупреждении, красная при аварии,
 /// мигает, пока тревогу не подтвердили. Нажатие подтверждает тревоги, как лампа непринятой тревоги. Плитка задаётся tile_id (ключ nsr_alarm_labels).
 /obj/structure/reactor_part/lamp/alarm/tile
@@ -635,6 +639,8 @@
 	lit_color = "red"
 	/// Какая плитка табло реактора (ключ nsr_alarm_labels).
 	var/tile_id = ""
+	/// Короткая подпись под лампой (до четырёх знаков, латиница: шрифт и язык подписи общие для всех игроков, полное название видно по наведению).
+	var/label_text = ""
 
 /obj/structure/reactor_part/lamp/alarm/tile/Initialize()
 	. = ..()
@@ -642,6 +648,12 @@
 	if(label)
 		name = "[label] lamp"
 		ru_name = "Лампа: [nsr_alarm_labels_ru[tile_id]]"
+	if(label_text)
+		maptext = nsr_lamp_label(label_text)
+		maptext_width = 24
+		maptext_height = 8
+		maptext_x = 4
+		maptext_y = 3
 
 /obj/structure/reactor_part/lamp/alarm/tile/is_lit(obj/machinery/submarine_reactor_core/R)
 	return (R.annunciator.levels[tile_id] || 0) > 0

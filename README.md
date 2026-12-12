@@ -2,9 +2,9 @@
 
 ## NS-13: Nanotrasen Submarine
 
-Глубоководный симулятор выживания на форке Baystation 12. Планета **Аква-Прим** это древний океан, где почти не осталось суши (уцелели лишь редкие скальные атоллы), а на дне NanoTrasen добывает гидротермальные конкреции с ураном, торием и цезием. Лодки класса **NS** штампуют конвейером, потому что прежние регулярно гибнут: номер NS-13 говорит сам за себя. В бездне гибнет хрупкая космическая электроника, поэтому на лодках стоят водо-водяной реактор, паровая турбина, свинцовые аккумуляторы и механические реле. Скреллы от этой программы отказались, а на борту действует правило «никто не придёт».
+A deep-sea survival simulator built on a fork of Baystation 12. The planet **Aqua-Prime** is an ancient ocean with almost no land left (only a few rocky atolls), and on the seabed NanoTrasen mines hydrothermal nodules rich in uranium, thorium and caesium. Subs of the **NS** class are stamped out on a conveyor because the earlier ones keep getting lost: the name NS-13 says it all. Fragile space electronics die in the deep, so the subs run on a pressurized water reactor, a steam turbine, lead batteries and mechanical relays. The Skrell turned the program down, and the rule on board is "nobody is coming".
 
-Подробнее: [реактор и турбина](code/game/machinery/submarine/README.md). Документ дизайна (GDD) и лор ведёт автор проекта.
+More: [reactor and turbine](code/game/machinery/submarine/README.md) (in Russian). The design document (GDD) and the lore are kept by the project author.
 
 ---
 

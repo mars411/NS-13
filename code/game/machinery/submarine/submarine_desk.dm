@@ -618,6 +618,8 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	lit_color = "red"
 	/// Какая плитка табло турбины (ключ nst_alarm_labels).
 	var/tile_id = ""
+	/// Короткая подпись под лампой (до четырёх знаков, латиница), см. nsr_lamp_label.
+	var/label_text = ""
 
 /obj/structure/turbine_part/lamp/alarm/tile/Initialize()
 	. = ..()
@@ -625,6 +627,12 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	if(label)
 		name = "[label] lamp"
 		ru_name = "Лампа: [nst_alarm_labels_ru[tile_id]]"
+	if(label_text)
+		maptext = nsr_lamp_label(label_text)
+		maptext_width = 24
+		maptext_height = 8
+		maptext_x = 4
+		maptext_y = 3
 
 /obj/structure/turbine_part/lamp/alarm/tile/is_lit(obj/machinery/power/submarine_turbine_generator/G)
 	return (G.annunciator.levels[tile_id] || 0) > 0
