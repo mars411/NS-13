@@ -626,7 +626,7 @@
 /obj/structure/reactor_part/lamp/rods_auto/is_lit(obj/machinery/submarine_reactor_core/R)
 	return R.auto_rods && R.automation_available()
 
-/// Подпись под лампой табло (ревизия 76): мелкий шрифт с обводкой, до четырёх знаков.
+/// Подпись под лампой табло (ревизия 76): мелкий шрифт с обводкой, до трёх знаков.
 /proc/nsr_lamp_label(text)
 	return "<center><span style=\"font-family: 'Small Fonts'; font-size: 5px; color: #D7DEE6; -dm-text-outline: 1px #000000\">[text]</span></center>"
 
@@ -639,7 +639,7 @@
 	lit_color = "red"
 	/// Какая плитка табло реактора (ключ nsr_alarm_labels).
 	var/tile_id = ""
-	/// Короткая подпись под лампой (до четырёх знаков, латиница: шрифт и язык подписи общие для всех игроков, полное название видно по наведению).
+	/// Короткая подпись под лампой (до трёх знаков, латиница: шрифт и язык подписи общие для всех игроков, полное название видно по наведению).
 	var/label_text = ""
 
 /obj/structure/reactor_part/lamp/alarm/tile/Initialize()
@@ -650,9 +650,9 @@
 		ru_name = "Лампа: [nsr_alarm_labels_ru[tile_id]]"
 	if(label_text)
 		maptext = nsr_lamp_label(label_text)
-		maptext_width = 24
+		maptext_width = 16
 		maptext_height = 8
-		maptext_x = 4
+		maptext_x = 8
 		maptext_y = 3
 
 /obj/structure/reactor_part/lamp/alarm/tile/is_lit(obj/machinery/submarine_reactor_core/R)

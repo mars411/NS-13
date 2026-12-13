@@ -30,6 +30,8 @@
 #define NS_SND_BUILT            'sound/items/Deconstruct.ogg'              // что-то собрано, починено
 #define NS_SND_RELIEF           'sound/machines/hiss.ogg'                  // предохранительный клапан компенсатора открылся
 #define NS_SND_SPARKS           'sound/effects/sparks4.ogg'
+#define NS_SND_GLASS_BREAK      'sound/effects/Glassbr1.ogg'              // стекло бака разбито
+#define NS_SND_SPLASH           'sound/effects/watersplash.ogg'            // вода хлынула на пол
 #define NS_SND_SIZZLE           'sound/effects/iron_sizzle.ogg'            // вода шипит на раскалённом кориуме
 #define NS_SND_BEACON_HORN_REACTOR 'sound/machines/submarine/foklaxonb.ogg' // сирена маяка реактора: клаксон (зацикленная, звучит при красной тревоге, пока не подтверждена)
 #define NS_SND_BEACON_HORN_TURBINE 'sound/machines/submarine/evac.ogg'      // сирена маяка турбины: три коротких гудка, чтобы в БЩУ отличать от реакторной (зацикленная)
@@ -306,6 +308,13 @@
 #define NSR_TANK_VOLUME           40000  // л, объём смеси бака (при 150 единицах воды давление в сети около 4,5 бар)
 #define NSR_WATER_PORT_VOLUME     3000   // л, объём скрытого фланца, которым машина (приёмник, насос подпитки) подключена к трубе
 #define NSR_WATER_TEMP            (T0C + 12) // K, температура воды в сети (забортная вода холодная)
+#define NSR_TANK_PX               57     // высота воды в стеклянном баке в пикселях спрайта (нижний тайл 28, верхний 29, см. icons/obj/submarine_tank.dmi)
+#define NSR_TANK_PX_BOTTOM        28
+#define NSR_TANK_GLASS_HP         80     // прочность одной стеклянной секции бака
+#define NSR_TANK_SPILL            0.5    // единиц воды в секунду выливается через одну разбитую секцию
+#define NSR_TANK_FLOOR_PER_UNIT   12     // сколько воды на полу (единиц стока) даёт единица воды из бака
+#define NSR_TANK_GLASS_SHEETS     2      // листов стекла на замену одной секции
+#define NSR_TANK_GLASS_FIX_TIME   (6 SECONDS)
 #define NSR_TANK_START            150    // сколько воды в баке при старте
 #define NSR_TANK_WARN             30     // % бака: ниже этого строка на пульте жёлтая, ниже NSR_TANK_CRIT красная
 #define NSR_TANK_CRIT             10

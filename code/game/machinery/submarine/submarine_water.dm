@@ -19,6 +19,9 @@
 	- Приёмник можно повредить: взрыв рядом (ex_act), а потом и левиафан (вызов damage_intake). Повреждённый приёмник не качает, а если клапан
 	  открыт, подливает забортную воду на пол. Клапан закрывают рукой; чинят сваркой, тоже при закрытом клапане.
 	- Бак и приёмник привязаны к реактору меткой reactor_id (как насос подпитки).
+	- Ревизия 77 (просьба автора: бак стеклянный, с настоящей водой внутри, слева у стены): бак это десять тайлов, патрубок (/obj/machinery/atmospherics/unary/tank/submarine_water_tank, нижний ряд справа)
+	  и девять секций /obj/structure/submarine_tank_glass. Уровень воды на спрайтах рисуется из реального количества воды в сети. Стекло бьётся (взрыв, удары), вода вытекает на пол
+	  по-настоящему (NSR_TANK_SPILL в секунду с секции); чинят листами стекла (NSR_TANK_GLASS_SHEETS).
 	- Ревизия 76 (просьба автора: бак физичный, с настоящей водой, и трубы к машинам): бак это настоящий бак на водяной линии (atmos unary tank), вода в нём вещество Water
 	  (GAS_LIQUID_WATER) в газовой смеси, 1 единица = NSR_MOLES_PER_PERCENT моль. От бака идут водяные трубы (/obj/machinery/atmospherics/pipe/simple/visible/submarine_water, тройник manifold/visible/submarine_water)
 	  к забортному приёмнику и к насосу подпитки; обе машины подключены скрытым фланцем (/obj/machinery/atmospherics/unary/tank/submarine_water_port) на своей клетке. Разрезали трубу,
@@ -94,22 +97,94 @@ GLOBAL_LIST_EMPTY(submarine_sea_intakes)
 	return locate(/obj/machinery/atmospherics/unary/tank/submarine_water_port) in get_turf(A)
 
 // ----------------------------------------------------------------------------
-// ТЕХНИЧЕСКИЙ БАК
+// ТЕХНИЧЕСКИЙ БАК (ревизия 77: стеклянный, виден уровень воды)
 // ----------------------------------------------------------------------------
 
-/// Настоящий бак на водяной линии (ревизия 76, просьба автора: физичный, с настоящей водой Бэя). Вода в нём вещество Water в смеси бака, трубы к приёмнику
-/// и к насосу подпитки соединяют их в одну сеть, газоанализатор показывает воду и давление. Берётся от стокового бака, поэтому порт у него один (dir).
+GLOBAL_LIST_EMPTY(submarine_tank_glass)
+
+/// Нарисовать одну часть стеклянного бака. pos: tl, t, tr (верхний ряд), bl, b, br, ctl (нижний ряд; ctl это тайл с патрубком, где стоит сам бак). Вода рисуется
+/// подложкой, рамка с бликами лежит поверх; level_px это высота воды во всём баке (0..NSR_TANK_PX), нижний тайл берёт первые NSR_TANK_PX_BOTTOM пикселей, верхний остальное.
+/proc/nsr_tank_look(atom/A, pos, level_px, glass_broken)
+	var/bottom = (pos == "ctl" || copytext(pos, 1, 2) == "b")
+	A.icon = 'icons/obj/submarine_tank.dmi'
+	A.icon_state = "tank_[pos][glass_broken ? "_x" : ""]"
+	var/n = bottom ? min(NSR_TANK_PX_BOTTOM, level_px) : clamp(level_px - NSR_TANK_PX_BOTTOM, 0, NSR_TANK_PX - NSR_TANK_PX_BOTTOM)
+	A.underlays.Cut()
+	if(n > 0)
+		A.underlays += image('icons/obj/submarine_tank.dmi', icon_state = "[bottom ? "wb" : "wt"]_[n]")
+
+/// Вытекание через разбитую секцию: вода уходит из сети бака и растекается лужей на свободных клетках рядом. Верхняя секция течёт, только пока вода выше пояса.
+/proc/nsr_tank_spill(atom/source, obj/machinery/atmospherics/unary/tank/submarine_water_tank/T, pos, dt)
+	var/units = T.water_units()
+	if(units <= 0.05)
+		return
+	var/bottom = (pos == "ctl" || copytext(pos, 1, 2) == "b")
+	if(!bottom && T.fill_px <= NSR_TANK_PX_BOTTOM)
+		return
+	var/got = nsr_net_draw_water(T, min(NSR_TANK_SPILL * dt, units) * NSR_MOLES_PER_PERCENT) / NSR_MOLES_PER_PERCENT
+	if(got <= 0)
+		return
+	var/list/spots = list()
+	for(var/turf/simulated/floor/F in range(2, source))
+		if(F.density)
+			continue
+		var/blocked = FALSE
+		for(var/atom/movable/AM in F)
+			if(AM.density)
+				blocked = TRUE
+				break
+		if(!blocked)
+			spots += F
+	if(!length(spots))
+		return
+	var/turf/spot = pick(spots)
+	spot.add_fluid(got * NSR_TANK_FLOOR_PER_UNIT, /datum/reagent/water)
+	if(prob(25))
+		playsound(source, NS_SND_SPLASH, 40, TRUE)
+
+/// Заменить разбитое стекло листами. Возвращает TRUE, если инструмент обработан (стекло в руках), иначе FALSE. Саму секцию обновляет on_revive.
+/proc/nsr_tank_glass_repair(atom/pane, obj/item/tool, mob/living/user)
+	if(!istype(tool, /obj/item/stack/material))
+		return FALSE
+	var/obj/item/stack/material/sheet = tool
+	if(!sheet.material || sheet.material.name != MATERIAL_GLASS)
+		return FALSE
+	if(pane.get_current_health() >= pane.get_max_health())
+		to_chat(user, SPAN_NOTICE(nsr_trf(user, "\The [pane] is whole, there is nothing to replace.", "[pane] цела, менять нечего.")))
+		return TRUE
+	if(sheet.get_amount() < NSR_TANK_GLASS_SHEETS)
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "You need [NSR_TANK_GLASS_SHEETS] sheets of glass to replace a pane.", "Для замены секции нужно листов стекла: [NSR_TANK_GLASS_SHEETS].")))
+		return TRUE
+	user.nsr_visible(SPAN_NOTICE("\The [user] starts fitting a new glass pane into \the [pane]."), SPAN_NOTICE("[user] начинает вставлять новое стекло в [pane]."), SPAN_NOTICE("You start fitting a new glass pane into \the [pane]."), SPAN_NOTICE("Вы начинаете вставлять новое стекло в [pane]."))
+	playsound(pane, NS_SND_BUILT, 40, TRUE)
+	if(!NSR_DO_AFTER(user, NSR_TANK_GLASS_FIX_TIME, pane))
+		return TRUE
+	if(sheet.get_amount() < NSR_TANK_GLASS_SHEETS || !sheet.use(NSR_TANK_GLASS_SHEETS))
+		return TRUE
+	pane.restore_health(pane.get_max_health(), skip_can_restore_check = TRUE)
+	user.nsr_visible(SPAN_NOTICE("\The [user] replaces the glass of \the [pane]."), SPAN_NOTICE("[user] меняет стекло в [pane]."), SPAN_NOTICE("You replace the glass of \the [pane]."), SPAN_NOTICE("Вы поменяли стекло в [pane]."))
+	playsound(pane, NS_SND_BUILT, 50, TRUE)
+	return TRUE
+
+/// Стеклянный бак с настоящей водой (ревизия 77, просьба автора: бак физичный, стекло и настоящая вода внутри). Бак состоит из десяти тайлов: этот тайл (патрубок, нижний ряд справа)
+/// и девять секций /obj/structure/submarine_tank_glass. Вода в нём вещество Water в смеси бака (ревизия 76), трубы к приёмнику и насосу подпитки соединяют их в одну сеть;
+/// уровень на спрайтах рисуется из реального количества воды. Стекло бьётся, и вода вытекает на пол по-настоящему; чинят листами стекла.
 /obj/machinery/atmospherics/unary/tank/submarine_water_tank
 	name = "reserve water tank"
-	desc = "A big tank of clean technical water. The reactor makeup pump draws from it to replace what the circuit loses. A gauge on its side shows how full it is."
-	// Временный спрайт: стоковый бак, окрашенный в светло-голубой. Заменить своим.
-	icon = 'icons/atmos/tank.dmi'
-	icon_state = "air"
-	color = "#7fb3c9"
+	desc = "A big glass tank of clean technical water. The reactor makeup pump draws from it to replace what the circuit loses. The water level is visible through the glass."
+	icon = 'icons/obj/submarine_tank.dmi'
+	icon_state = "tank_ctl"
 	volume = NSR_TANK_VOLUME
 	connect_types = CONNECT_TYPE_WATER
+	health_max = NSR_TANK_GLASS_HP
+	atom_flags = 0
 	/// Метка реактора. Должна совпадать с reactor_id насоса подпитки.
 	var/reactor_id = "main"
+	/// Высота воды в пикселях спрайта, как её сейчас нарисовали (-1: ещё не рисовали).
+	var/fill_px = -1
+	/// Стекло этого тайла разбито.
+	var/glass_broken = FALSE
+	var/tank_pos = "ctl"
 
 /obj/machinery/atmospherics/unary/tank/submarine_water_tank/Initialize()
 	. = ..()
@@ -120,12 +195,36 @@ GLOBAL_LIST_EMPTY(submarine_sea_intakes)
 	GLOB.submarine_water_tanks -= src
 	return ..()
 
+/// Покраска и обычные иконки стокового бака здесь не нужны: вид целиком задаёт nsr_tank_look.
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank/set_color(new_color)
+	return
+
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank/on_update_icon()
+	nsr_tank_look(src, tank_pos, max(fill_px, 0), glass_broken)
+
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank/update_underlays()
+	nsr_tank_look(src, tank_pos, max(fill_px, 0), glass_broken)
+
 /obj/machinery/atmospherics/unary/tank/submarine_water_tank/use_tool(obj/item/tool, mob/living/user, list/click_params)
 	// Бак стоит на палубе, как обычный бак его не отвернуть.
 	if(isWrench(tool))
 		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] is bolted to the deck.", "[src] прикручен к палубе.")))
 		return TRUE
+	if(nsr_tank_glass_repair(src, tool, user))
+		return TRUE
 	return ..()
+
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank/on_death()
+	..()
+	glass_broken = TRUE
+	nsr_tank_look(src, tank_pos, max(fill_px, 0), glass_broken)
+	nsr_visible(SPAN_DANGER("The glass of \the [src] shatters!"), SPAN_DANGER("Стекло [src] разлетается вдребезги!"))
+	playsound(src, NS_SND_GLASS_BREAK, 80, TRUE)
+
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank/on_revive()
+	..()
+	glass_broken = FALSE
+	nsr_tank_look(src, tank_pos, max(fill_px, 0), glass_broken)
 
 /// Воды в баке и подключённых к нему трубах, единиц.
 /obj/machinery/atmospherics/unary/tank/submarine_water_tank/proc/water_units()
@@ -135,12 +234,116 @@ GLOBAL_LIST_EMPTY(submarine_sea_intakes)
 /obj/machinery/atmospherics/unary/tank/submarine_water_tank/proc/level_pct()
 	return clamp(water_units() / NSR_TANK_MAX * 100, 0, 100)
 
+/// Высота воды в пикселях спрайта: любая заметная вода видна хотя бы одним пикселем.
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank/proc/level_px()
+	var/u = water_units()
+	if(u <= 0.3)
+		return 0
+	return clamp(round(u / NSR_TANK_MAX * NSR_TANK_PX), 1, NSR_TANK_PX)
+
+/// Секции бака с этой меткой реактора.
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank/proc/get_panes()
+	. = list()
+	for(var/obj/structure/submarine_tank_glass/G in GLOB.submarine_tank_glass)
+		if(G.reactor_id == reactor_id && !QDELETED(G))
+			. += G
+
+/// Обновить уровень воды на всех тайлах бака, если он изменился.
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank/proc/refresh_level(force = FALSE)
+	var/px = level_px()
+	if(px == fill_px && !force)
+		return
+	fill_px = px
+	nsr_tank_look(src, tank_pos, fill_px, glass_broken)
+	for(var/obj/structure/submarine_tank_glass/G in get_panes())
+		G.set_level(fill_px)
+
+/// Раз в такт: уровень на спрайтах и вытекание через разбитое стекло. Родительский Process() не зовём: он вернул бы PROCESS_KILL.
+/obj/machinery/atmospherics/unary/tank/submarine_water_tank/Process(wait)
+	refresh_level(fill_px < 0)
+	var/dt = 2
+	if(wait > 0)
+		dt = clamp(wait / 10, 0.5, 5)
+	if(glass_broken)
+		nsr_tank_spill(src, src, tank_pos, dt)
+	for(var/obj/structure/submarine_tank_glass/G in get_panes())
+		if(G.glass_broken)
+			nsr_tank_spill(G, src, G.tank_pos, dt)
+
 /obj/machinery/atmospherics/unary/tank/submarine_water_tank/examine(mob/user, distance)
 	. = ..()
-	nsr_examine_ru(user, "Большой бак с чистой технической водой. Насос подпитки реактора берёт из него воду взамен потерянной. Забортный приёмник его пополняет. Они соединены водяными трубами.")
+	nsr_examine_ru(user, "Большой стеклянный бак с чистой технической водой. Насос подпитки реактора берёт из него воду взамен потерянной. Забортный приёмник его пополняет. Уровень воды виден сквозь стекло.")
+	nsr_lang_for(user)
+	if(glass_broken)
+		to_chat(user, SPAN_DANGER(nsr_tr("The glass here is shattered and the water is pouring out. Replace it with glass sheets.", "Стекло здесь разбито, вода вытекает. Замените его листами стекла.")))
 	if(distance <= 3)
-		nsr_lang_for(user)
 		to_chat(user, nsr_tr("Its gauge shows [round(level_pct())]% full, [round(air_contents.return_pressure())] kPa.", "Манометр показывает [round(level_pct())]% воды, [round(air_contents.return_pressure())] кПа."))
+
+/// Секция стеклянного бака: каркас и стекло. Воду не хранит, только показывает уровень, который ей передаёт тайл с патрубком (main tank). Бьётся и чинится как стекло.
+/obj/structure/submarine_tank_glass
+	name = "reserve water tank"
+	desc = "A big glass tank of clean technical water. The water level is visible through the glass."
+	icon = 'icons/obj/submarine_tank.dmi'
+	icon_state = "tank_b"
+	density = TRUE
+	anchored = TRUE
+	health_max = NSR_TANK_GLASS_HP
+	/// Метка реактора. Должна совпадать с reactor_id бака.
+	var/reactor_id = "main"
+	/// Положение секции в баке: tl, t, tr (верхний ряд), bl, b, br (нижний ряд).
+	var/tank_pos = "b"
+	var/fill_px = 0
+	var/glass_broken = FALSE
+
+/obj/structure/submarine_tank_glass/Initialize()
+	. = ..()
+	GLOB.submarine_tank_glass += src
+	var/obj/machinery/atmospherics/unary/tank/submarine_water_tank/T = nsr_find_water_tank(reactor_id)
+	if(T && T.fill_px > 0)
+		fill_px = T.fill_px
+	nsr_tank_look(src, tank_pos, fill_px, glass_broken)
+
+/obj/structure/submarine_tank_glass/Destroy()
+	GLOB.submarine_tank_glass -= src
+	return ..()
+
+/obj/structure/submarine_tank_glass/proc/set_level(px)
+	fill_px = px
+	nsr_tank_look(src, tank_pos, fill_px, glass_broken)
+
+/obj/structure/submarine_tank_glass/on_death()
+	..()
+	glass_broken = TRUE
+	nsr_tank_look(src, tank_pos, fill_px, glass_broken)
+	nsr_visible(SPAN_DANGER("The glass of \the [src] shatters!"), SPAN_DANGER("Стекло [src] разлетается вдребезги!"))
+	playsound(src, NS_SND_GLASS_BREAK, 80, TRUE)
+
+/obj/structure/submarine_tank_glass/on_revive()
+	..()
+	glass_broken = FALSE
+	nsr_tank_look(src, tank_pos, fill_px, glass_broken)
+
+/obj/structure/submarine_tank_glass/use_tool(obj/item/tool, mob/living/user, list/click_params)
+	if(isWrench(tool))
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] is bolted to the deck.", "[src] прикручен к палубе.")))
+		return TRUE
+	if(nsr_tank_glass_repair(src, tool, user))
+		return TRUE
+	return ..()
+
+/// Газоанализатор на секции показывает воду бака.
+/obj/structure/submarine_tank_glass/return_air()
+	var/obj/machinery/atmospherics/unary/tank/submarine_water_tank/T = nsr_find_water_tank(reactor_id)
+	return T ? T.air_contents : null
+
+/obj/structure/submarine_tank_glass/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Большой стеклянный бак с чистой технической водой. Уровень воды виден сквозь стекло.")
+	nsr_lang_for(user)
+	if(glass_broken)
+		to_chat(user, SPAN_DANGER(nsr_tr("The glass here is shattered and the water is pouring out. Replace it with glass sheets.", "Стекло здесь разбито, вода вытекает. Замените его листами стекла.")))
+	else if(get_current_health() < get_max_health())
+		to_chat(user, SPAN_WARNING(nsr_tr("The glass is cracked.", "Стекло в трещинах.")))
 
 // ----------------------------------------------------------------------------
 // ФЛАНЕЦ И РАЗВЕТВИТЕЛЬ ВОДЯНОЙ ЛИНИИ
