@@ -312,9 +312,21 @@
 #define NSR_TANK_PX_BOTTOM        28
 #define NSR_TANK_GLASS_HP         80     // прочность одной стеклянной секции бака
 #define NSR_TANK_SPILL            0.5    // единиц воды в секунду выливается через одну разбитую секцию
-#define NSR_TANK_FLOOR_PER_UNIT   12     // сколько воды на полу (единиц стока) даёт единица воды из бака
+#define NSR_TANK_FLOOR_PER_UNIT   90     // сколько воды на полу (глубины стока Bay) даёт единица воды из бака (у стокового бака 100 на единицу; лужа тоньше 3 исчезает сама)
+#define NSR_LEAK_FLUID_PER_MOLE   1.5    // сколько воды на полу даёт моль воды, вытекшей из водяной трубы (раньше уходила в воздух и конденсировалась по 3-5 на случайную клетку, поэтому лужи были тонкими и исчезали)
 #define NSR_TANK_GLASS_SHEETS     2      // листов стекла на замену одной секции
 #define NSR_TANK_GLASS_FIX_TIME   (6 SECONDS)
+// Ревизия 77: остовы разрушенных машин (submarine_rebuild.dm) и запасной ящик
+#define NSR_WRECK_CUT_TIME        (8 SECONDS)   // вырезать обгоревший остов сваркой
+#define NSR_WRECK_BUILD_TIME      (10 SECONDS)  // собрать машину заново сваркой
+#define NSR_WRECK_FUEL            5             // топлива сварки на каждый из этих двух шагов
+#define NSR_WRECK_STEEL           5             // листов стали на обычную машину
+#define NSR_WRECK_CABLE           4             // мотков кабеля на обычную машину
+#define NSR_WRECK_STEEL_HEAVY     10            // на тяжёлую (парогенератор, компенсатор, насос контура, секция турбины, генератор)
+#define NSR_WRECK_CABLE_HEAVY     8
+#define NSR_SPARES_STEEL          50            // в запасном ящике
+#define NSR_SPARES_CABLE          40
+#define NSR_SPARES_GLASS          10
 #define NSR_TANK_START            150    // сколько воды в баке при старте
 #define NSR_TANK_WARN             30     // % бака: ниже этого строка на пульте жёлтая, ниже NSR_TANK_CRIT красная
 #define NSR_TANK_CRIT             10
@@ -328,7 +340,7 @@
 #define NSR_FILTER_SWAP_TIME      (5 SECONDS)
 #define NSR_INTAKE_REPAIR_TIME    (10 SECONDS)
 #define NSR_INTAKE_LEAK_STEP      (4 SECONDS) // как часто повреждённый приёмник с открытым клапаном подливает забортную воду на пол
-#define NSR_INTAKE_LEAK_AMOUNT    30     // сколько воды за раз
+#define NSR_INTAKE_LEAK_AMOUNT    90     // сколько воды за раз
 #define NSR_INTAKE_LEAK_DEPTH     FLUID_SHALLOW // выше этой глубины на клетке приёмника лужа уже не растёт
 #define NSR_CORIUM_WASTE          2           // кусков отходов из одной клетки шлака
 #define NSR_DIG_TIME              (5 SECONDS) // сколько лопатой убирать одну кучку
@@ -650,7 +662,7 @@
 /// Разрядный ток, выставленный на карте, Вт (упирается в предел токов массива).
 #define NS_BATTERY_OUTPUT 100000
 /// Доля заряда в начале раунда: лодка стартует с запасом, который тает, пока реактор не выведут на мощность.
-#define NS_BATTERY_START 0.5
+#define NS_BATTERY_START 1
 
 // ---- из submarine_announce.dm (ревизия 44: порядок файлов не должен иметь значения) ----
 #define NS_ANN_PRIMARY_PRESSURE "primary_pressure"

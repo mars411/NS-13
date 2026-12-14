@@ -2126,10 +2126,25 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	connect_types = CONNECT_TYPE_WATER
 	color = PIPE_COLOR_CYAN
 
+/obj/machinery/atmospherics/pipe/simple/visible/submarine_water/burst()
+	nsr_crack()
+
+/obj/machinery/atmospherics/pipe/simple/visible/submarine_water/on_revive()
+	..()
+	nsr_cracked = FALSE
+	update_icon()
+
+/obj/machinery/atmospherics/pipe/simple/visible/submarine_water/use_tool(obj/item/tool, mob/living/user, list/click_params)
+	if(nsr_water_pipe_weld(src, tool, user))
+		return TRUE
+	return ..()
+
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water/on_update_icon(safety = 0)
 	..()
 	if(QDELETED(src) || !atmos_initalized)
 		return
+	if(nsr_cracked)
+		set_leaking(TRUE)
 	// dir трубы не трогаем (по нему считаются соединения), направление спрайта задаём у накладки.
 	var/state = "pipe-s"
 	var/draw_dir = NORTH
@@ -2173,6 +2188,11 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		if(out_ratio > 0)
 			var/datum/gas_mixture/leaked = pipe_air.remove_ratio(out_ratio * min(1, volume / pipe_air.volume))
 			if(leaked)
+				// Ревизия 77: вода из трещины сразу лужей на этой клетке, а не облаком в воздух (там ZAS конденсировал её по 3-5 единиц на случайные клетки, и тонкие лужи исчезали).
+				var/leaked_water = leaked.get_gas(GAS_LIQUID_WATER)
+				if(leaked_water > 0)
+					leaked.adjust_gas(GAS_LIQUID_WATER, -leaked_water)
+					T.add_fluid(leaked_water * NSR_LEAK_FLUID_PER_MOLE, /datum/reagent/water)
 				T.assume_air(leaked)
 			if(parent.network)
 				parent.network.update = 1

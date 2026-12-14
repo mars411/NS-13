@@ -446,8 +446,8 @@
 /obj/structure/reactor_part/toggle/boost
 	vessel_bound = TRUE
 	name = "NEUTRON ACCELERATOR switch"
-	desc = "A toggle switch with an NT stamp: Neutron Accelerator 3000. Up means the accelerator fires neutron beams into the core: more heat from the same rods, a smaller margin. It cannot be switched on while the reactor is damaged or tripped."
-	ru_desc = "Тумблер с клеймом НТ: Нейтронный ускоритель 3000. Вверху ускоритель стреляет пучками нейтронов в активную зону: больше тепла от тех же стержней, меньше запас. Нельзя включить при повреждённом или остановленном реакторе."
+	desc = "A toggle switch: Neutron Accelerator 3000. Up means the accelerator fires neutron beams into the core: more heat from the same rods, a smaller margin. It cannot be switched on while the reactor is damaged or tripped."
+	ru_desc = "Тумблер: Нейтронный ускоритель 3000. Вверху ускоритель стреляет пучками нейтронов в активную зону: больше тепла от тех же стержней, меньше запас. Нельзя включить при повреждённом или остановленном реакторе."
 
 /obj/structure/reactor_part/toggle/boost/is_on(obj/machinery/submarine_reactor_core/R)
 	return R.boost

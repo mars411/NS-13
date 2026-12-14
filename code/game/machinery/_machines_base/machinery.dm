@@ -149,13 +149,19 @@
 		return
 	switch(severity)
 		if(EX_ACT_DEVASTATING)
-			qdel(src)
+			blast_destroy()
 		if(EX_ACT_HEAVY)
 			if (prob(50))
-				qdel(src)
+				blast_destroy()
 		if(EX_ACT_LIGHT)
 			if (prob(25))
-				qdel(src)
+				blast_destroy()
+
+/// What an explosion that destroys this machine does to it. By default the machine is deleted; submarine machines leave a wreck that can be rebuilt (see submarine_rebuild.dm).
+/obj/machinery/proc/blast_destroy()
+	if (nsr_wreckable && nsr_make_wreck(src))
+		return
+	qdel(src)
 
 /obj/machinery/CanUseTopic(mob/user)
 	if(MACHINE_IS_BROKEN(src))

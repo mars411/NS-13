@@ -316,3 +316,251 @@
 	fresh.queue_icon_update()
 	playsound(T, NS_SND_BUILT, 60, TRUE)
 	fresh.nsr_visible(SPAN_NOTICE("\The [fresh] is rebuilt. The vessel is empty and cold: load the fuel and start it up the usual way."), SPAN_NOTICE("[fresh] перестроен. Сосуд пуст и холоден: загрузите топливо и запускайте как обычно."))
+
+// ----------------------------------------------------------------------------
+// ОСТОВЫ РАЗРУШЕННЫХ МАШИН (ревизия 77, просьба автора: всё построенное можно перестроить после взрыва реактора)
+// ----------------------------------------------------------------------------
+// Раньше взрыв просто удалял машину (стоковый /obj/machinery/ex_act), и без неё ничего не оставалось. Теперь машины подлодки (nsr_wreckable) при разрушении взрывом
+// оставляют остов: тот же спрайт, но чёрный и обгоревший. Остов запоминает тип машины, поворот и метки. Перестройка: сварщик вырезает обгоревшее, затем сталь и кабель
+// (сколько, зависит от машины), затем сварщик собирает машину заново: она встаёт новая, с теми же метками, и сама подключается к трубам.
+// Не разрушаются ядро и секции реактора (у них своя перестройка выше), забортный приёмник (чинится сваркой), стеклянный бак (стекло), скрытые фланцы труб.
+
+/obj/machinery/var/nsr_wreckable = FALSE
+
+/obj/machinery/submarine_pressurizer
+	nsr_wreckable = TRUE
+
+/obj/machinery/submarine_makeup_pump
+	nsr_wreckable = TRUE
+
+/obj/machinery/submarine_steam_generator
+	nsr_wreckable = TRUE
+
+/obj/machinery/submarine_primary_pump
+	nsr_wreckable = TRUE
+
+/obj/machinery/submarine_dredge
+	nsr_wreckable = TRUE
+
+/obj/machinery/submarine_centrifuge
+	nsr_wreckable = TRUE
+
+/obj/machinery/rotating_alarm/submarine
+	nsr_wreckable = TRUE
+
+/obj/machinery/computer/submarine_reactor_console
+	nsr_wreckable = TRUE
+
+/obj/machinery/computer/submarine_turbine_console
+	nsr_wreckable = TRUE
+
+/obj/machinery/computer/submarine_water_console
+	nsr_wreckable = TRUE
+
+/obj/machinery/power/submarine_turbine_generator
+	nsr_wreckable = TRUE
+
+/obj/machinery/power/submarine_load_bank
+	nsr_wreckable = TRUE
+
+/obj/machinery/atmospherics/binary/submarine_turbine_section
+	nsr_wreckable = TRUE
+
+/obj/machinery/atmospherics/binary/submarine_relief_valve
+	nsr_wreckable = TRUE
+
+/obj/machinery/atmospherics/binary/submarine_condenser
+	nsr_wreckable = TRUE
+
+/obj/machinery/atmospherics/binary/submarine_feed_pump
+	nsr_wreckable = TRUE
+
+/obj/machinery/atmospherics/unary/tank/submarine_reactor_steam_port
+	nsr_wreckable = TRUE
+
+/obj/machinery/atmospherics/unary/tank/submarine_feed_inlet
+	nsr_wreckable = TRUE
+
+/// Скрытые фланцы водяной линии это часть машины, а не отдельный прибор: взрыв их не уничтожает.
+/obj/machinery/atmospherics/unary/tank/submarine_water_port/ex_act(severity)
+	return
+
+/// Сколько стали и кабеля нужно, чтобы собрать машину этого типа. Возвращает list(сталь, кабель).
+/proc/nsr_wreck_cost(path)
+	if(ispath(path, /obj/machinery/submarine_steam_generator) || ispath(path, /obj/machinery/submarine_pressurizer) || ispath(path, /obj/machinery/submarine_primary_pump) \
+		|| ispath(path, /obj/machinery/atmospherics/binary/submarine_turbine_section) || ispath(path, /obj/machinery/power/submarine_turbine_generator))
+		return list(NSR_WRECK_STEEL_HEAVY, NSR_WRECK_CABLE_HEAVY)
+	return list(NSR_WRECK_STEEL, NSR_WRECK_CABLE)
+
+/// Присоединить только что собранную трубную машину к сетям: как это делает стоковая сборка трубы (atmos_init и build_network у неё и у соседей).
+/proc/nsr_atmos_rejoin(obj/machinery/atmospherics/A)
+	A.atmos_init()
+	A.build_network()
+	for(var/nv in list("node", "node1", "node2", "node3", "node4"))
+		if(!(nv in A.vars))
+			continue
+		var/obj/machinery/atmospherics/N = A.vars[nv]
+		if(istype(N))
+			N.atmos_init()
+			N.build_network()
+
+/// Заменить разрушенную машину остовом. Возвращает TRUE, если остов оставлен (тогда машину не удаляют отдельно: она удаляется здесь).
+/proc/nsr_make_wreck(obj/machinery/M)
+	var/turf/T = get_turf(M)
+	if(!T || QDELETED(M))
+		return FALSE
+	var/obj/structure/submarine_wreck/W = new(T)
+	W.record(M)
+	qdel(M)
+	return TRUE
+
+/obj/structure/submarine_wreck
+	name = "wrecked machine"
+	desc = "The burnt, twisted wreck of a machine. With a welder, steel and cable it could be rebuilt."
+	density = TRUE
+	anchored = TRUE
+	/// Тип машины, которая стояла здесь, её поворот и сдвиг спрайта.
+	var/machine_path
+	var/machine_dir = SOUTH
+	var/machine_px = 0
+	var/machine_py = 0
+	/// Метки, которые надо вернуть новой машине (reactor_id и подобные).
+	var/list/saved_vars
+	/// Обгоревшее вырезано сваркой (первый шаг).
+	var/cleared = FALSE
+	var/steel_need = NSR_WRECK_STEEL
+	var/cable_need = NSR_WRECK_CABLE
+	var/steel_have = 0
+	var/cable_have = 0
+
+/// Запомнить машину и принять её вид (чёрный, обгоревший).
+/obj/structure/submarine_wreck/proc/record(obj/machinery/M)
+	machine_path = M.type
+	machine_dir = M.dir
+	machine_px = M.pixel_x
+	machine_py = M.pixel_y
+	saved_vars = list()
+	for(var/k in list("reactor_id", "turbine_id", "id_tag"))
+		if(k in M.vars)
+			saved_vars[k] = M.vars[k]
+	var/list/cost = nsr_wreck_cost(machine_path)
+	steel_need = cost[1]
+	cable_need = cost[2]
+	appearance = M.appearance
+	name = "wrecked [M.name]"
+	desc = initial(desc)
+	color = "#2b2b2b"
+	density = TRUE
+	anchored = TRUE
+
+/// Чего ещё не хватает, одной строкой.
+/obj/structure/submarine_wreck/proc/missing_text(mob/user)
+	return nsr_trf(user, "Still needed: steel [max(steel_need - steel_have, 0)], cable [max(cable_need - cable_have, 0)].", "Ещё нужно: стали [max(steel_need - steel_have, 0)], кабеля [max(cable_need - cable_have, 0)].")
+
+/obj/structure/submarine_wreck/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Обгоревший, искорёженный остов машины. Сварщиком, сталью и кабелем его можно собрать заново.")
+	nsr_lang_for(user)
+	if(!cleared)
+		to_chat(user, SPAN_NOTICE(nsr_tr("First cut the burnt wreckage away with a welder.", "Сначала вырежьте обгоревшее сварщиком.")))
+	else if(steel_have < steel_need || cable_have < cable_need)
+		to_chat(user, SPAN_NOTICE(missing_text(user)))
+	else
+		to_chat(user, SPAN_NOTICE(nsr_tr("Everything is in place. Weld it together.", "Всё заложено. Осталось сварить.")))
+
+/obj/structure/submarine_wreck/use_tool(obj/item/tool, mob/living/user, list/click_params)
+	if(isWelder(tool))
+		return weld(tool, user)
+	if(istype(tool, /obj/item/stack/cable_coil))
+		return add_material(tool, user, FALSE)
+	if(istype(tool, /obj/item/stack/material))
+		var/obj/item/stack/material/sheet = tool
+		if(sheet.material && !sheet.reinf_material && sheet.material.name == MATERIAL_STEEL)
+			return add_material(tool, user, TRUE)
+	return ..()
+
+/obj/structure/submarine_wreck/proc/add_material(obj/item/stack/stack, mob/living/user, is_steel)
+	if(!cleared)
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "First cut the burnt wreckage away with a welder.", "Сначала вырежьте обгоревшее сварщиком.")))
+		return TRUE
+	var/need = is_steel ? steel_need - steel_have : cable_need - cable_have
+	if(need <= 0)
+		to_chat(user, SPAN_NOTICE(nsr_trf(user, "There is enough of that already.", "Этого уже хватает.")))
+		return TRUE
+	var/amount = min(need, stack.get_amount())
+	if(amount <= 0 || !stack.use(amount))
+		return TRUE
+	if(is_steel)
+		steel_have += amount
+	else
+		cable_have += amount
+	playsound(src, NS_SND_BUILT, 30, TRUE)
+	to_chat(user, SPAN_NOTICE(nsr_trf(user, "You lay [amount] in. [missing_text(user)]", "Вы заложили: [amount]. [missing_text(user)]")))
+	return TRUE
+
+/obj/structure/submarine_wreck/proc/weld(obj/item/weldingtool/welder, mob/living/user)
+	var/building = cleared
+	if(building && (steel_have < steel_need || cable_have < cable_need))
+		to_chat(user, SPAN_WARNING(missing_text(user)))
+		return TRUE
+	if(!welder.remove_fuel(NSR_WRECK_FUEL, user))
+		return TRUE
+	user.nsr_visible(SPAN_NOTICE("\The [user] starts welding \the [src]."), SPAN_NOTICE("[user] начинает варить [src]."), SPAN_NOTICE("You start welding \the [src]."), SPAN_NOTICE("Вы начинаете варить [src]."))
+	playsound(src, NS_SND_WELD, 50, TRUE)
+	if(!NSR_DO_AFTER(user, building ? NSR_WRECK_BUILD_TIME : NSR_WRECK_CUT_TIME, src))
+		return TRUE
+	if(!building)
+		cleared = TRUE
+		to_chat(user, SPAN_NOTICE(nsr_trf(user, "You cut the burnt wreckage away. Now lay in steel and cable. [missing_text(user)]", "Вы вырезали обгоревшее. Теперь закладывайте сталь и кабель. [missing_text(user)]")))
+		playsound(src, NS_SND_BUILT, 40, TRUE)
+		return TRUE
+	assemble(user)
+	return TRUE
+
+/// Собрать машину заново на месте остова.
+/obj/structure/submarine_wreck/proc/assemble(mob/living/user)
+	var/turf/T = get_turf(src)
+	var/path = machine_path
+	var/mdir = machine_dir
+	var/mpx = machine_px
+	var/mpy = machine_py
+	var/list/marks = saved_vars
+	qdel(src)
+	var/obj/machinery/M = new path(T)
+	M.set_dir(mdir)
+	M.pixel_x = mpx
+	M.pixel_y = mpy
+	for(var/k in marks)
+		M.vars[k] = marks[k]
+	if(istype(M, /obj/machinery/atmospherics))
+		nsr_atmos_rejoin(M)
+	M.queue_icon_update()
+	playsound(T, NS_SND_BUILT, 60, TRUE)
+	M.nsr_visible(SPAN_NOTICE("\The [M] is rebuilt."), SPAN_NOTICE("[M] собрана заново."))
+
+// ----------------------------------------------------------------------------
+// ЗАПАСНОЙ ЯЩИК
+// ----------------------------------------------------------------------------
+
+/obj/item/stack/material/steel/submarine_spares
+	amount = NSR_SPARES_STEEL
+
+/obj/item/stack/cable_coil/submarine_spares
+	amount = NSR_SPARES_CABLE
+
+/obj/item/stack/material/glass/submarine_spares
+	amount = NSR_SPARES_GLASS
+
+/// Всё, чем чинят после аварии: сталь и кабель для остовов машин, стекло для бака, сварщик и куски труб.
+/obj/structure/closet/crate/submarine_repair
+	name = "repair supplies"
+	desc = "Steel, cable, glass, a welder and spare pipe for rebuilding what an accident has wrecked."
+
+/obj/structure/closet/crate/submarine_repair/WillContain()
+	return list(
+		/obj/item/stack/material/steel/submarine_spares = 1,
+		/obj/item/stack/cable_coil/submarine_spares = 1,
+		/obj/item/stack/material/glass/submarine_spares = 1,
+		/obj/item/weldingtool = 1,
+		/obj/item/pipe = 4
+	)

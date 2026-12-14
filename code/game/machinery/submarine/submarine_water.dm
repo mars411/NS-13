@@ -19,8 +19,8 @@
 	- Приёмник можно повредить: взрыв рядом (ex_act), а потом и левиафан (вызов damage_intake). Повреждённый приёмник не качает, а если клапан
 	  открыт, подливает забортную воду на пол. Клапан закрывают рукой; чинят сваркой, тоже при закрытом клапане.
 	- Бак и приёмник привязаны к реактору меткой reactor_id (как насос подпитки).
-	- Ревизия 77 (просьба автора: бак стеклянный, с настоящей водой внутри, слева у стены): бак это десять тайлов, патрубок (/obj/machinery/atmospherics/unary/tank/submarine_water_tank, нижний ряд справа)
-	  и девять секций /obj/structure/submarine_tank_glass. Уровень воды на спрайтах рисуется из реального количества воды в сети. Стекло бьётся (взрыв, удары), вода вытекает на пол
+	- Ревизия 77 (просьба автора: бак стеклянный, с настоящей водой внутри, слева у стены): бак это шесть тайлов 3 x 2 (x33..35, у стены), патрубок (/obj/machinery/atmospherics/unary/tank/submarine_water_tank, нижний ряд справа)
+	  и пять секций /obj/structure/submarine_tank_glass. Рядом консоль мониторинга воды. Уровень воды на спрайтах рисуется из реального количества воды в сети. Стекло бьётся (взрыв, удары), вода вытекает на пол
 	  по-настоящему (NSR_TANK_SPILL в секунду с секции); чинят листами стекла (NSR_TANK_GLASS_SHEETS).
 	- Ревизия 76 (просьба автора: бак физичный, с настоящей водой, и трубы к машинам): бак это настоящий бак на водяной линии (atmos unary tank), вода в нём вещество Water
 	  (GAS_LIQUID_WATER) в газовой смеси, 1 единица = NSR_MOLES_PER_PERCENT моль. От бака идут водяные трубы (/obj/machinery/atmospherics/pipe/simple/visible/submarine_water, тройник manifold/visible/submarine_water)
@@ -166,8 +166,8 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 	playsound(pane, NS_SND_BUILT, 50, TRUE)
 	return TRUE
 
-/// Стеклянный бак с настоящей водой (ревизия 77, просьба автора: бак физичный, стекло и настоящая вода внутри). Бак состоит из десяти тайлов: этот тайл (патрубок, нижний ряд справа)
-/// и девять секций /obj/structure/submarine_tank_glass. Вода в нём вещество Water в смеси бака (ревизия 76), трубы к приёмнику и насосу подпитки соединяют их в одну сеть;
+/// Стеклянный бак с настоящей водой (ревизия 77, просьба автора: бак физичный, стекло и настоящая вода внутри). Бак состоит из шести тайлов (3 x 2): этот тайл (патрубок, нижний ряд справа)
+/// и пять секций /obj/structure/submarine_tank_glass. Вода в нём вещество Water в смеси бака (ревизия 76), трубы к приёмнику и насосу подпитки соединяют их в одну сеть;
 /// уровень на спрайтах рисуется из реального количества воды. Стекло бьётся, и вода вытекает на пол по-настоящему; чинят листами стекла.
 /obj/machinery/atmospherics/unary/tank/submarine_water_tank
 	name = "reserve water tank"
@@ -371,6 +371,39 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 		return TRUE
 	return ..()
 
+/// Водяная труба не исчезает от взрыва или перегрузки (ревизия 77, просьба автора: сварка): она трескается и течёт, пока её не заварят. Трещина это флаг nsr_cracked и утечка (set_leaking).
+/obj/machinery/atmospherics/pipe/var/nsr_cracked = FALSE
+
+/obj/machinery/atmospherics/pipe/proc/nsr_crack()
+	if(nsr_cracked)
+		return
+	nsr_cracked = TRUE
+	visible_message(SPAN_DANGER("\The [src] cracks open and water spurts out!"))
+	playsound(loc, 'sound/effects/bang.ogg', 25, TRUE)
+	set_leaking(TRUE)
+	update_icon()
+
+/// Заварить трещину водяной трубы. Возвращает TRUE, если инструмент обработан (сварщик).
+/proc/nsr_water_pipe_weld(obj/machinery/atmospherics/pipe/P, obj/item/tool, mob/living/user)
+	if(!isWelder(tool))
+		return FALSE
+	if(!P.nsr_cracked && P.get_current_health() >= P.get_max_health())
+		to_chat(user, SPAN_NOTICE(nsr_trf(user, "\The [P] is sound, there is nothing to weld.", "[P] цела, варить нечего.")))
+		return TRUE
+	var/obj/item/weldingtool/welder = tool
+	if(!welder.remove_fuel(NSR_PIPE_WELD_FUEL, user))
+		return TRUE
+	user.nsr_visible(SPAN_NOTICE("\The [user] starts welding \the [P]."), SPAN_NOTICE("[user] начинает варить [P]."), SPAN_NOTICE("You start welding \the [P]."), SPAN_NOTICE("Вы начинаете варить [P]."))
+	playsound(P, NS_SND_WELD, 50, TRUE)
+	if(!NSR_DO_AFTER(user, NSR_PIPE_WELD_TIME, P))
+		return TRUE
+	P.restore_health(P.get_max_health(), skip_can_restore_check = TRUE)
+	P.nsr_cracked = FALSE
+	P.update_icon()
+	user.nsr_visible(SPAN_NOTICE("\The [user] welds \the [P] whole."), SPAN_NOTICE("[user] заваривает [P]."), SPAN_NOTICE("You weld \the [P] whole."), SPAN_NOTICE("Вы заварили [P], она цела."))
+	playsound(P, NS_SND_BUILT, 50, TRUE)
+	return TRUE
+
 /// Тройник водяной трубы: dir это сторона, где трубы нет (как у стокового). Рисуется тем же спрайтом трубы мусоропровода, что и водяная труба: прямая и поворот.
 /obj/machinery/atmospherics/pipe/manifold/visible/submarine_water
 	name = "water pipe junction"
@@ -378,10 +411,25 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 	connect_types = CONNECT_TYPE_WATER
 	color = PIPE_COLOR_CYAN
 
+/obj/machinery/atmospherics/pipe/manifold/visible/submarine_water/burst()
+	nsr_crack()
+
+/obj/machinery/atmospherics/pipe/manifold/visible/submarine_water/on_revive()
+	..()
+	nsr_cracked = FALSE
+	update_icon()
+
+/obj/machinery/atmospherics/pipe/manifold/visible/submarine_water/use_tool(obj/item/tool, mob/living/user, list/click_params)
+	if(nsr_water_pipe_weld(src, tool, user))
+		return TRUE
+	return ..()
+
 /obj/machinery/atmospherics/pipe/manifold/visible/submarine_water/on_update_icon(safety = 0)
 	..()
 	if(QDELETED(src) || !atmos_initalized)
 		return
+	if(nsr_cracked)
+		set_leaking(TRUE)
 	// Перекладина идёт вдоль оси, на которой есть два конца; отвод (ножка) это поворот к одному из концов.
 	var/bar_draw = EAST
 	var/corner_draw = EAST
@@ -674,3 +722,146 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 			to_chat(user, SPAN_WARNING(nsr_tr("There is no filter in it.", "Фильтра в нём нет.")))
 		if(broken)
 			to_chat(user, SPAN_DANGER(nsr_tr("Its housing is cracked. Close the valve and weld it.", "Корпус треснул. Закройте клапан и заварите его.")))
+
+// ----------------------------------------------------------------------------
+// КОНСОЛЬ МОНИТОРИНГА ВОДЫ (ревизия 77, просьба автора: рядом с баком консоль, где видно давление и остальное)
+// ----------------------------------------------------------------------------
+// Только показывает: уровень, давление и температуру технического бака, воду в трубах, состояние забортного приёмника и насоса подпитки, разбитое стекло и трещины труб.
+// Окно NanoUI на одном шаблоне (nano/templates/submarine_water_panel.tmpl): все подписи приходят из данных на языке игрока.
+
+/obj/machinery/computer/submarine_water_console
+	name = "water monitoring panel"
+	desc = "A panel with gauges for the reserve water tank and the water line: level, pressure, temperature, the sea intake, the makeup pump and any leaks."
+	machine_name = "water monitoring panel"
+	machine_desc = "Shows the level, pressure and temperature of the reserve water tank, the sea intake, the makeup pump and leaks in the water line."
+	// Спрайт временный: блок управления из стокового Бэя. Заменить на свой.
+	icon = 'icons/obj/machines/power/antimatter.dmi'
+	icon_state = "control_on"
+	clicksound = "button"
+	atom_flags = ATOM_FLAG_NO_TEMP_CHANGE
+	// Как у пульта реактора: не собирается из деталей. Панель только показывает показания датчиков, поэтому работает и без питания щитка.
+	construct_state = null
+	stat_immune = MACHINE_STAT_NOPOWER | MACHINE_STAT_NOSCREEN | MACHINE_STAT_NOINPUT
+	/// Метка реактора. Должна совпадать с reactor_id бака.
+	var/reactor_id = "main"
+
+/obj/machinery/computer/submarine_water_console/on_update_icon()
+	// Не вызываем родителя: он рисует экран и клавиатуру компьютера, которых у панели нет.
+	ClearOverlays()
+	icon_state = "control_on"
+
+/obj/machinery/computer/submarine_water_console/interface_interact(mob/user)
+	ui_interact(user)
+	return TRUE
+
+/obj/machinery/computer/submarine_water_console/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
+	nsr_lang_for(user)
+	var/list/data = build_ui_data()
+	ui = SSnano.try_update_ui(user, src, ui_key, ui, data, force_open)
+	if(!ui)
+		ui = new(user, src, ui_key, "submarine_water_panel.tmpl", nsr_tr("Water line monitor", "Монитор водяной линии"), 540, 620)
+		ui.set_initial_data(data)
+		ui.open()
+		ui.set_auto_update(1)
+
+/obj/machinery/computer/submarine_water_console/Topic(href, href_list)
+	if(..())
+		return 1
+	nsr_lang_for(usr)
+	if(href_list["nsw_lang"])
+		nsr_lang_toggle(usr)
+		SSnano.close_user_uis(usr, src, "main")
+		ui_interact(usr)
+		return 1
+
+/// Данные окна. Подписи (data.tr) и тексты состояний уже на языке игрока.
+/obj/machinery/computer/submarine_water_console/proc/build_ui_data()
+	var/list/data = list()
+	data["tr"] = list(
+		"title" = nsr_tr("WATER LINE MONITOR", "МОНИТОР ВОДЯНОЙ ЛИНИИ"),
+		"lang" = nsr_tr("Русский", "English"),
+		"level" = nsr_tr("RESERVE TANK LEVEL", "УРОВЕНЬ ТЕХНИЧЕСКОГО БАКА"),
+		"pressure" = nsr_tr("PRESSURE", "ДАВЛЕНИЕ"),
+		"temp" = nsr_tr("TEMPERATURE", "ТЕМПЕРАТУРА"),
+		"pipes" = nsr_tr("WATER IN THE LINE", "ВОДА В ЛИНИИ"),
+		"glass" = nsr_tr("TANK GLASS", "СТЕКЛО БАКА"),
+		"cracks" = nsr_tr("PIPE CRACKS", "ТРЕЩИНЫ ТРУБ"),
+		"intake" = nsr_tr("SEA INTAKE", "ЗАБОРТНЫЙ ПРИЁМНИК"),
+		"makeup" = nsr_tr("MAKEUP PUMP", "НАСОС ПОДПИТКИ"),
+		"units" = nsr_tr("units", "ед."),
+		"of" = nsr_tr("of", "из"),
+		"filter" = nsr_tr("filter flow", "поток через фильтр"),
+		"setting" = nsr_tr("setting", "уставка"),
+		"noTank" = nsr_tr("NO RESERVE TANK ON THE LINE. There is nothing to monitor.", "НА ЛИНИИ НЕТ ТЕХНИЧЕСКОГО БАКА. Контролировать нечего."),
+		"leakWarn" = nsr_tr("LEAK. Water is pouring out of the line: replace broken tank glass with glass sheets, weld cracked pipes.", "ТЕЧЬ. Вода вытекает из линии: разбитое стекло бака меняют листами стекла, треснувшие трубы завариваются сваркой.")
+	)
+	var/obj/machinery/atmospherics/unary/tank/submarine_water_tank/T = nsr_find_water_tank(reactor_id)
+	data["hasTank"] = !!T
+	var/leaking = FALSE
+	var/state_text = nsr_tr("NO TANK", "НЕТ БАКА")
+	var/state_class = "bad"
+	if(T)
+		var/pct = round(T.level_pct())
+		data["pct"] = pct
+		data["pctClass"] = pct < NSR_TANK_CRIT ? "bad" : (pct < NSR_TANK_WARN ? "average" : "good")
+		data["units"] = round(T.water_units(), 0.1)
+		data["unitsMax"] = NSR_TANK_MAX
+		data["kpa"] = round(T.air_contents.return_pressure())
+		data["tempC"] = round(T.air_contents.temperature - T0C)
+		var/panes = 1 + length(T.get_panes())
+		var/broken_panes = T.glass_broken ? 1 : 0
+		for(var/obj/structure/submarine_tank_glass/G in T.get_panes())
+			if(G.glass_broken)
+				broken_panes++
+		data["panes"] = panes
+		data["panesBroken"] = broken_panes
+		data["panesClass"] = broken_panes ? "bad" : "good"
+		var/net_units = nsr_net_water_units(T)
+		data["lineUnits"] = round(net_units, 0.1)
+		var/cracked = 0
+		if(T.network)
+			for(var/datum/pipeline/L in T.network.line_members)
+				for(var/obj/machinery/atmospherics/pipe/P in L.members)
+					if(P.nsr_cracked)
+						cracked++
+		data["cracked"] = cracked
+		data["crackedClass"] = cracked ? "bad" : "good"
+		leaking = (broken_panes > 0 || cracked > 0)
+		if(leaking)
+			state_text = nsr_tr("LEAK", "ТЕЧЬ")
+			state_class = "bad"
+		else if(pct < NSR_TANK_CRIT)
+			state_text = nsr_tr("CRITICAL LEVEL", "КРИТИЧЕСКИЙ УРОВЕНЬ")
+			state_class = "bad"
+		else if(pct < NSR_TANK_WARN)
+			state_text = nsr_tr("LOW LEVEL", "НИЗКИЙ УРОВЕНЬ")
+			state_class = "average"
+		else
+			state_text = nsr_tr("NORMAL", "НОРМА")
+			state_class = "good"
+	data["leaking"] = leaking
+	data["stateText"] = state_text
+	data["stateClass"] = state_class
+	var/obj/machinery/submarine_sea_intake/si
+	for(var/obj/machinery/submarine_sea_intake/I in GLOB.submarine_sea_intakes)
+		if(I.reactor_id == reactor_id && !QDELETED(I))
+			si = I
+			break
+	data["hasIntake"] = !!si
+	if(si)
+		var/st = si.get_state_text()
+		data["intakeText"] = nsr_ru(st)
+		data["intakeClass"] = (st == "FILLING" || st == "TANK FULL") ? "good" : ((st == "CLOSED") ? "average" : "bad")
+		data["intakeFlow"] = si.cartridge ? round(si.cartridge.flow_factor() * 100) : 0
+	var/obj/machinery/submarine_makeup_pump/mk
+	for(var/obj/machinery/submarine_makeup_pump/P in GLOB.submarine_makeup_pumps)
+		if(P.reactor_id == reactor_id && !QDELETED(P))
+			mk = P
+			break
+	data["hasMakeup"] = !!mk
+	if(mk)
+		var/mst = mk.get_state_text()
+		data["makeupText"] = nsr_ru(mst)
+		data["makeupClass"] = (mst == "NO POWER" || mst == "TANK EMPTY" || mst == "LINE BURST") ? "bad" : "good"
+		data["makeupSetting"] = round(mk.setting)
+	return data
