@@ -788,12 +788,14 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 		"cracks" = nsr_tr("PIPE CRACKS", "ТРЕЩИНЫ ТРУБ"),
 		"intake" = nsr_tr("SEA INTAKE", "ЗАБОРТНЫЙ ПРИЁМНИК"),
 		"makeup" = nsr_tr("MAKEUP PUMP", "НАСОС ПОДПИТКИ"),
+		"fill" = nsr_tr("SECONDARY CIRCUIT VALVE", "КЛАПАН ВО ВТОРОЙ КОНТУР"),
 		"units" = nsr_tr("units", "ед."),
 		"of" = nsr_tr("of", "из"),
 		"filter" = nsr_tr("filter flow", "поток через фильтр"),
 		"setting" = nsr_tr("setting", "уставка"),
 		"noTank" = nsr_tr("NO RESERVE TANK ON THE LINE. There is nothing to monitor.", "НА ЛИНИИ НЕТ ТЕХНИЧЕСКОГО БАКА. Контролировать нечего."),
-		"leakWarn" = nsr_tr("LEAK. Water is pouring out of the line: replace broken tank glass with glass sheets, weld cracked pipes.", "ТЕЧЬ. Вода вытекает из линии: разбитое стекло бака меняют листами стекла, треснувшие трубы завариваются сваркой.")
+		"leakWarn" = nsr_tr("LEAK. Water is pouring out of the line: replace broken tank glass with glass sheets, weld cracked pipes.", "ТЕЧЬ. Вода вытекает из линии: разбитое стекло бака меняют листами стекла, треснувшие трубы завариваются сваркой."),
+		"wrecked" = nsr_tr("WRECKED, needs rebuilding", "РАЗРУШЕНО, нужна сборка")
 	)
 	var/obj/machinery/atmospherics/unary/tank/submarine_water_tank/T = nsr_find_water_tank(reactor_id)
 	data["hasTank"] = !!T
@@ -858,10 +860,51 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 		if(P.reactor_id == reactor_id && !QDELETED(P))
 			mk = P
 			break
+	data["wreckCount"] = length(GLOB.submarine_wrecks)
+	data["wreckText"] = nsr_wreck_text()
+	var/obj/machinery/atmospherics/valve/submarine_water/fv
+	for(var/obj/machinery/atmospherics/valve/submarine_water/V in GLOB.submarine_fill_valves)
+		if(!QDELETED(V))
+			fv = V
+			break
+	data["hasFill"] = !!fv
+	if(fv)
+		data["fillText"] = fv.open ? nsr_tr("OPEN", "ОТКРЫТ") : nsr_tr("CLOSED", "ЗАКРЫТ")
+		data["fillClass"] = fv.open ? "average" : "good"
 	data["hasMakeup"] = !!mk
 	if(mk)
 		var/mst = mk.get_state_text()
 		data["makeupText"] = nsr_ru(mst)
-		data["makeupClass"] = (mst == "NO POWER" || mst == "TANK EMPTY" || mst == "LINE BURST") ? "bad" : "good"
+		data["makeupClass"] = (mst == "NO POWER" || mst == "TANK EMPTY" || mst == "LINE BURST" || mst == "BROKEN") ? "bad" : "good"
 		data["makeupSetting"] = round(mk.setting)
 	return data
+
+// ----------------------------------------------------------------------------
+// РУЧНОЙ КЛАПАН ВОДЫ ВО ВТОРОЙ КОНТУР (ревизия 77)
+// ----------------------------------------------------------------------------
+
+GLOBAL_LIST_EMPTY(submarine_fill_valves)
+
+/// Ручной клапан между линией технического бака и линией конденсата второго контура (всасывание питательного насоса), решение автора (13.12):
+/// сейчас ручной, позже будет автоматический. Закрыт на старте. Пока он открыт, сети бака и конденсата объединены (стоковая механика клапана),
+/// вода бака идёт во второй контур, и питательный насос может её качать. Сила напора при слиянии сетей в игре не проверена [TBD].
+/obj/machinery/atmospherics/valve/submarine_water
+	name = "condensate fill valve"
+	desc = "A manual valve between the reserve water tank line and the condensate line of the secondary circuit. Open it to let tank water into the secondary circuit."
+	connect_types = CONNECT_TYPE_WATER
+	color = PIPE_COLOR_CYAN
+
+/obj/machinery/atmospherics/valve/submarine_water/Initialize()
+	. = ..()
+	GLOB.submarine_fill_valves += src
+
+/obj/machinery/atmospherics/valve/submarine_water/Destroy()
+	GLOB.submarine_fill_valves -= src
+	return ..()
+
+/obj/machinery/atmospherics/valve/submarine_water/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Ручной клапан между линией технического бака и линией конденсата второго контура. Открытый, он пускает воду бака во второй контур.")
+	if(distance <= 3)
+		nsr_lang_for(user)
+		to_chat(user, nsr_tr("It is [open ? "open" : "closed"].", "Сейчас [open ? "открыт" : "закрыт"]."))

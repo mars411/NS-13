@@ -37,6 +37,9 @@
 {{if data.leaking}}
 <div class="nsrAlert"><b>{{:data.tr.leakWarn}}</b></div>
 {{/if}}
+{{if data.wreckCount > 0}}
+<div class="nsrAlert"><b>{{:data.tr.wrecked}} ({{:data.wreckCount}}):</b> {{:data.wreckText}}</div>
+{{/if}}
 {{if !data.hasTank}}
 <div class="nsrAlert">{{:data.tr.noTank}}</div>
 {{else}}
@@ -71,6 +74,12 @@
 		<div class="nsrCap">{{:data.tr.intake}}</div>
 		<div class="nsrVal nsrV_{{:data.intakeClass}}" style="font-size: 15px;">{{:data.intakeText}}</div>
 		<div class="nsrSub">{{:data.tr.filter}}: {{:data.intakeFlow}}%</div>
+	</div>
+	{{/if}}
+	{{if data.hasFill}}
+	<div class="nsrCard">
+		<div class="nsrCap">{{:data.tr.fill}}</div>
+		<div class="nsrVal nsrV_{{:data.fillClass}}" style="font-size: 15px;">{{:data.fillText}}</div>
 	</div>
 	{{/if}}
 	{{if data.hasMakeup}}

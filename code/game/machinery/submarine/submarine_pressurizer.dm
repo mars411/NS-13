@@ -15,6 +15,7 @@
 	- Насос подпитки (/obj/machinery/submarine_makeup_pump) добавляет воду в контур (плюс) или сливает (минус). С ревизии 74 вода берётся из
 	  технического бака (submarine_water.dm) и сливается обратно в него; бак пополняет забортный приёмник через фильтр. Пустой бак: подпитки нет
 	  (TANK EMPTY). Если бака на карте нет, насос работает как раньше, без предела. Нужен щиток.
+	  С ревизии 77 к контуру ведёт физическая линия подпитки (/obj/structure/submarine_primary_pipe/makeup): пока она разорвана, насос пишет LINE BURST.
 	- Автоматика подпитки (ревизия 19, по умолчанию выключена): ПИ-регулятор держит уровень воды в компенсаторе на уставке и сам ведёт насос.
 	  Пока она включена, уставку расхода руками не поменять. Решает течь: вода, которую течь уносит, возвращается подпиткой.
 */
@@ -147,6 +148,8 @@
 
 /// Текст о нагревателях для пульта.
 /obj/machinery/submarine_pressurizer/proc/get_heater_text()
+	if(nsr_is_broken())
+		return "BROKEN"
 	if(inoperable())
 		return "NO POWER"
 	if(uncovered)
@@ -231,6 +234,8 @@
 		return "NO AUTOMATION"
 	if(!core.pressurizer)
 		return "NO PRESSURIZER"
+	if(nsr_is_broken())
+		return "BROKEN"
 	if(inoperable())
 		return "NO POWER"
 	return ""
@@ -273,6 +278,10 @@
 /// Обмен водой с техническим баком (ревизия 74). delta это сколько воды (единиц) насос хочет дать контуру: плюс это подпитка, минус слив.
 /// Возвращает, сколько воды реально перешло контуру (со знаком). Если бака на карте нет, воды сколько угодно, как было раньше.
 /obj/machinery/submarine_makeup_pump/proc/exchange_tank(delta)
+	// Ревизия 77: линия подпитки (отрезок трубы между насосом и контуром) разорвана, вода никуда не идёт и ниоткуда не приходит.
+	if(line_burst())
+		tank_empty = FALSE
+		return 0
 	// Ревизия 76: вода идёт по настоящим трубам. Насос берёт её из сети через свой скрытый фланец (или отдаёт в сеть при сливе).
 	var/obj/machinery/atmospherics/unary/tank/submarine_water_port/P = nsr_water_port_at(src)
 	if(!P)
@@ -289,6 +298,18 @@
 		nsr_net_give_water(P, put * NSR_MOLES_PER_PERCENT)
 	return -put
 
+/// Отрезок линии подпитки рядом с насосом (ревизия 77). Если на карте его нет, возвращает null, и линия считается целой, как раньше.
+/obj/machinery/submarine_makeup_pump/proc/get_line()
+	RETURN_TYPE(/obj/structure/submarine_primary_pipe/makeup)
+	for(var/obj/structure/submarine_primary_pipe/makeup/L in range(2, src))
+		if(L.reactor_id == reactor_id && !QDELETED(L))
+			return L
+
+/// Линия подпитки разорвана (ревизия 77): пока её не заварят, насос бесполезен.
+/obj/machinery/submarine_makeup_pump/proc/line_burst()
+	var/obj/structure/submarine_primary_pipe/makeup/L = get_line()
+	return L && L.leak_stage >= 2
+
 /// Газоанализатор на насосе показывает воду в его фланце (ревизия 76).
 /obj/machinery/submarine_makeup_pump/return_air()
 	var/obj/machinery/atmospherics/unary/tank/submarine_water_port/P = nsr_water_port_at(src)
@@ -298,6 +319,10 @@
 
 /// Состояние для пульта.
 /obj/machinery/submarine_makeup_pump/proc/get_state_text()
+	if(line_burst())
+		return "LINE BURST"
+	if(nsr_is_broken())
+		return "BROKEN"
 	if(inoperable())
 		return "NO POWER"
 	if(setting > 0)

@@ -39,6 +39,12 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 	icon = 'icons/atmos/manifold.dmi'
 	icon_state = "core"
 
+/// Линия подпитки (ревизия 77): отрезок трубы между насосом подпитки и первичным контуром. Это такой же сегмент контура (рвётся и течёт так же),
+/// но пока он разорван (leak_stage 2), насос подпитки не может ни дать воды контуру, ни слить её (состояние насоса LINE BURST). Чинится сваркой.
+/obj/structure/submarine_primary_pipe/makeup
+	name = "makeup line"
+	desc = "A short steel pipe of the reactor's primary circuit that feeds the makeup pump's water into it. If it bursts, the pump cannot reach the circuit."
+
 /obj/structure/submarine_primary_pipe/Initialize()
 	. = ..()
 	GLOB.submarine_primary_pipes += src

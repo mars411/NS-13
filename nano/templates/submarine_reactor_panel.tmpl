@@ -82,6 +82,9 @@
 	{{/for}}
 	<div style="clear: both;"></div>
 </div>
+{{if data.wreckCount > 0}}
+<div class="nsrAlert"><b>РАЗРУШЕНО, НУЖНА СБОРКА ({{:data.wreckCount}}):</b> {{:data.wreckText}}. Остов вырезают сваркой, закладывают сталь и кабель и сваривают заново (ящик с запасом в зале реактора).</div>
+{{/if}}
 <div class="nsrRow"><div class="nsrCap">Бронеплиты</div>		{{if data.casingsOpen}}
 			<span class='average'>СНЯТО {{:data.casingsOpen}} из {{:data.casingsTotal}}</span>
 		{{else}}

@@ -381,6 +381,9 @@
 /obj/machinery/atmospherics/unary/tank/submarine_feed_inlet
 	nsr_wreckable = TRUE
 
+/obj/machinery/atmospherics/valve/submarine_water
+	nsr_wreckable = TRUE
+
 /// Скрытые фланцы водяной линии это часть машины, а не отдельный прибор: взрыв их не уничтожает.
 /obj/machinery/atmospherics/unary/tank/submarine_water_port/ex_act(severity)
 	return
@@ -414,6 +417,21 @@
 	qdel(M)
 	return TRUE
 
+/// Остовы разрушенных машин (ревизия 77): пульты показывают, что разрушено и ждёт сборки.
+GLOBAL_LIST_EMPTY(submarine_wrecks)
+
+/// Машина сломана по стоковому признаку (reason_broken не пуст: здоровье на нуле, нет деталей и т. п.) (ревизия 77). Состояния для пульта показывают это вместо «нет питания».
+/obj/machinery/proc/nsr_is_broken()
+	return !!reason_broken
+
+/// Названия всех разрушенных машин на лодке одной строкой (на языке зрителя), для красной строки пульта. Пустая строка, если остовов нет.
+/proc/nsr_wreck_text()
+	var/list/names = list()
+	for(var/obj/structure/submarine_wreck/W in GLOB.submarine_wrecks)
+		if(!QDELETED(W) && W.machine_name)
+			names += nsr_ru(W.machine_name)
+	return english_list(names, "", ", ", ", ")
+
 /obj/structure/submarine_wreck
 	name = "wrecked machine"
 	desc = "The burnt, twisted wreck of a machine. With a welder, steel and cable it could be rebuilt."
@@ -432,10 +450,21 @@
 	var/cable_need = NSR_WRECK_CABLE
 	var/steel_have = 0
 	var/cable_have = 0
+	/// Как называлась машина (для списка на пульте).
+	var/machine_name
+
+/obj/structure/submarine_wreck/Initialize()
+	. = ..()
+	GLOB.submarine_wrecks += src
+
+/obj/structure/submarine_wreck/Destroy()
+	GLOB.submarine_wrecks -= src
+	return ..()
 
 /// Запомнить машину и принять её вид (чёрный, обгоревший).
 /obj/structure/submarine_wreck/proc/record(obj/machinery/M)
 	machine_path = M.type
+	machine_name = M.name
 	machine_dir = M.dir
 	machine_px = M.pixel_x
 	machine_py = M.pixel_y

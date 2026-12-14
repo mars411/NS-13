@@ -82,6 +82,9 @@
 	{{/for}}
 	<div style="clear: both;"></div>
 </div>
+{{if data.wreckCount > 0}}
+<div class="nsrAlert"><b>WRECKED, NEEDS REBUILDING ({{:data.wreckCount}}):</b> {{:data.wreckText}}. Cut the wreck out with a welder, put in steel and cable, and weld it together again (spares crate in the reactor hall).</div>
+{{/if}}
 <div class="nsrRow"><div class="nsrCap">Armour plates</div>		{{if data.casingsOpen}}
 			<span class='average'>{{:data.casingsOpen}} of {{:data.casingsTotal}} REMOVED</span>
 		{{else}}

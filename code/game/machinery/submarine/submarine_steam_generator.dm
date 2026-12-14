@@ -403,6 +403,8 @@
 /obj/machinery/submarine_primary_pump/proc/get_state_text()
 	if(seized)
 		return "SEIZED"
+	if(nsr_is_broken())
+		return "BROKEN"
 	if(spin <= 0)
 		return inoperable() ? "NO POWER" : "STOPPED"
 	if(inoperable())

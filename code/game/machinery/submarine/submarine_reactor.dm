@@ -2501,7 +2501,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	pump_state = pump_water(dt)
 	// Если питания нет и насос должен был работать, пульт показывает причину, даже пока ротор ещё крутится.
 	if(!powered && speed > 0)
-		pump_state = "NO POWER"
+		pump_state = nsr_is_broken() ? "BROKEN" : "NO POWER"
 	update_heat(dt)
 	update_sound()
 
@@ -2743,6 +2743,10 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	data["damage"] = round(R.core_damage, 0.1)
 	data["damageClass"] = (R.core_damage >= NSR_DAMAGE_CRIT) ? "bad" : ((R.core_damage >= NSR_DAMAGE_WARN) ? "average" : "good")
 	data["leaking"] = R.leaking
+	// Ревизия 77: разрушенные и ждущие сборки машины
+	var/wreck_text = nsr_wreck_text()
+	data["wreckCount"] = length(GLOB.submarine_wrecks)
+	data["wreckText"] = wreck_text
 	var/pipes_total = 0
 	var/pipes_cracked = 0
 	var/pipes_broken = 0
@@ -2861,7 +2865,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 			data["pzrHeater"] = round(pz.heater)
 			data["pzrHeating"] = round(pz.heating * 100)
 			data["pzrHeaterText"] = nsr_ru(pz.get_heater_text())
-			data["pzrHeaterClass"] = (pz.get_heater_text() in list("NO POWER", "UNCOVERED")) ? "bad" : "good"
+			data["pzrHeaterClass"] = (pz.get_heater_text() in list("NO POWER", "UNCOVERED", "BROKEN")) ? "bad" : "good"
 			data["pzrSpray"] = round(pz.spray)
 			data["pzrAuto"] = pz.auto
 			data["pzrSet"] = pz.setpoint
@@ -2878,7 +2882,8 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 			var/obj/machinery/submarine_makeup_pump/mk = R.makeup_pump
 			data["mkSetting"] = round(mk.setting)
 			data["mkState"] = nsr_ru(mk.get_state_text())
-			data["mkClass"] = (mk.get_state_text() == "NO POWER" || mk.get_state_text() == "TANK EMPTY") ? "bad" : "good"
+			var/mk_state = mk.get_state_text()
+			data["mkClass"] = (mk_state == "NO POWER" || mk_state == "TANK EMPTY" || mk_state == "LINE BURST" || mk_state == "BROKEN") ? "bad" : "good"
 			data["mkAuto"] = mk.auto
 			data["mkAutoSet"] = mk.auto_set
 			data["mkAutoText"] = nsr_ru(mk.auto_text)
