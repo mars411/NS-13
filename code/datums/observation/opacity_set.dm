@@ -36,8 +36,7 @@ GLOBAL_TYPED_NEW(opacity_set_event, /singleton/observ/opacity_set)
 				T.has_opaque_atom = null
 			// NS-13: proximity triggers (looping sounds, infrared beams) listen for opacity changes of TURFS, but a door or hatch raises the event for itself,
 			// so an opened door never refreshed what they can reach: sound behind an open hatch stayed muffled as if it were shut. Notify the turf the door stands on too.
-			if (!istype(src, /turf))
-				GLOB.opacity_set_event.raise_event(T, old_opacity, new_opacity)
+			GLOB.opacity_set_event.raise_event(T, old_opacity, new_opacity)
 
 		return TRUE
 	else
