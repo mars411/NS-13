@@ -333,6 +333,9 @@
 /obj/machinery/submarine_makeup_pump
 	nsr_wreckable = TRUE
 
+/obj/machinery/submarine_cooling_pump
+	nsr_wreckable = TRUE
+
 /obj/machinery/submarine_steam_generator
 	nsr_wreckable = TRUE
 

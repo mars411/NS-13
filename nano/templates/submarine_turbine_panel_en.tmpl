@@ -307,6 +307,32 @@
 			<span class='bad'>no condenser</span>
 		{{/if}}
 	</div>
+<div class="nsrRow"><div class="nsrCap">Sea cooling pump</div>		{{if data.hasCooler}}
+			{{:helper.displayBar(data.coolerSpin, 0, 100, 'good')}}
+			<div class="statusValue">
+				{{:data.coolerSpin}} %
+			</div>
+			<div style="clear: both; padding-top: 4px;">
+				<span class='{{:data.coolerClass}}'><b>{{:data.coolerState}}</b></span>, setpoint {{:data.coolerSpeed}} %, sea water flow to the condenser {{:data.seaPct}} %
+			</div>
+			<div style="clear: both; padding-top: 4px;">
+				{{:helper.link(data.coolerSpeed > 0 ? 'Stop' : 'Start', null, {'action' : 'cooler_toggle'}, null, data.coolerSpeed > 0 ? 'selected' : null)}}
+				{{:helper.link('-10', null, {'action' : 'cooler_move', 'amount' : -10}, (data.coolerSpeed > 0) ? null : 'disabled')}}
+				{{:helper.link('-1', null, {'action' : 'cooler_move', 'amount' : -1}, (data.coolerSpeed > 0) ? null : 'disabled')}}
+				{{:helper.link('+1', null, {'action' : 'cooler_move', 'amount' : 1}, (data.coolerSpeed < 100) ? null : 'disabled')}}
+				{{:helper.link('+10', null, {'action' : 'cooler_move', 'amount' : 10}, (data.coolerSpeed < 100) ? null : 'disabled')}}
+			</div>
+			{{if data.seaPct < 5}}
+				<div class='bad' style="clear: both; padding-top: 4px;"><b>No sea water is flowing: the condenser takes no steam and the pressure before it is rising. Start the pump or check the power.</b></div>
+			{{/if}}
+		{{else}}
+			{{if data.seaPct > 0}}
+				<span class='average'>no pump is installed, water is supplied without a limit</span>
+			{{else}}
+				<span class='bad'>the cooling pump is gone (destroyed), no sea water flows: rebuild it</span>
+			{{/if}}
+		{{/if}}
+	</div>
 <div class="nsrRow"><div class="nsrCap">Relief valve</div>		{{if data.hasRelief}}
 			<span class='{{:data.reliefClass}}'><b>{{:data.reliefState}}</b></span>
 			, opens at {{:data.reliefBar}} bar, dumping {{:data.reliefFlow}} mol/s

@@ -1305,6 +1305,12 @@ var/global/list/nst_tab_alarms = list(
 		if(C.turbine_id == turbine_id)
 			return C
 
+/obj/machinery/computer/submarine_turbine_console/proc/get_cooler()
+	RETURN_TYPE(/obj/machinery/submarine_cooling_pump)
+	for(var/obj/machinery/submarine_cooling_pump/P in GLOB.submarine_cooling_pumps)
+		if(P.turbine_id == turbine_id)
+			return P
+
 /obj/machinery/computer/submarine_turbine_console/proc/get_relief()
 	for(var/obj/machinery/atmospherics/binary/submarine_relief_valve/V in GLOB.submarine_relief_valves)
 		if(V.turbine_id == turbine_id)
@@ -1464,7 +1470,16 @@ var/global/list/nst_tab_alarms = list(
 		data["condAutoSet"] = C.auto_set
 		data["condPressure"] = round(C.air1.return_pressure() / NSR_KPA_PER_BAR, 0.1)
 		data["condenserFlow"] = round(C.last_flow, 0.1)
-		data["condenserMax"] = round(NSR_CONDENSER_CAPACITY * C.cooling / 100, 0.1)
+		data["condenserMax"] = round(NSR_CONDENSER_CAPACITY * C.cooling / 100 * C.sea_flow(), 0.1)
+		data["seaPct"] = round(C.sea_flow() * 100)
+	var/obj/machinery/submarine_cooling_pump/CP = get_cooler()
+	data["hasCooler"] = !!CP
+	if(CP)
+		var/cooler_state = CP.get_state_text()
+		data["coolerSpeed"] = round(CP.speed)
+		data["coolerSpin"] = round(CP.spin)
+		data["coolerState"] = nsr_ru(cooler_state)
+		data["coolerClass"] = (cooler_state == "BROKEN" || cooler_state == "NO POWER") ? "bad" : ((cooler_state == "AT SPEED") ? "good" : "average")
 	var/obj/machinery/atmospherics/binary/submarine_relief_valve/V = get_relief()
 	data["hasRelief"] = !!V
 	if(V)
@@ -1557,6 +1572,19 @@ var/global/list/nst_tab_alarms = list(
 				nsr_deny(user, nsr_tr("No condenser is connected to this turbine.", "К этой турбине не подключён конденсатор."))
 			else if(cool_amount in list(-10, -1, 1, 10))
 				cond.act_cool_move(user, cool_amount)
+		if("cooler_move")
+			var/cooler_amount = text2num(href_list["amount"])
+			var/obj/machinery/submarine_cooling_pump/pump = get_cooler()
+			if(!pump)
+				nsr_deny(user, nsr_tr("No cooling pump is connected to this condenser.", "К конденсатору не подключён насос охлаждения."))
+			else if(cooler_amount in list(-10, -1, 1, 10))
+				pump.act_speed_move(user, cooler_amount)
+		if("cooler_toggle")
+			var/obj/machinery/submarine_cooling_pump/pump = get_cooler()
+			if(!pump)
+				nsr_deny(user, nsr_tr("No cooling pump is connected to this condenser.", "К конденсатору не подключён насос охлаждения."))
+			else
+				pump.act_toggle(user)
 		if("cond_auto")
 			var/obj/machinery/atmospherics/binary/submarine_condenser/cond = get_condenser()
 			if(!cond)

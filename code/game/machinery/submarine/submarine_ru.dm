@@ -85,6 +85,7 @@ var/global/list/nsr_ru_table = list(
 	// Названия машин для списка разрушенного на пультах (ревизия 77)
 	"pressurizer" = "компенсатор давления",
 	"makeup pump" = "насос подпитки",
+	"condenser cooling pump" = "насос охлаждения конденсатора",
 	"steam generator" = "парогенератор",
 	"main coolant pump" = "главный насос",
 	"seabed dredge" = "донный драгер",

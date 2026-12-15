@@ -307,6 +307,32 @@
 			<span class='bad'>нет конденсатора</span>
 		{{/if}}
 	</div>
+<div class="nsrRow"><div class="nsrCap">Забортный насос охлаждения</div>		{{if data.hasCooler}}
+			{{:helper.displayBar(data.coolerSpin, 0, 100, 'good')}}
+			<div class="statusValue">
+				{{:data.coolerSpin}} %
+			</div>
+			<div style="clear: both; padding-top: 4px;">
+				<span class='{{:data.coolerClass}}'><b>{{:data.coolerState}}</b></span>, уставка {{:data.coolerSpeed}} %, подача воды на конденсатор {{:data.seaPct}} %
+			</div>
+			<div style="clear: both; padding-top: 4px;">
+				{{:helper.link(data.coolerSpeed > 0 ? 'Остановить' : 'Запустить', null, {'action' : 'cooler_toggle'}, null, data.coolerSpeed > 0 ? 'selected' : null)}}
+				{{:helper.link('-10', null, {'action' : 'cooler_move', 'amount' : -10}, (data.coolerSpeed > 0) ? null : 'disabled')}}
+				{{:helper.link('-1', null, {'action' : 'cooler_move', 'amount' : -1}, (data.coolerSpeed > 0) ? null : 'disabled')}}
+				{{:helper.link('+1', null, {'action' : 'cooler_move', 'amount' : 1}, (data.coolerSpeed < 100) ? null : 'disabled')}}
+				{{:helper.link('+10', null, {'action' : 'cooler_move', 'amount' : 10}, (data.coolerSpeed < 100) ? null : 'disabled')}}
+			</div>
+			{{if data.seaPct < 5}}
+				<div class='bad' style="clear: both; padding-top: 4px;"><b>Нет подачи забортной воды: конденсатор не принимает пар, давление перед ним растёт. Запустите насос или проверьте питание.</b></div>
+			{{/if}}
+		{{else}}
+			{{if data.seaPct > 0}}
+				<span class='average'>насос не предусмотрен, вода подаётся без ограничения</span>
+			{{else}}
+				<span class='bad'>насоса охлаждения нет (разрушен), забортная вода не поступает: соберите его заново</span>
+			{{/if}}
+		{{/if}}
+	</div>
 <div class="nsrRow"><div class="nsrCap">Предохранительный клапан</div>		{{if data.hasRelief}}
 			<span class='{{:data.reliefClass}}'><b>{{:data.reliefState}}</b></span>
 			, открывается при {{:data.reliefBar}} бар, сбрасывает {{:data.reliefFlow}} моль/с

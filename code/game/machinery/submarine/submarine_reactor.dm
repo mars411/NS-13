@@ -2186,12 +2186,12 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 // ----------------------------------------------------------------------------
 
 /// Конденсатор пара. Двухпортовое устройство на трубах: пар входит с тыла (паровая труба), вода выходит вперёд (по dir,
-/// водяная труба). Холодит забортной водой, поэтому питания не требует. Принимает не больше NSR_CONDENSER_CAPACITY моль пара
-/// в секунду при мощности cooling 100% (мощность задают с пульта турбины, метка turbine_id). Сколько пара он не успел принять,
+/// водяная труба). Холодит забортной водой, которую гонит насос охлаждения (submarine_cooling.dm, ревизия 78), сам питания не требует. Принимает не больше
+/// NSR_CONDENSER_CAPACITY моль пара в секунду при мощности cooling 100% и полной подаче забортной воды (мощность задают с пульта турбины, метка turbine_id). Сколько пара он не успел принять,
 /// копится в трубах, и давление перед ним растёт. Конденсирует пар из ВСЕЙ паровой сети, а не только из своего объёма.
 /obj/machinery/atmospherics/binary/submarine_condenser
 	name = "steam condenser"
-	desc = "Cools steam against the cold sea outside the hull and turns it back into water. Steam enters at the back."
+	desc = "Cools steam against cold sea water, driven through its jacket by the cooling pump, and turns it back into water. Steam enters at the back."
 	// Временно: спрайт насоса из стока, окрашенный в голубой. Заменить своим.
 	icon = 'icons/atmos/pump.dmi'
 	icon_state = "off"
@@ -2207,6 +2207,8 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	var/cooling = 100
 	/// Сколько пара принято за последний тик, моль/с.
 	var/last_flow = 0
+	/// Подача забортной воды за последний тик, 0-1 (ревизия 78). Для пульта.
+	var/sea_factor = 1
 	/// Автоматика: если включена, мощностью охлаждения управляет регулятор, который держит давление пара перед конденсатором. По умолчанию выключена.
 	var/auto = FALSE
 	/// Давление пара перед конденсатором, которое держит автоматика, бар.
@@ -2264,9 +2266,21 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	cooling = clamp(cooling + amount, 0, 100)
 	return TRUE
 
+/// Подача забортной воды, 0-1 (ревизия 78): сумма подач насосов охлаждения с той же меткой турбины. Если для метки на карте насоса никогда не было, 1 (как раньше),
+/// если был, но его разрушили, 0.
+/obj/machinery/atmospherics/binary/submarine_condenser/proc/sea_flow()
+	if(!(turbine_id in GLOB.submarine_cooling_ids))
+		return 1
+	var/total = 0
+	for(var/obj/machinery/submarine_cooling_pump/P in GLOB.submarine_cooling_pumps)
+		if(P.turbine_id == turbine_id)
+			total += P.available()
+	return clamp(total, 0, 1)
+
 /obj/machinery/atmospherics/binary/submarine_condenser/Process(wait)
 	. = ..()
 	last_flow = 0
+	sea_factor = sea_flow()
 	if(!network1 || !network2)
 		return
 	var/dt = 2
@@ -2276,7 +2290,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		run_auto(dt)
 	// Конденсируется только пар. Прочие газы (воздух, попавший в паровую ветку) остаются на паровой стороне,
 	// так что в водяной ветке газов не бывает.
-	var/capacity = NSR_CONDENSER_CAPACITY * clamp(cooling, 0, 100) / 100 * dt
+	var/capacity = NSR_CONDENSER_CAPACITY * clamp(cooling, 0, 100) / 100 * sea_factor * dt
 	if(capacity <= 0)
 		return
 	// Пар берётся из всей паровой сети, а не только из объёма самого конденсатора: иначе он принимал бы лишь долю сети за такт.
