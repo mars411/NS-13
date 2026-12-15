@@ -373,6 +373,41 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 
 /// Водяная труба не исчезает от взрыва или перегрузки (ревизия 77, просьба автора: сварка): она трескается и течёт, пока её не заварят. Трещина это флаг nsr_cracked и утечка (set_leaking).
 /obj/machinery/atmospherics/pipe/var/nsr_cracked = FALSE
+/// Накопленная вода утечки, ещё не вылитая на пол (см. nsr_water_leak_process).
+/obj/machinery/atmospherics/pipe/var/nsr_leak_acc = 0
+
+/// Утечка воды из треснувшей трубы или тройника (ревизия 77: общая для обоих). Возвращает PROCESS_KILL, когда течь кончилась.
+/obj/machinery/atmospherics/pipe/proc/nsr_water_leak_process()
+	if(!leaking)
+		return PROCESS_KILL
+	var/turf/T = loc
+	var/datum/gas_mixture/pipe_air = parent.air
+	if(!istype(T) || !pipe_air || pipe_air.volume <= 0)
+		return
+	var/pipe_pressure = pipe_air.return_pressure()
+	if(pipe_pressure > 0)
+		var/datum/gas_mixture/room_air = T.return_air()
+		var/out_ratio = clamp(1 - room_air.return_pressure() / pipe_pressure, NSR_WATER_DRAIN_MIN, 1)
+		if(out_ratio > 0)
+			var/datum/gas_mixture/leaked = pipe_air.remove_ratio(out_ratio * min(1, volume / pipe_air.volume))
+			if(leaked)
+				// Ревизия 77: вода из трещины сразу лужей на этой клетке, а не облаком в воздух (там ZAS конденсировал её по 3-5 единиц на случайные клетки, и тонкие лужи исчезали).
+				var/leaked_water = leaked.get_gas(GAS_LIQUID_WATER)
+				if(leaked_water > 0)
+					leaked.adjust_gas(GAS_LIQUID_WATER, -leaked_water)
+					// Лужа тоньше порога исчезновения (3) в Бэе удаляется сама: мелкие порции копим и выливаем разом, не меньше NSR_FLUID_MIN_CHUNK.
+					nsr_leak_acc += leaked_water * NSR_LEAK_FLUID_PER_MOLE
+					if(nsr_leak_acc >= NSR_FLUID_MIN_CHUNK)
+						T.add_fluid(nsr_leak_acc, /datum/reagent/water)
+						nsr_leak_acc = 0
+				T.assume_air(leaked)
+			if(parent.network)
+				parent.network.update = 1
+	var/has_water = pipe_air.return_pressure() > 1 // кПа: шипение утечки пока в трубе остаётся заметное давление
+	if(!sound_token && has_water)
+		update_sound(1)
+	else if(sound_token && !has_water)
+		update_sound(0)
 
 /obj/machinery/atmospherics/pipe/proc/nsr_crack()
 	if(nsr_cracked)
