@@ -236,6 +236,13 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 		if(C.turbine_id == turbine_id)
 			return C
 
+/// Найти насос охлаждения конденсатора этой турбины (по turbine_id), ревизия 78.
+/obj/structure/turbine_part/proc/find_cooler()
+	RETURN_TYPE(/obj/machinery/submarine_cooling_pump)
+	for(var/obj/machinery/submarine_cooling_pump/P in GLOB.submarine_cooling_pumps)
+		if(P.turbine_id == turbine_id)
+			return P
+
 /// Кнопка шага (ревизия 41): двигает заслонку, охлаждение или уставку на фиксированный шаг, как кнопки «-10», «-1», «+1», «+10» в окне пульта.
 /obj/structure/turbine_part/button/step
 	cooldown = 4
@@ -526,6 +533,25 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 		return
 	C.toggle_auto()
 	to_chat(user, SPAN_NOTICE(nsr_tr("Condenser automation [C.auto ? "on" : "off"].", "Автоматика конденсатора [C.auto ? "включена" : "выключена"].")))
+
+/// Насос охлаждения конденсатора (ревизия 78, просьба автора): вверху насос включён и идёт на полную скорость, внизу остановлен. Тонкая настройка скорости
+/// и состояние контура в окне пульта; на самом насосе то же делает клик рукой.
+/obj/structure/turbine_part/toggle/cooler
+	name = "COOLING PUMP switch"
+	desc = "A toggle switch. Up starts the condenser cooling pump at full speed, down stops it. Without the pump the condenser takes no steam."
+	ru_desc = "Тумблер. Вверху насос охлаждения конденсатора включён на полную скорость, внизу остановлен. Без насоса конденсатор не принимает пар."
+
+/obj/structure/turbine_part/toggle/cooler/is_on(obj/machinery/power/submarine_turbine_generator/G)
+	var/obj/machinery/submarine_cooling_pump/CP = find_cooler()
+	return CP && CP.speed > 0
+
+/obj/structure/turbine_part/toggle/cooler/flip(mob/user, obj/machinery/power/submarine_turbine_generator/G)
+	var/obj/machinery/submarine_cooling_pump/CP = find_cooler()
+	if(!CP)
+		to_chat(user, SPAN_WARNING(nsr_tr("No cooling pump is connected to this turbine.", "К этой турбине не подключён насос охлаждения.")))
+		return
+	if(CP.act_toggle(user))
+		to_chat(user, SPAN_NOTICE(nsr_tr("Cooling pump: [CP.speed > 0 ? "start" : "stop"] commanded.", "Насос охлаждения: команда «[CP.speed > 0 ? "пуск" : "стоп"]».")))
 
 // ----------------------------------------------------------------------------
 // ЛАМПЫ
@@ -840,6 +866,9 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 
 /obj/structure/turbine_part/toggle/cond_auto
 	ru_name = "Автоматика конденсатора"
+
+/obj/structure/turbine_part/toggle/cooler
+	ru_name = "Насос охлаждения конденсатора"
 
 /obj/structure/turbine_part/lamp/tip_state(mob/user)
 	var/lit = (icon_state != "lamp_off")

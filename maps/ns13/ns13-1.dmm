@@ -1761,6 +1761,10 @@
 /obj/structure/turbine_part/toggle/cond_auto{
 	pixel_y = 8
 	},
+/obj/structure/turbine_part/toggle/cooler{
+	pixel_x = 10;
+	pixel_y = 8
+	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
 "dV" = (
