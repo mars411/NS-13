@@ -315,6 +315,11 @@
 			<div style="clear: both; padding-top: 4px;">
 				<span class='{{:data.coolerClass}}'><b>{{:data.coolerState}}</b></span>, setpoint {{:data.coolerSpeed}} %, sea water flow to the condenser {{:data.seaPct}} %
 			</div>
+			{{if data.coolerRadMax > 0}}
+				<div style="clear: both; padding-top: 4px;">
+					Loop: outside radiators sound {{:data.coolerRadOk}} of {{:data.coolerRadMax}}{{if data.coolerBurst > 0}}, <span class='bad'>pipes burst: {{:data.coolerBurst}}</span>{{/if}}{{if data.coolerCrack > 0}}, <span class='average'>pipes cracked: {{:data.coolerCrack}}</span>{{/if}}
+				</div>
+			{{/if}}
 			<div style="clear: both; padding-top: 4px;">
 				{{:helper.link(data.coolerSpeed > 0 ? 'Stop' : 'Start', null, {'action' : 'cooler_toggle'}, null, data.coolerSpeed > 0 ? 'selected' : null)}}
 				{{:helper.link('-10', null, {'action' : 'cooler_move', 'amount' : -10}, (data.coolerSpeed > 0) ? null : 'disabled')}}

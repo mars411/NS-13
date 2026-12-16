@@ -2191,7 +2191,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /// копится в трубах, и давление перед ним растёт. Конденсирует пар из ВСЕЙ паровой сети, а не только из своего объёма.
 /obj/machinery/atmospherics/binary/submarine_condenser
 	name = "steam condenser"
-	desc = "Cools steam against cold sea water, driven through its jacket by the cooling pump, and turns it back into water. Steam enters at the back."
+	desc = "Cools steam against cold coolant, driven through its jacket by the cooling pump and cooled again by the radiators in the sea, and turns it back into water. Steam enters at the back."
 	// Временно: спрайт насоса из стока, окрашенный в голубой. Заменить своим.
 	icon = 'icons/atmos/pump.dmi'
 	icon_state = "off"

@@ -315,6 +315,11 @@
 			<div style="clear: both; padding-top: 4px;">
 				<span class='{{:data.coolerClass}}'><b>{{:data.coolerState}}</b></span>, уставка {{:data.coolerSpeed}} %, подача воды на конденсатор {{:data.seaPct}} %
 			</div>
+			{{if data.coolerRadMax > 0}}
+				<div style="clear: both; padding-top: 4px;">
+					Контур: радиаторов снаружи исправных {{:data.coolerRadOk}} из {{:data.coolerRadMax}}{{if data.coolerBurst > 0}}, <span class='bad'>труб порвано: {{:data.coolerBurst}}</span>{{/if}}{{if data.coolerCrack > 0}}, <span class='average'>труб с трещиной: {{:data.coolerCrack}}</span>{{/if}}
+				</div>
+			{{/if}}
 			<div style="clear: both; padding-top: 4px;">
 				{{:helper.link(data.coolerSpeed > 0 ? 'Остановить' : 'Запустить', null, {'action' : 'cooler_toggle'}, null, data.coolerSpeed > 0 ? 'selected' : null)}}
 				{{:helper.link('-10', null, {'action' : 'cooler_move', 'amount' : -10}, (data.coolerSpeed > 0) ? null : 'disabled')}}

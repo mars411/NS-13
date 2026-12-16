@@ -1479,7 +1479,11 @@ var/global/list/nst_tab_alarms = list(
 		data["coolerSpeed"] = round(CP.speed)
 		data["coolerSpin"] = round(CP.spin)
 		data["coolerState"] = nsr_ru(cooler_state)
-		data["coolerClass"] = (cooler_state == "BROKEN" || cooler_state == "NO POWER") ? "bad" : ((cooler_state == "AT SPEED") ? "good" : "average")
+		data["coolerClass"] = (cooler_state == "BROKEN" || cooler_state == "NO POWER" || cooler_state == "LINE BURST") ? "bad" : ((cooler_state == "AT SPEED") ? "good" : "average")
+		data["coolerRadOk"] = CP.rad_ok
+		data["coolerRadMax"] = CP.rad_total
+		data["coolerBurst"] = CP.burst_parts
+		data["coolerCrack"] = CP.crack_parts
 	var/obj/machinery/atmospherics/binary/submarine_relief_valve/V = get_relief()
 	data["hasRelief"] = !!V
 	if(V)
