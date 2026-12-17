@@ -121,6 +121,7 @@
 		<div class="nsrVal nsrV_{{:data.vibClass}}">{{:data.vib}} <span class="nsrUnitTxt">mm/s</span></div>
 		{{:helper.displayBar(data.vib, 0, data.vibMax, data.vibClass)}}
 		<div class="nsrSub"><b>{{:data.vibText}}</b>: warning {{:data.vibHigh}}, danger {{:data.vibDanger}}</div>
+		<div class="nsrSub">Critical speed band {{:data.critLo}}-{{:data.critHi}}: pass through it quickly.{{if data.inCrit}} <span class="bad"><b>In the band now</b></span>{{/if}}</div>
 	</div>
 	<div class="nsrCard">
 		<div class="nsrCap">ELECTRICAL POWER</div>
@@ -351,6 +352,9 @@
 <div class="nsrInfo">The high-pressure section (HP) hardly suffers from moisture: overspeed and frequent starts wear it. The low-pressure sections (LP 1 and LP 2) are longer and run in wet steam, so they wear faster: from moisture (the moisture separator reduces it), from poor vacuum at the exhaust (condenser pressure above {{:data.backpBar}} bar) and from overspeed, and in an overspeed it is they that tear loose first.</div>
 {{if data.backpPct > 0}}
 <div class="nsrAlert"><b>Poor vacuum at the exhaust ({{:data.backpPct}} %):</b> the low-pressure blades overheat and wear faster. Raise the condenser cooling.</div>
+{{/if}}
+{{if data.inCrit}}
+<div class="nsrAlert"><b>Critical speed band ({{:data.critLo}}-{{:data.critHi}} rpm):</b> the shaft is in resonance and vibration is climbing. Do not hold it here: add steam and pass through the band quickly.</div>
 {{/if}}
 <div class="nsrRow"><div class="nsrCap">Vibration</div>		{{:helper.displayBar(data.vib, 0, data.vibMax, data.vibClass)}}
 		<div class="statusValue">

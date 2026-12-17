@@ -581,6 +581,8 @@ var/global/list/nst_tab_alarms = list(
 	var/vibration = 0
 	/// Когда турбина в следующий раз пожалуется на тряску сообщением.
 	var/next_vib_message = 0
+	/// Когда вал в следующий раз может пожаловаться сообщением, что проходит критические обороты (ревизия 80).
+	var/next_crit_message = 0
 	/// Когда можно снова включить звук вибрации (файлы длинные, поэтому не чаще раза за их длину).
 	var/next_vib_sound = 0
 	/// Сколько секунд подряд давление у конденсатора выше NST_COND_TRIP_BAR.
@@ -940,7 +942,13 @@ var/global/list/nst_tab_alarms = list(
 		S.wear_backpressure(dt, rpm_now, backp_factor)
 	handle_wrecks(broken_before, rows_before)
 
-/// Пересчитывает вибрацию: растёт с оборотами, износом секций, разрушенной секцией и перебором оборотов; число догоняет расчёт плавно.
+/// Доля пика критической полосы оборотов (ревизия 80): 0 вне полосы, 1 в её центре, между ними линейно.
+/obj/machinery/power/submarine_turbine_generator/proc/crit_factor()
+	var/mid = (NST_RPM_CRIT_LO + NST_RPM_CRIT_HI) / 2
+	var/half = (NST_RPM_CRIT_HI - NST_RPM_CRIT_LO) / 2
+	return clamp(1 - abs(rpm - mid) / half, 0, 1)
+
+/// Пересчитывает вибрацию: растёт с оборотами, износом секций, разрушенной секцией, перебором оборотов и критической полосой; число догоняет расчёт плавно.
 /obj/machinery/power/submarine_turbine_generator/proc/update_vibration(dt)
 	var/factor = (rpm / NST_VIB_RPM_REF) ** 2
 	var/target = NST_VIB_RPM * factor
@@ -951,6 +959,19 @@ var/global/list/nst_tab_alarms = list(
 			target += (NST_VIB_WEAR * (1 - S.health_frac) + NST_VIB_ROW * S.lost_rows()) * factor
 	if(rpm > NST_RPM_DAMAGE)
 		target += (rpm - NST_RPM_DAMAGE) / 1000 * NST_VIB_OVER
+	// Критические обороты (ревизия 80): острый пик резонанса. Изношенный ротор резонирует сильнее.
+	var/crit = crit_factor()
+	if(crit > 0)
+		var/weakest = 1
+		for(var/obj/machinery/atmospherics/binary/submarine_turbine_section/S in get_sections())
+			if(S.broken)
+				weakest = 0
+			else
+				weakest = min(weakest, S.health_frac)
+		target += (NST_VIB_CRIT + NST_VIB_CRIT_WEAR * (1 - weakest)) * crit
+		if(world.time >= next_crit_message)
+			next_crit_message = world.time + NST_CRIT_MSG_COOLDOWN SECONDS
+			nsr_visible(SPAN_WARNING("The turbine shaft shudders as it passes through its resonance."), SPAN_WARNING("Вал турбины содрогается: он проходит критические обороты."))
 	vibration += (target - vibration) * min(1, dt / NST_VIB_LAG)
 	if(vibration < 0.05)
 		vibration = 0
@@ -1403,6 +1424,9 @@ var/global/list/nst_tab_alarms = list(
 	data["vibMax"] = NST_VIB_MAX
 	data["vibHigh"] = NST_VIB_HIGH
 	data["vibDanger"] = NST_VIB_DANGER
+	data["critLo"] = NST_RPM_CRIT_LO
+	data["critHi"] = NST_RPM_CRIT_HI
+	data["inCrit"] = G.crit_factor() > 0
 	data["condTripBar"] = NST_COND_TRIP_BAR
 	data["backpBar"] = NST_BACKP_BAR
 	data["backpPct"] = round(G.backp_factor * 100)

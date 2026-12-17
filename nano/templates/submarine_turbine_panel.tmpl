@@ -121,6 +121,7 @@
 		<div class="nsrVal nsrV_{{:data.vibClass}}">{{:data.vib}} <span class="nsrUnitTxt">мм/с</span></div>
 		{{:helper.displayBar(data.vib, 0, data.vibMax, data.vibClass)}}
 		<div class="nsrSub"><b>{{:data.vibText}}</b>: предупреждение {{:data.vibHigh}}, опасно {{:data.vibDanger}}</div>
+		<div class="nsrSub">Критические обороты {{:data.critLo}}-{{:data.critHi}}: проходить быстро.{{if data.inCrit}} <span class="bad"><b>Сейчас в полосе</b></span>{{/if}}</div>
 	</div>
 	<div class="nsrCard">
 		<div class="nsrCap">ЭЛЕКТРИЧЕСКАЯ МОЩНОСТЬ</div>
@@ -351,6 +352,9 @@
 <div class="nsrInfo">Секция высокого давления (ЦВД) почти не страдает от влаги: её изнашивают разгон и частые пуски. Секции низкого давления (ЦНД 1 и ЦНД 2) длиннее и работают во влажном паре, поэтому изнашиваются быстрее: от влаги (её уменьшает влагоотделитель), от плохого вакуума на выпуске (давление у конденсатора выше {{:data.backpBar}} бар) и от разгона, причём при разгоне рвёт первыми именно их.</div>
 {{if data.backpPct > 0}}
 <div class="nsrAlert"><b>Плохой вакуум на выпуске ({{:data.backpPct}} %):</b> лопатки низкого давления перегреваются и изнашиваются быстрее. Усильте охлаждение конденсатора.</div>
+{{/if}}
+{{if data.inCrit}}
+<div class="nsrAlert"><b>Критические обороты ({{:data.critLo}}-{{:data.critHi}} об/мин):</b> вал в резонансе, вибрация растёт. Не держите его здесь: прибавьте пара и быстро пройдите полосу.</div>
 {{/if}}
 <div class="nsrRow"><div class="nsrCap">Вибрация</div>		{{:helper.displayBar(data.vib, 0, data.vibMax, data.vibClass)}}
 		<div class="statusValue">
