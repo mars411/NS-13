@@ -538,6 +538,24 @@
 				{{:data.pumpHeat}}
 			</div>
 		</div>
+		<div style="clear: both; padding-top: 6px;">
+			<div style="margin-bottom: 2px;">Air in the line:</div>
+			{{:helper.displayBar(data.pumpAir, 0, 100, data.pumpAirClass)}}
+			<div class="statusValue">
+				{{:data.pumpAir}} %
+			</div>
+		</div>
+		{{if data.pumpAirClass == 'bad'}}
+			<div class='bad' style="clear: both;">
+				The pump is cavitating: there is air in the feed line and the flow is cut. Switch on the deaerator or wait for the air to clear.
+			</div>
+		{{/if}}
+		{{if data.hasDeaer}}
+			<div style="clear: both; padding-top: 4px;">
+				Deaerator: <span class='{{:data.deaerClass}}'><b>{{:data.deaerText}}</b></span>
+				{{:helper.link(data.deaerOn ? 'Switch off' : 'Switch on', null, {'action' : 'deaer_toggle'}, null, data.deaerOn ? 'selected' : null)}}
+			</div>
+		{{/if}}
 		{{if data.pumpBurnt}}
 			<div class='bad' style="clear: both;">
 				<b>MOTOR BURNT OUT.</b> Let it cool, then rewind it with cable.

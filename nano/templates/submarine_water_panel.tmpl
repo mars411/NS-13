@@ -80,6 +80,9 @@
 	<div class="nsrCard">
 		<div class="nsrCap">{{:data.tr.fill}}</div>
 		<div class="nsrVal nsrV_{{:data.fillClass}}" style="font-size: 15px;">{{:data.fillText}}</div>
+		<div class="nsrSub">{{:data.tr.autoBtn}}: <span class="nsrV_{{:data.fillAutoClass}}"><b>{{:data.fillAutoText}}</b></span></div>
+		<div class="nsrSub">{{:helper.link(data.fillAutoBtn, null, {'nsw_auto' : 1}, null, data.fillAuto ? 'selected' : null)}}</div>
+		<div class="nsrSub">{{:data.tr.autoHint}}</div>
 	</div>
 	{{/if}}
 	{{if data.hasMakeup}}

@@ -387,6 +387,9 @@
 /obj/machinery/atmospherics/valve/submarine_water
 	nsr_wreckable = TRUE
 
+/obj/machinery/submarine_deaerator
+	nsr_wreckable = TRUE
+
 /// Скрытые фланцы водяной линии это часть машины, а не отдельный прибор: взрыв их не уничтожает.
 /obj/machinery/atmospherics/unary/tank/submarine_water_port/ex_act(severity)
 	return

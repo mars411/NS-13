@@ -74,6 +74,7 @@ GLOBAL_LIST_EMPTY(submarine_steam_gens)
 GLOBAL_LIST_EMPTY(submarine_primary_pumps)
 GLOBAL_LIST_EMPTY(submarine_pressurizers)
 GLOBAL_LIST_EMPTY(submarine_makeup_pumps)
+GLOBAL_LIST_EMPTY(submarine_feed_pumps)
 
 /// Давление насыщения воды при температуре, бар (таблица, между точками линейно). Ниже 100 C считается пропорционально.
 /proc/nsr_saturation_pressure(temp)
@@ -2351,13 +2352,20 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	var/auto_cap = 100
 	/// Что сейчас делает автоматика, для пульта (пусто, если всё в порядке).
 	var/auto_text = ""
+	/// Воздух в линии всасывания, % (0-100). Режет подачу (кавитация), насос воет. Прибавляется после сварки треснувшей трубы на линии и от сухого хода,
+	/// убирается деаэратором и понемногу сам, пока насос качает воду (ревизия 81).
+	var/air_pocket = 0
+	/// Когда насос в следующий раз пожалуется вслух на воздух в линии.
+	var/next_air_message = 0
 
 /obj/machinery/atmospherics/binary/submarine_feed_pump/Initialize()
 	. = ..()
+	GLOB.submarine_feed_pumps += src
 	// Всасывающая сторона большая: это запас конденсата, из него насос берёт воду.
 	air1.volume = NSR_FEED_TANK_VOLUME
 
 /obj/machinery/atmospherics/binary/submarine_feed_pump/Destroy()
+	GLOB.submarine_feed_pumps -= src
 	QDEL_NULL(sound_token)
 	if(core)
 		core.feed_pump = null
@@ -2497,6 +2505,9 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		pump_state = nsr_is_broken() ? "BROKEN" : "NO POWER"
 	update_heat(dt)
 	update_sound()
+	if(air_pocket >= NSR_AIR_WARN && spin > 5 && world.time >= next_air_message)
+		next_air_message = world.time + 15 SECONDS
+		nsr_visible(SPAN_WARNING("\The [src] howls and rattles: there is air in the line."), SPAN_WARNING("[src] воет и дребезжит: в линии воздух."))
 
 /// Почему автоматика не может сейчас качать воду (пустая строка, если может). Автоматика не даёт насосу крутиться вхолостую.
 /obj/machinery/atmospherics/binary/submarine_feed_pump/proc/auto_block_reason()
@@ -2542,6 +2553,10 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	auto_cap = 100
 	auto_text = ""
 
+/// Прибавить воздух в линию всасывания (число меньше нуля убавляет), % (ревизия 81). Остаётся в пределах 0-100.
+/obj/machinery/atmospherics/binary/submarine_feed_pump/proc/add_air(amount)
+	air_pocket = clamp(air_pocket + amount, 0, 100)
+
 /// Гидравлика насоса за dt секунд при текущих оборотах. Возвращает состояние для пульта.
 /obj/machinery/atmospherics/binary/submarine_feed_pump/proc/pump_water(dt)
 	dryness = 0
@@ -2559,15 +2574,24 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		return "NO HEAD"
 	var/available = air1.get_gas(GAS_LIQUID_WATER)
 	if(available <= 0)
+		// Совсем сухой ход: насос гоняет воздух, и воздуха в линии прибавляется на полной скорости (ревизия 81).
+		add_air(NSR_AIR_DRY_RATE * (spin / 100) * dt)
 		return "NO SUCTION"
 	// Напорная труба не должна перегружаться: если сосуд не принимает воду, насос упирается в предел давления трубы.
 	if(air2.return_pressure() >= NSR_FEED_LINE_MAX * NSR_KPA_PER_BAR)
 		return "VESSEL FULL"
 	var/wanted = (spin / 100) * NSR_FEED_PUMP_MAX * head_factor * dt
-	var/moved = min(wanted, available)
+	// Воздушная пробка (ревизия 81): кавитация режет подачу. Мотор от неё не греется: греет только нехватка воды на всасе, поэтому сухой ход считается от урезанной подачи.
+	var/target = wanted * (1 - air_pocket / 100 * NSR_AIR_CAV_MAX)
+	var/moved = min(target, available)
 	// Воды не хватает: чем меньше хватило, тем выше сухой ход.
-	if(wanted > 0)
-		dryness = clamp(1 - moved / wanted, 0, 1)
+	if(target > 0)
+		dryness = clamp(1 - moved / target, 0, 1)
+	// Недодача выше мёртвой зоны засасывает воздух; пока воды хватает, текущая вода понемногу уносит его сама.
+	if(dryness > NSR_PUMP_DRY_DEADZONE)
+		add_air(NSR_AIR_DRY_RATE * (spin / 100) * (dryness - NSR_PUMP_DRY_DEADZONE) / (1 - NSR_PUMP_DRY_DEADZONE) * dt)
+	else if(moved > 0 && air_pocket > 0)
+		add_air(-NSR_AIR_PURGE * (spin / 100) * dt)
 	air1.adjust_gas(GAS_LIQUID_WATER, -moved)
 	air2.adjust_gas_temp(GAS_LIQUID_WATER, moved, air1.temperature)
 	last_flow = moved / dt
@@ -2836,6 +2860,15 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		data["pumpClass"] = (pump.pump_state == "RUNNING") ? "good" : ((pump.pump_state == "STOPPED") ? "average" : "bad")
 		data["pumpFlow"] = round(pump.last_flow, 0.1)
 		data["feedPressure"] = round(pump.air2.return_pressure() / NSR_KPA_PER_BAR, 0.1)
+		data["pumpAir"] = round(pump.air_pocket)
+		data["pumpAirClass"] = (pump.air_pocket >= NSR_AIR_WARN) ? "bad" : ((pump.air_pocket >= 10) ? "average" : "good")
+		var/obj/machinery/submarine_deaerator/deaer_unit = nsr_find_deaerator(pump)
+		data["hasDeaer"] = !!deaer_unit
+		if(deaer_unit)
+			var/deaer_state = deaer_unit.get_state_text()
+			data["deaerOn"] = deaer_unit.on
+			data["deaerText"] = nsr_ru(deaer_state)
+			data["deaerClass"] = (deaer_state == "VENTING AIR" || deaer_state == "STANDBY") ? "good" : ((deaer_state == "OFF") ? "average" : "bad")
 	// Два контура (ревизия 14).
 	data["twoCircuit"] = R.two_circuit
 	if(R.two_circuit)
@@ -3076,6 +3109,10 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 			R.act_rps_toggle(user)
 		if("pump_auto")
 			R.act_feed_auto(user)
+		if("deaer_toggle")
+			var/obj/machinery/submarine_deaerator/deaer_target = R.feed_pump ? nsr_find_deaerator(R.feed_pump) : null
+			if(deaer_target)
+				deaer_target.act_toggle(user)
 		if("pump_auto_set")
 			var/level_amount = text2num(href_list["amount"])
 			if(R.feed_pump && (level_amount in list(-5, -1, 1, 5)))

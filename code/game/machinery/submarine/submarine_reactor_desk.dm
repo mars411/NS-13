@@ -777,6 +777,8 @@
 	L += nsr_tr("Rod automation [R.auto_rods ? "on" : "off"]. Protection [R.rps_enabled ? "armed" : "disarmed"].", "Автоматика стержней [R.auto_rods ? "включена" : "выключена"]. Защита [R.rps_enabled ? "включена" : "отключена"].")
 	if(R.scrammed)
 		L += SPAN_DANGER(nsr_tr("SCRAM engaged: [R.scram_reason].", "SCRAM сработал: [R.scram_reason]."))
+	if(R.feed_pump && R.feed_pump.air_pocket >= 5)
+		L += SPAN_WARNING(nsr_tr("Air in the feedwater line: [round(R.feed_pump.air_pocket)] %.", "Воздух в питательной линии: [round(R.feed_pump.air_pocket)] %."))
 	if(R.has_unacked_alarm())
 		L += SPAN_WARNING(nsr_tr("There are unacknowledged alarms.", "Есть неподтверждённые тревоги."))
 	return jointext(L, "\n")

@@ -418,6 +418,15 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 	set_leaking(TRUE)
 	update_icon()
 
+/// Трубу водяной линии заварили после трещины: линию вскрывали, и в неё набрался воздух (ревизия 81). Воздух попадает в питательную линию тех насосов,
+/// у которых сторона всасывания лежит на той же сети труб, что и заваренная труба.
+/proc/nsr_water_line_repaired(obj/machinery/atmospherics/pipe/P)
+	if(!P.parent || !P.parent.network)
+		return
+	for(var/obj/machinery/atmospherics/binary/submarine_feed_pump/F in GLOB.submarine_feed_pumps)
+		if(F.network1 && F.network1 == P.parent.network)
+			F.add_air(NSR_AIR_WELD)
+
 /// Заварить трещину водяной трубы. Возвращает TRUE, если инструмент обработан (сварщик).
 /proc/nsr_water_pipe_weld(obj/machinery/atmospherics/pipe/P, obj/item/tool, mob/living/user)
 	if(!isWelder(tool))
@@ -432,9 +441,12 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 	playsound(P, NS_SND_WELD, 50, TRUE)
 	if(!NSR_DO_AFTER(user, NSR_PIPE_WELD_TIME, P))
 		return TRUE
+	var/was_cracked = P.nsr_cracked
 	P.restore_health(P.get_max_health(), skip_can_restore_check = TRUE)
 	P.nsr_cracked = FALSE
 	P.update_icon()
+	if(was_cracked)
+		nsr_water_line_repaired(P)
 	user.nsr_visible(SPAN_NOTICE("\The [user] welds \the [P] whole."), SPAN_NOTICE("[user] заваривает [P]."), SPAN_NOTICE("You weld \the [P] whole."), SPAN_NOTICE("Вы заварили [P], она цела."))
 	playsound(P, NS_SND_BUILT, 50, TRUE)
 	return TRUE
@@ -818,6 +830,17 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 		SSnano.close_user_uis(usr, src, "main")
 		ui_interact(usr)
 		return 1
+	if(href_list["nsw_auto"])
+		var/obj/machinery/atmospherics/valve/submarine_water/auto_valve = find_fill_valve()
+		if(auto_valve)
+			auto_valve.toggle_auto(usr)
+		return 1
+
+/// Клапан подпитки второго контура на карте (первый живой).
+/obj/machinery/computer/submarine_water_console/proc/find_fill_valve()
+	for(var/obj/machinery/atmospherics/valve/submarine_water/V in GLOB.submarine_fill_valves)
+		if(!QDELETED(V))
+			return V
 
 /// Данные окна. Подписи (data.tr) и тексты состояний уже на языке игрока.
 /obj/machinery/computer/submarine_water_console/proc/build_ui_data()
@@ -834,6 +857,8 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 		"intake" = nsr_tr("SEA INTAKE", "ЗАБОРТНЫЙ ПРИЁМНИК"),
 		"makeup" = nsr_tr("MAKEUP PUMP", "НАСОС ПОДПИТКИ"),
 		"fill" = nsr_tr("SECONDARY CIRCUIT VALVE", "КЛАПАН ВО ВТОРОЙ КОНТУР"),
+		"autoBtn" = nsr_tr("Automation", "Автоматика"),
+		"autoHint" = nsr_tr("Opens below [NSR_AUTOFILL_OPEN]% of feed water, closes from [NSR_AUTOFILL_CLOSE]%.", "Открывается ниже [NSR_AUTOFILL_OPEN]% питательной воды, закрывается с [NSR_AUTOFILL_CLOSE]%."),
 		"units" = nsr_tr("units", "ед."),
 		"of" = nsr_tr("of", "из"),
 		"filter" = nsr_tr("filter flow", "поток через фильтр"),
@@ -907,15 +932,15 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 			break
 	data["wreckCount"] = length(GLOB.submarine_wrecks)
 	data["wreckText"] = nsr_wreck_text()
-	var/obj/machinery/atmospherics/valve/submarine_water/fv
-	for(var/obj/machinery/atmospherics/valve/submarine_water/V in GLOB.submarine_fill_valves)
-		if(!QDELETED(V))
-			fv = V
-			break
+	var/obj/machinery/atmospherics/valve/submarine_water/fv = find_fill_valve()
 	data["hasFill"] = !!fv
 	if(fv)
 		data["fillText"] = fv.open ? nsr_tr("OPEN", "ОТКРЫТ") : nsr_tr("CLOSED", "ЗАКРЫТ")
 		data["fillClass"] = fv.open ? "average" : "good"
+		data["fillAuto"] = fv.auto
+		data["fillAutoText"] = fv.auto ? (fv.auto_text ? nsr_ru(fv.auto_text) : nsr_tr("ON", "ВКЛЮЧЕНА")) : nsr_tr("OFF, by hand", "ВЫКЛЮЧЕНА, вручную")
+		data["fillAutoClass"] = fv.auto ? (fv.auto_text ? "bad" : "good") : "average"
+		data["fillAutoBtn"] = fv.auto ? nsr_tr("Switch automation off", "Выключить автоматику") : nsr_tr("Switch automation on", "Включить автоматику")
 	data["hasMakeup"] = !!mk
 	if(mk)
 		var/mst = mk.get_state_text()
@@ -930,14 +955,20 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 
 GLOBAL_LIST_EMPTY(submarine_fill_valves)
 
-/// Ручной клапан между линией технического бака и линией конденсата второго контура (всасывание питательного насоса), решение автора (13.12):
-/// сейчас ручной, позже будет автоматический. Закрыт на старте. Пока он открыт, сети бака и конденсата объединены (стоковая механика клапана),
+/// Клапан между линией технического бака и линией конденсата второго контура (всасывание питательного насоса), решение автора (13.12): сначала ручной, с ревизии 81
+/// ещё и автоматический (включается на панели воды, по умолчанию выключен). Закрыт на старте. Пока он открыт, сети бака и конденсата объединены (стоковая механика клапана),
 /// вода бака идёт во второй контур, и питательный насос может её качать. Сила напора при слиянии сетей в игре не проверена [TBD].
 /obj/machinery/atmospherics/valve/submarine_water
 	name = "condensate fill valve"
-	desc = "A manual valve between the reserve water tank line and the condensate line of the secondary circuit. Open it to let tank water into the secondary circuit."
+	desc = "A valve between the reserve water tank line and the condensate line of the secondary circuit. Turn it by hand to let tank water into the secondary circuit, or switch on its automation at the water panel."
 	connect_types = CONNECT_TYPE_WATER
 	color = PIPE_COLOR_CYAN
+	/// Метка реактора, уровень питательной воды которого держит автоматика клапана.
+	var/reactor_id = "main"
+	/// Автоматика (ревизия 81): открывает клапан, когда уровень питательной воды падает ниже NSR_AUTOFILL_OPEN, и закрывает с NSR_AUTOFILL_CLOSE. По умолчанию выключена.
+	var/auto = FALSE
+	/// Почему автоматика не работает сейчас, для панели воды: пусто, "NO POWER" или "NO REACTOR".
+	var/auto_text = ""
 
 /obj/machinery/atmospherics/valve/submarine_water/Initialize()
 	. = ..()
@@ -949,7 +980,51 @@ GLOBAL_LIST_EMPTY(submarine_fill_valves)
 
 /obj/machinery/atmospherics/valve/submarine_water/examine(mob/user, distance)
 	. = ..()
-	nsr_examine_ru(user, "Ручной клапан между линией технического бака и линией конденсата второго контура. Открытый, он пускает воду бака во второй контур.")
+	nsr_examine_ru(user, "Клапан между линией технического бака и линией конденсата второго контура. Вручную открывает воду бака во второй контур; автоматика, которую включают на панели воды, держит уровень сама.")
 	if(distance <= 3)
 		nsr_lang_for(user)
-		to_chat(user, nsr_tr("It is [open ? "open" : "closed"].", "Сейчас [open ? "открыт" : "закрыт"]."))
+		to_chat(user, nsr_tr("It is [open ? "open" : "closed"]. Its automation is [auto ? "on" : "off"].", "Сейчас [open ? "открыт" : "закрыт"]. Автоматика [auto ? "включена" : "выключена"]."))
+
+/// Рука: клапан крутят вручную. Включённая автоматика при этом снимается: ручное управление главнее (ревизия 81).
+/obj/machinery/atmospherics/valve/submarine_water/physical_attack_hand(mob/user)
+	if(auto)
+		auto = FALSE
+		auto_text = ""
+		to_chat(user, SPAN_NOTICE(nsr_trf(user, "You take the valve off automatic and turn it by hand.", "Вы снимаете клапан с автоматики и крутите его вручную.")))
+	return ..()
+
+/// Включить или выключить автоматику (с панели воды).
+/obj/machinery/atmospherics/valve/submarine_water/proc/toggle_auto(mob/user)
+	auto = !auto
+	auto_text = ""
+	to_chat(user, SPAN_NOTICE(nsr_trf(user, "The automation of the fill valve is [auto ? "on" : "off"].", "Автоматика клапана подпитки [auto ? "включена" : "выключена"].")))
+
+/// Автоматика (ревизия 81). Родительский Process() не зовём: у стокового клапана он возвращает PROCESS_KILL и остановил бы обработку. Автоматика работает от щитка зоны:
+/// без питания клапан остаётся как есть, вручную его крутить можно всегда. Уровень берётся у ядра той же метки (feed_level(): самый низкий целый парогенератор, без них сосуд).
+/obj/machinery/atmospherics/valve/submarine_water/Process(wait)
+	if(!auto)
+		auto_text = ""
+		return
+	if(!nsr_desk_powered(src))
+		auto_text = "NO POWER"
+		return
+	var/obj/machinery/submarine_reactor_core/fill_core
+	for(var/obj/machinery/submarine_reactor_core/C in GLOB.submarine_reactors)
+		if(C.reactor_id == reactor_id && !QDELETED(C) && !C.is_dead())
+			fill_core = C
+			break
+	if(!fill_core)
+		auto_text = "NO REACTOR"
+		return
+	auto_text = ""
+	var/fill_level = fill_core.feed_level()
+	if(!open && fill_level < NSR_AUTOFILL_OPEN)
+		auto_move(TRUE)
+	else if(open && fill_level >= NSR_AUTOFILL_CLOSE)
+		auto_move(FALSE)
+
+/// Автоматика открывает или закрывает клапан сама, с сообщением для тех, кто рядом.
+/obj/machinery/atmospherics/valve/submarine_water/proc/auto_move(want_open)
+	if(want_open ? open() : close())
+		playsound(src, NS_SND_WRENCH, 40, TRUE)
+		nsr_visible(SPAN_NOTICE("\The [src] clunks and [want_open ? "opens" : "closes"] by itself."), SPAN_NOTICE("[src] лязгает и сам [want_open ? "открывается" : "закрывается"]."))
