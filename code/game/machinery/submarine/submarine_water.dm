@@ -774,16 +774,26 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 	icon_state = "control_on"
 	clicksound = "button"
 	atom_flags = ATOM_FLAG_NO_TEMP_CHANGE
-	// Как у пульта реактора: не собирается из деталей. Панель только показывает показания датчиков, поэтому работает и без питания щитка.
+	// Как у пульта реактора: не собирается из деталей, питание от щитка зоны (ревизия 79).
 	construct_state = null
-	stat_immune = MACHINE_STAT_NOPOWER | MACHINE_STAT_NOSCREEN | MACHINE_STAT_NOINPUT
+	// Питание (ревизия 79): пульт берёт его от канала оборудования щитка зоны. У пульта нет платы-чертежа, а без детали питания Бэй навсегда держит флаг NOPOWER,
+	// поэтому деталь задана явно. Без питания окно не открывается, лампы и экран стола гаснут. Иммунитет остаётся только к «нет экрана» и «нет клавиатуры».
+	uncreated_component_parts = list(/obj/item/stock_parts/power/apc)
+	stat_immune = MACHINE_STAT_NOSCREEN | MACHINE_STAT_NOINPUT
 	/// Метка реактора. Должна совпадать с reactor_id бака.
 	var/reactor_id = "main"
 
 /obj/machinery/computer/submarine_water_console/on_update_icon()
 	// Не вызываем родителя: он рисует экран и клавиатуру компьютера, которых у панели нет.
 	ClearOverlays()
-	icon_state = "control_on"
+	icon_state = is_powered() ? "control_on" : "control"
+
+/// Щелчок рукой по обесточенному пульту: короткое сообщение вместо молчания (стоковая проверка питания просто не пускает в окно).
+/obj/machinery/computer/submarine_water_console/physical_attack_hand(mob/user)
+	if(!is_powered())
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "The panel is dark: it is not receiving power.", "Панель тёмная: на неё не подаётся питание.")))
+		return TRUE
+	return FALSE
 
 /obj/machinery/computer/submarine_water_console/interface_interact(mob/user)
 	ui_interact(user)

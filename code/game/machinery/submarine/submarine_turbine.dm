@@ -1226,8 +1226,10 @@ var/global/list/nst_tab_alarms = list(
 	atom_flags = ATOM_FLAG_NO_TEMP_CHANGE
 	// Как у пульта реактора: не собирается из деталей, без экрана и клавиатуры.
 	construct_state = null
-	// ВРЕМЕННО: пульт работает без питания (до АКБ-контура), как пульт реактора. Убрать MACHINE_STAT_NOPOWER из этой строки вместе с ним.
-	stat_immune = MACHINE_STAT_NOPOWER | MACHINE_STAT_NOSCREEN | MACHINE_STAT_NOINPUT
+	// Питание (ревизия 79): пульт берёт его от канала оборудования щитка зоны. У пульта нет платы-чертежа, а без детали питания Бэй навсегда держит флаг NOPOWER,
+	// поэтому деталь задана явно. Без питания окно не открывается, лампы и экран стола гаснут. Иммунитет остаётся только к «нет экрана» и «нет клавиатуры».
+	uncreated_component_parts = list(/obj/item/stock_parts/power/apc)
+	stat_immune = MACHINE_STAT_NOSCREEN | MACHINE_STAT_NOINPUT
 
 	/// Метка турбины, которой управляет пульт. Должна совпадать с turbine_id генератора.
 	var/turbine_id = "main"
@@ -1259,7 +1261,14 @@ var/global/list/nst_tab_alarms = list(
 /obj/machinery/computer/submarine_turbine_console/on_update_icon()
 	// Не вызываем родителя: он рисует экран и клавиатуру компьютера, которых у пульта нет.
 	ClearOverlays()
-	icon_state = "control_on"
+	icon_state = is_powered() ? "control_on" : "control"
+
+/// Щелчок рукой по обесточенному пульту: короткое сообщение вместо молчания (стоковая проверка питания просто не пускает в окно).
+/obj/machinery/computer/submarine_turbine_console/physical_attack_hand(mob/user)
+	if(!is_powered())
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "The panel is dark: it is not receiving power.", "Пульт тёмный: на него не подаётся питание.")))
+		return TRUE
+	return FALSE
 
 /// Пускает ли кардридер этого человека отключать защиту: нужен допуск из bypass_access, пока кардридер не взломан (ЕМАГ, оборванный провод, импульс).
 /obj/machinery/computer/submarine_turbine_console/proc/can_bypass(mob/user)

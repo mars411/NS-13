@@ -47,6 +47,12 @@
 
 GLOBAL_LIST_EMPTY(turbine_desk_panels)
 
+/// Есть ли питание у стола или пульта БЩУ (ревизия 79): лампы, экраны, кнопки и тумблеры питаются от канала оборудования щитка (АПЦ) той зоны, где стоят.
+/// Щиток зоны питается от контура аккумуляторов, поэтому при полном обесточивании стол гаснет. Деталь вне зоны (отладка) считается запитанной.
+/proc/nsr_desk_powered(atom/A)
+	var/area/ar = get_area(A)
+	return !ar || ar.powered(EQUIP)
+
 /// Общая основа кнопок, тумблеров, ламп и дисплея: метка турбины, поиск генератора, подпись на русском при осмотре,
 /// обновление вида по таймеру, если деталь показывает состояние.
 /obj/structure/turbine_part
@@ -62,6 +68,8 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	var/shows_state = FALSE
 	/// Название на русском для подсказки при наведении (если пусто, берётся английское имя).
 	var/ru_name = ""
+	/// Питается ли деталь от щитка зоны (ревизия 79). FALSE у органов на жёстком проводе: аварийный останов, ключ обхода защиты, сервисная панель.
+	var/needs_power = TRUE
 
 /obj/structure/turbine_part/Initialize()
 	. = ..()
@@ -79,6 +87,10 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 /// Подтянуть вид к текущему состоянию турбины. Подтипы с shows_state переопределяют.
 /obj/structure/turbine_part/proc/refresh()
 	return
+
+/// Есть ли у детали питание. Детали на жёстком проводе (needs_power = FALSE) работают всегда.
+/obj/structure/turbine_part/proc/desk_powered()
+	return !needs_power || nsr_desk_powered(src)
 
 /obj/structure/turbine_part/proc/find_unit()
 	for(var/obj/machinery/power/submarine_turbine_generator/G in GLOB.submarine_turbines)
@@ -155,6 +167,9 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	nsr_lang_for(user)
 	var/obj/machinery/power/submarine_turbine_generator/G = find_unit()
 	playsound(src, pick('sound/machines/button1.ogg', 'sound/machines/button2.ogg', 'sound/machines/button3.ogg', 'sound/machines/button4.ogg'), 50, TRUE)
+	if(!desk_powered())
+		to_chat(user, SPAN_WARNING(nsr_tr("The button does nothing: the desk has no power.", "Кнопка ничего не делает: на столе нет питания.")))
+		return
 	if(!G)
 		to_chat(user, SPAN_WARNING(nsr_tr("The button does nothing: there is no link to a turbine.", "Кнопка ничего не делает: нет связи с турбиной.")))
 		return
@@ -192,6 +207,7 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	desc = "A big red button under a protective cover. Slams the turbine stop valve shut at once."
 	ru_desc = "Большая красная кнопка под защитной крышкой. Мгновенно закрывает стопорный клапан турбины."
 	icon_state = "stop_closed"
+	needs_power = FALSE // аварийный останов на жёстком проводе: работает и без питания стола
 	var/cover_open = FALSE
 
 /obj/structure/turbine_part/button/stop/examine(mob/user, distance)
@@ -375,6 +391,9 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	nsr_lang_for(user)
 	var/obj/machinery/power/submarine_turbine_generator/G = find_unit()
 	playsound(src, pick('sound/machines/switch1.ogg', 'sound/machines/switch2.ogg', 'sound/machines/switch3.ogg', 'sound/machines/switch4.ogg'), 50, TRUE)
+	if(!desk_powered())
+		to_chat(user, SPAN_WARNING(nsr_tr("The switch does nothing: the desk has no power.", "Тумблер ничего не делает: на столе нет питания.")))
+		return
 	if(!G)
 		to_chat(user, SPAN_WARNING(nsr_tr("The switch does nothing: there is no link to a turbine.", "Тумблер ничего не делает: нет связи с турбиной.")))
 		return
@@ -419,6 +438,7 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	icon_state = "swd_down"
 	icon_on = "swd_up"
 	icon_off = "swd_down"
+	needs_power = FALSE // ключ защиты на жёстком проводе: работает и без питания стола
 
 /obj/structure/turbine_part/toggle/bypass/is_on(obj/machinery/power/submarine_turbine_generator/G)
 	return G.protection_bypass
@@ -451,6 +471,7 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	desc = "A screwed-on service panel in the desk. The wires of the desk run behind it."
 	ru_desc = "Привинченная сервисная панель в столе. За ней проходят провода стола."
 	icon_state = "panel_closed"
+	needs_power = FALSE // сервисная панель механическая
 	var/panel_open = FALSE
 	var/datum/wires/submarine_turbine_desk/wires
 	/// Какой допуск нужен, чтобы включить обход защиты ключом. Как на экранном пульте: пока стоковый инженерный.
@@ -575,7 +596,7 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	var/obj/machinery/power/submarine_turbine_generator/G = find_unit()
 	var/obj/structure/turbine_part/panel/P = find_panel()
 	var/new_state = "lamp_off"
-	if(P && P.lamp_cut)
+	if(!desk_powered() || (P && P.lamp_cut))
 		new_state = "lamp_off"
 	else if(P && world.time < P.lamp_test_until)
 		new_state = "lamp_[lit_color]"
@@ -628,6 +649,9 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 
 /obj/structure/turbine_part/lamp/alarm/proc/acknowledge(mob/user)
 	nsr_lang_for(user)
+	if(!desk_powered())
+		to_chat(user, SPAN_WARNING(nsr_tr("The lamp does not react: the desk has no power.", "Лампа не реагирует: на столе нет питания.")))
+		return
 	var/obj/machinery/power/submarine_turbine_generator/G = find_unit()
 	if(G)
 		G.act_ack(user)
@@ -667,7 +691,7 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	var/obj/machinery/power/submarine_turbine_generator/G = find_unit()
 	var/obj/structure/turbine_part/panel/P = find_panel()
 	var/new_state = "lamp_off"
-	if(P && P.lamp_cut)
+	if(!desk_powered() || (P && P.lamp_cut))
 		new_state = "lamp_off"
 	else if(P && world.time < P.lamp_test_until)
 		new_state = "lamp_red"
@@ -726,8 +750,8 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	var/obj/structure/turbine_part/panel/P = find_panel()
 	var/new_state = "disp_off"
 	var/new_text = ""
-	if(G && P && P.lamp_cut)
-		G = null // оборван провод индикации: экран тёмный
+	if(G && (!desk_powered() || (P && P.lamp_cut)))
+		G = null // нет питания или оборван провод индикации: экран тёмный
 	else if(G && P && world.time < P.lamp_test_until)
 		new_state = "disp_ok" // проверка ламп: все сегменты горят
 		new_text = "8888"
@@ -748,6 +772,8 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	nsr_lang_for(user)
 	var/obj/machinery/power/submarine_turbine_generator/G = find_unit()
 	var/obj/structure/turbine_part/panel/P = find_panel()
+	if(!desk_powered())
+		return nsr_tr("The display is dark: the desk has no power.", "Экран тёмный: на столе нет питания.")
 	if(P && P.lamp_cut)
 		return nsr_tr("The display is dark: the indication wire is cut.", "Экран тёмный: провод индикации оборван.")
 	if(!G)
@@ -796,7 +822,7 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 /// Открыть полное окно пульта. Нет турбины, нет скрытого пульта или оборван провод индикации: вместо окна короткий текст.
 /obj/structure/turbine_part/display/proc/open_panel(mob/user)
 	var/obj/structure/turbine_part/panel/P = find_panel()
-	if(!find_unit() || !panel || QDELETED(panel) || (P && P.lamp_cut))
+	if(!find_unit() || !panel || QDELETED(panel) || !desk_powered() || (P && P.lamp_cut))
 		to_chat(user, status_lines(user))
 		return
 	playsound(src, 'sound/machines/click.ogg', 40, TRUE)

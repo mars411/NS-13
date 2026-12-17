@@ -45,6 +45,8 @@
 	var/circuit = 0
 	/// Относится ли орган к сосуду реактора (стержни, SCRAM, защита, ускоритель): потерянный сосуд делает его бесполезным. Остальные органы (насосы, компенсатор, подпитка) работают, пока цел их прибор.
 	var/vessel_bound = FALSE
+	/// Питается ли деталь от щитка зоны (ревизия 79). FALSE у органов на жёстком проводе: кнопка SCRAM и сервисная панель.
+	var/needs_power = TRUE
 
 /obj/structure/reactor_part/Initialize()
 	. = ..()
@@ -62,6 +64,10 @@
 /// Подтянуть вид к текущему состоянию реактора. Подтипы с shows_state переопределяют.
 /obj/structure/reactor_part/proc/refresh()
 	return
+
+/// Есть ли у детали питание. Детали на жёстком проводе (needs_power = FALSE) работают всегда.
+/obj/structure/reactor_part/proc/desk_powered()
+	return !needs_power || nsr_desk_powered(src)
 
 /obj/structure/reactor_part/proc/find_unit()
 	for(var/obj/machinery/submarine_reactor_core/R in GLOB.submarine_reactors)
@@ -152,6 +158,9 @@
 		return
 	var/obj/machinery/submarine_reactor_core/R = find_unit()
 	playsound(src, pick('sound/machines/button1.ogg', 'sound/machines/button2.ogg', 'sound/machines/button3.ogg', 'sound/machines/button4.ogg'), 50, TRUE)
+	if(!desk_powered())
+		to_chat(user, SPAN_WARNING(nsr_tr("The button does nothing: the desk has no power.", "Кнопка ничего не делает: на столе нет питания.")))
+		return
 	if(!R)
 		to_chat(user, SPAN_WARNING(nsr_tr("The button does nothing: there is no link to a reactor.", "Кнопка ничего не делает: нет связи с реактором.")))
 		return
@@ -191,6 +200,7 @@
 /// SCRAM под защитной крышкой (красная). Первый клик поднимает крышку, второй жмёт кнопку, Alt-клик опускает крышку.
 /obj/structure/reactor_part/button/scram
 	vessel_bound = TRUE
+	needs_power = FALSE // SCRAM на жёстком проводе: работает и без питания стола
 	name = "SCRAM button"
 	desc = "A big red button under a protective cover. Drops all the control rods into the core at once."
 	ru_desc = "Большая красная кнопка под защитной крышкой. Мгновенно сбрасывает все стержни СУЗ в активную зону."
@@ -402,6 +412,9 @@
 		return
 	var/obj/machinery/submarine_reactor_core/R = find_unit()
 	playsound(src, pick('sound/machines/switch1.ogg', 'sound/machines/switch2.ogg', 'sound/machines/switch3.ogg', 'sound/machines/switch4.ogg'), 50, TRUE)
+	if(!desk_powered())
+		to_chat(user, SPAN_WARNING(nsr_tr("The switch does nothing: the desk has no power.", "Тумблер ничего не делает: на столе нет питания.")))
+		return
 	if(!R)
 		to_chat(user, SPAN_WARNING(nsr_tr("The switch does nothing: there is no link to a reactor.", "Тумблер ничего не делает: нет связи с реактором.")))
 		return
@@ -558,7 +571,7 @@
 	var/obj/machinery/submarine_reactor_core/R = find_unit()
 	var/obj/structure/reactor_part/panel/P = find_panel()
 	var/new_state = (R && is_lit(R)) ? "lamp_[lit_color]" : "lamp_off"
-	if(P && P.lamp_cut)
+	if(!desk_powered() || (P && P.lamp_cut))
 		new_state = "lamp_off"
 	else if(P && world.time < P.lamp_test_until)
 		new_state = "lamp_[lit_color]"
@@ -599,6 +612,9 @@
 
 /obj/structure/reactor_part/lamp/alarm/proc/acknowledge(mob/user)
 	nsr_lang_for(user)
+	if(!desk_powered())
+		to_chat(user, SPAN_WARNING(nsr_tr("The lamp does not react: the desk has no power.", "Лампа не реагирует: на столе нет питания.")))
+		return
 	var/obj/machinery/submarine_reactor_core/R = find_unit()
 	if(R)
 		R.act_alarm_ack(user)
@@ -662,7 +678,7 @@
 	var/obj/machinery/submarine_reactor_core/R = find_unit()
 	var/obj/structure/reactor_part/panel/P = find_panel()
 	var/new_state = "lamp_off"
-	if(P && P.lamp_cut)
+	if(!desk_powered() || (P && P.lamp_cut))
 		new_state = "lamp_off"
 	else if(P && world.time < P.lamp_test_until)
 		new_state = "lamp_red"
@@ -714,7 +730,7 @@
 
 /// Открыть полное окно пульта. Нет связи с реактором или нет скрытого пульта: вместо окна короткий текст.
 /obj/structure/reactor_part/display/proc/open_panel(mob/user)
-	if(!find_unit() || !panel || QDELETED(panel))
+	if(!find_unit() || !panel || QDELETED(panel) || !desk_powered())
 		to_chat(user, status_lines(user))
 		return
 	playsound(src, 'sound/machines/click.ogg', 40, TRUE)
@@ -725,8 +741,8 @@
 	var/new_state = "disp_off"
 	var/new_text = ""
 	var/obj/structure/reactor_part/panel/P = find_panel()
-	if(R && P && P.lamp_cut)
-		R = null // оборван провод индикации: экран тёмный
+	if(R && (!desk_powered() || (P && P.lamp_cut)))
+		R = null // нет питания или оборван провод индикации: экран тёмный
 	else if(R && P && world.time < P.lamp_test_until)
 		new_state = "disp_ok" // проверка ламп: все сегменты горят
 		new_text = "8888"
@@ -749,6 +765,8 @@
 /obj/structure/reactor_part/display/proc/status_lines(mob/user)
 	nsr_lang_for(user)
 	var/obj/machinery/submarine_reactor_core/R = find_unit()
+	if(!desk_powered())
+		return nsr_tr("The display is dark: the desk has no power.", "Экран тёмный: на столе нет питания.")
 	if(!R)
 		return nsr_tr("The display is blank: no link to a reactor.", "Экран пуст: нет связи с реактором.")
 	if(R.is_dead())
@@ -792,6 +810,7 @@ GLOBAL_LIST_EMPTY(reactor_desk_panels)
 	ru_name = "Сервисная панель"
 	ru_desc = "Привинченная сервисная панель в столе реактора. За ней проходят провода стола."
 	icon_state = "panel_closed"
+	needs_power = FALSE // сервисная панель механическая
 	/// "reactor" (стол реактора) или "aux" (вспомогательный стол): какой стол обслуживает панель.
 	var/kind = "reactor"
 	var/panel_open = FALSE

@@ -62,7 +62,7 @@
 
 	НЕ РЕАЛИЗОВАНО НАМЕРЕННО (TBD в GDD, не подменяю догадками)
 	- Износ стержней СУЗ и их замена (скафандр, радиация при замене).
-	- Подключение к АКБ-контуру: пульт пока не требует питания (stat_immune ниже).
+	- Питание пульта и стола от АКБ-контура сделано (ревизия 79): через щиток зоны, SCRAM остаётся на жёстком проводе.
 
 	Все числа ЧЕРНОВЫЕ. Они собраны в одном блоке в файле _submarine_defines.dm, меняйте только там.
 */
@@ -2634,9 +2634,10 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	// Без этой строки Бэй считает пульт сломанным или без экрана и не даёт с ним взаимодействовать
 	// («It is missing a screen, making it hard to interact with»).
 	construct_state = null
-	// ВРЕМЕННО: пульт работает без питания, чтобы реактор можно было запустить на карте без АКБ-контура.
-	// Когда контур АКБ будет готов (GDD, задача 5), убрать из этой строки только MACHINE_STAT_NOPOWER.
-	stat_immune = MACHINE_STAT_NOPOWER | MACHINE_STAT_NOSCREEN | MACHINE_STAT_NOINPUT
+	// Питание (ревизия 79): пульт берёт его от канала оборудования щитка зоны. У пульта нет платы-чертежа, а без детали питания Бэй навсегда держит флаг NOPOWER,
+	// поэтому деталь задана явно. Без питания окно не открывается, лампы и экран стола гаснут. Иммунитет остаётся только к «нет экрана» и «нет клавиатуры».
+	uncreated_component_parts = list(/obj/item/stock_parts/power/apc)
+	stat_immune = MACHINE_STAT_NOSCREEN | MACHINE_STAT_NOINPUT
 
 	/// Метка реактора, которым управляет пульт. Должна совпадать с reactor_id ядра.
 	var/reactor_id = "main"
@@ -2659,7 +2660,14 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /obj/machinery/computer/submarine_reactor_console/on_update_icon()
 	// Не вызываем родителя: он рисует экран и клавиатуру компьютера, которых у пульта нет.
 	ClearOverlays()
-	icon_state = "control_on"
+	icon_state = is_powered() ? "control_on" : "control"
+
+/// Щелчок рукой по обесточенному пульту: короткое сообщение вместо молчания (стоковая проверка питания просто не пускает в окно).
+/obj/machinery/computer/submarine_reactor_console/physical_attack_hand(mob/user)
+	if(!is_powered())
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "The panel is dark: it is not receiving power.", "Пульт тёмный: на него не подаётся питание.")))
+		return TRUE
+	return FALSE
 
 /obj/machinery/computer/submarine_reactor_console/proc/get_reactor()
 	if(reactor && !QDELETED(reactor))
