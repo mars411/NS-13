@@ -400,6 +400,8 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	var/primary_pressure = NSR_PRIMARY_PRESSURE
 	/// Запас первичной воды, % от номинального (100 - полный контур). Убывает через клапан, растёт подпиткой, влияет на уровень в компенсаторе.
 	var/primary_inventory = 100
+	/// Заражение второго контура, 0-100 (ревизия 83): пока трубки парогенератора текут, заражение уходит с паром в контур. Фонят турбина, конденсатор и питательный насос. Убывает медленно.
+	var/loop_contamination = 0
 	/// Охлаждение ядра, доля от нормального (1 - норма). Падает, когда давление ниже давления насыщения: вода кипит в ядре.
 	var/cooling_eff = 1
 	/// Голосовое оповещение о высоком давлении первичного контура уже прозвучало и ждёт, пока давление упадёт (чтобы не повторяться).
@@ -1510,6 +1512,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		// Течи трубок парогенераторов уносят воду первичного контура во вторичный (ревизия 17).
 		for(var/obj/machinery/submarine_steam_generator/G in steam_gens)
 			primary_inventory = max(0, primary_inventory - G.update_tubes(primary_pressure, core_temperature, dt))
+		update_loop_contamination(dt)
 		// Питательная заглушка и клапан пара в этом режиме не работают: воду подаёт насос, пар идёт в трубы парогенераторов.
 		steam_pressure = pressure_max
 		return
@@ -1893,11 +1896,32 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		if(announce)
 			nsr_audible(SPAN_WARNING("\The [src] emits a warning tone."), SPAN_WARNING("[src] издаёт предупреждающий сигнал."))
 
+/// Заражение второго контура за dt секунд (ревизия 83). Источник: парогенераторы, которые отдают пар в линию (паровой клапан открыт, пар идёт, не разорваны):
+/// до NSR_LOOP_CONTAM_SHARE их заражения доходит до контура. Закрытый паровой клапан изолирует парогенератор от контура. Само убывает медленно.
+/obj/machinery/submarine_reactor_core/proc/update_loop_contamination(dt)
+	var/loop_source = 0
+	for(var/obj/machinery/submarine_steam_generator/G in steam_gens)
+		if(G.ruptured || G.steam_valve_closed || G.steam_flow <= 0)
+			continue
+		loop_source = max(loop_source, G.contamination * NSR_LOOP_CONTAM_SHARE)
+	if(loop_source > loop_contamination)
+		loop_contamination = min(loop_source, loop_contamination + NSR_LOOP_CONTAM_RATE * dt)
+	loop_contamination = clamp(loop_contamination - NSR_LOOP_CONTAM_DECAY * dt, 0, 100)
+
 /obj/machinery/submarine_reactor_core/proc/emit_radiation()
 	// Заражённые парогенераторы фонят сами по себе (ревизия 17).
 	if(two_circuit && steam_gens)
 		for(var/obj/machinery/submarine_steam_generator/G in steam_gens)
 			G.emit_contamination()
+	// Заражённый второй контур фонит там, где он проходит (ревизия 83): турбина, конденсатор, питательный насос.
+	if(loop_contamination >= 1)
+		var/loop_rads = NSR_RADS_LOOP * loop_contamination / 100
+		for(var/obj/machinery/power/submarine_turbine_generator/loop_turbine in GLOB.submarine_turbines)
+			SSradiation.radiate(loop_turbine, loop_rads)
+		for(var/obj/machinery/atmospherics/binary/submarine_condenser/loop_condenser in GLOB.submarine_condensers)
+			SSradiation.radiate(loop_condenser, loop_rads)
+		if(feed_pump)
+			SSradiation.radiate(feed_pump, loop_rads)
 	var/rads = flux * NSR_RADS_RUNNING_MAX + (decay_heat / NSR_DECAY_FRACTION) * NSR_RADS_DECAY_MAX
 	// Повреждённое топливо фонит и без работы: продукты деления в теплоносителе. Течь первичного контура фонит, пока в нём есть давление.
 	rads += (core_damage / 100) * NSR_RADS_DAMAGE_MAX
@@ -2998,8 +3022,9 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 			else if(G.coolant_level < NSR_COOLANT_WARN)
 				level_class = "average"
 			var/state_text = G.get_state_text()
-			sg_list += list(list("n" = sg_index, "level" = round(G.coolant_level, 0.1), "levelClass" = level_class, "flow" = round(G.steam_flow, 0.1), "heat" = round(G.heat_transfer, 0.1), "pressure" = round(G.steam_pressure, 0.1), "state" = nsr_ru(state_text), "stateClass" = (state_text == "RUPTURED" || state_text == "DRY" || state_text == "NO STEAM PORT") ? "bad" : ((state_text == "LOW WATER" || state_text == "VALVE CLOSED") ? "average" : "good"), "valveClosed" = G.steam_valve_closed, "ruptured" = G.ruptured, "tube" = nsr_ru(G.get_tube_text()), "tubeLeaking" = G.tube_leak, "tubeClass" = G.tube_leak ? "bad" : ((G.tube_damage >= NSR_TUBE_WARN) ? "average" : "good"), "tubeDamage" = round(G.tube_damage), "leakRate" = round(G.leak_rate, 0.01), "plugged" = round(G.tubes_plugged), "contam" = round(G.contamination)))
+			sg_list += list(list("n" = sg_index, "level" = round(G.coolant_level, 0.1), "levelClass" = level_class, "flow" = round(G.steam_flow, 0.1), "heat" = round(G.heat_transfer, 0.1), "pressure" = round(G.steam_pressure, 0.1), "state" = nsr_ru(state_text), "stateClass" = (state_text == "RUPTURED" || state_text == "DRY" || state_text == "NO STEAM PORT") ? "bad" : ((state_text == "LOW WATER" || state_text == "VALVE CLOSED") ? "average" : "good"), "valveClosed" = G.steam_valve_closed, "ruptured" = G.ruptured, "tube" = nsr_ru(G.get_tube_text()), "tubeLeaking" = G.tube_leak, "tubeClass" = G.tube_leak ? "bad" : ((G.tube_damage >= NSR_TUBE_WARN) ? "average" : "good"), "tubeDamage" = round(G.tube_damage), "leakRate" = round(G.leak_rate, 0.01), "plugged" = round(G.tubes_plugged), "contam" = round(G.contamination), "blowdown" = G.is_blowing_down()))
 		data["sgList"] = sg_list
+		data["loopContam"] = round(R.loop_contamination)
 	data["scrammed"] = R.scrammed
 	data["scramReason"] = nsr_ru(R.scram_reason)
 	data["boost"] = R.boost

@@ -18,6 +18,9 @@
 	- Давление первичного контура ведёт компенсатор (submarine_pressurizer.dm), без него оно постоянное NSR_PRIMARY_PRESSURE.
 - Паровой клапан (ревизия 16): закрытый клапан отрезает парогенератор от труб, пар копится внутри и давление растёт (разрыв при NSR_PRESSURE_BURST).
 - Трубки (ревизия 17): повреждение от перепада давлений и оголения, течь первичной воды во вторичный контур, заражение, глушение сваркой.
+- Продувка и заражение второго контура (ревизия 83): рядом с парогенератором стоит вентиль продувки (/obj/machinery/submarine_blowdown_valve),
+  открытый он сливает воду парогенератора за борт вместе с заражением, чистая питательная вода занимает её место. Пока трубки текут, заражение уходит
+  с паром в контур: ядро ведёт loop_contamination, фонят турбина, конденсатор и питательный насос. Изоляция: закрытый паровой клапан парогенератора.
 */
 
 // ----------------------------------------------------------------------------
@@ -230,6 +233,23 @@
 		return
 	SSradiation.radiate(src, NSR_RADS_TUBE_LEAK * contamination / 100)
 
+/// Продувка (ревизия 83): сколько процентов воды парогенератора слить за борт. Заражение уходит вместе с водой пропорционально слитой доле.
+/// Возвращает, сколько процентов воды слито.
+/obj/machinery/submarine_steam_generator/proc/blowdown(amount)
+	if(ruptured || amount <= 0 || coolant_level <= 0)
+		return 0
+	var/drained = min(amount, coolant_level)
+	contamination = max(0, contamination * (1 - drained / coolant_level))
+	coolant_level -= drained
+	return drained
+
+/// Открыт ли вентиль продувки этого парогенератора (для пульта и осмотра).
+/obj/machinery/submarine_steam_generator/proc/is_blowing_down()
+	for(var/obj/machinery/submarine_blowdown_valve/blow_valve in GLOB.submarine_blowdown_valves)
+		if(blow_valve.is_open && !QDELETED(blow_valve) && blow_valve.find_sg() == src)
+			return TRUE
+	return FALSE
+
 /// Состояние трубок для пульта.
 /obj/machinery/submarine_steam_generator/proc/get_tube_text()
 	if(tube_leak)
@@ -294,7 +314,7 @@
 	return gas + flash
 
 /// Взрыв от давления пара. Рвёт парогенератор и всё вокруг; радиус по энергии (blast_energy), на давлении разрыва это NSR_SG_RUPTURE_RANGE. Необратимо.
-/// Первичный контур от этого пока не страдает (течь трубок парогенератора и заражение вторички будут отдельной ревизией).
+/// Первичный контур от этого пока не страдает (заражение второго контура считает ядро, ревизия 83).
 /obj/machinery/submarine_steam_generator/proc/rupture()
 	if(ruptured)
 		return
@@ -343,6 +363,112 @@
 			to_chat(user, SPAN_WARNING(nsr_tr("A tube inside it leaks: the water on the steam side is rising and it feels warm.", "Трубка внутри течёт: вода на паровой стороне прибывает, а корпус тёплый.")))
 		if(tubes_plugged > 0)
 			to_chat(user, nsr_tr("[tubes_plugged]% of its tubes are plugged.", "Заглушено [tubes_plugged]% трубок."))
+		if(is_blowing_down())
+			to_chat(user, SPAN_WARNING(nsr_tr("Its blowdown valve is open: the water is draining overboard.", "Вентиль его продувки открыт: вода сливается за борт.")))
+
+// ----------------------------------------------------------------------------
+// ВЕНТИЛЬ ПРОДУВКИ ПАРОГЕНЕРАТОРА (ревизия 83)
+// ----------------------------------------------------------------------------
+
+GLOBAL_LIST_EMPTY(submarine_blowdown_valves)
+
+/// Вентиль продувки: пока открыт, вода парогенератора сливается за борт, а чистая питательная вода занимает её место. Вместе с водой уходит заражение
+/// (пропорционально слитой доле), так парогенератор чистят после течи трубок. Ниже NSR_BLOWDOWN_MIN вентиль закрывается сам, чтобы не оголить трубки.
+/// Ручной, без электричества: к нему надо дойти. Берёт ближайший парогенератор с той же меткой в радиусе NSR_BLOWDOWN_LINK_RANGE.
+/obj/machinery/submarine_blowdown_valve
+	name = "blowdown valve"
+	desc = "A hand valve at the foot of a steam generator. Open it to drain the generator's water overboard: dirt and contamination go out with it and clean feedwater takes its place. It shuts itself when the level gets low."
+	// Временный спрайт: стоковый вентиль, окрашенный в серо-стальной цвет. Заменить своим.
+	icon = 'icons/atmos/valve.dmi'
+	icon_state = "valve0"
+	color = "#7d93a3"
+	density = FALSE
+	anchored = TRUE
+	use_power = POWER_USE_OFF
+	construct_state = null
+	uncreated_component_parts = null
+	can_use_tools = FALSE
+	stat_immune = MACHINE_STAT_NOPOWER | MACHINE_STAT_NOSCREEN | MACHINE_STAT_NOINPUT
+	/// Метка реактора, парогенератор которого продувает вентиль.
+	var/reactor_id = "main"
+	/// Вентиль открыт.
+	var/is_open = FALSE
+	/// Когда вентиль в следующий раз зашипит.
+	var/next_hiss = 0
+
+/obj/machinery/submarine_blowdown_valve/Initialize()
+	. = ..()
+	GLOB.submarine_blowdown_valves += src
+	queue_icon_update()
+
+/obj/machinery/submarine_blowdown_valve/Destroy()
+	GLOB.submarine_blowdown_valves -= src
+	return ..()
+
+/// Парогенератор, который продувает вентиль: ближайший с той же меткой в радиусе NSR_BLOWDOWN_LINK_RANGE. Нет такого: null.
+/obj/machinery/submarine_blowdown_valve/proc/find_sg()
+	var/obj/machinery/submarine_steam_generator/best
+	for(var/obj/machinery/submarine_steam_generator/G in GLOB.submarine_steam_gens)
+		if(QDELETED(G) || G.reactor_id != reactor_id || get_dist(G, src) > NSR_BLOWDOWN_LINK_RANGE)
+			continue
+		if(!best || get_dist(G, src) < get_dist(best, src))
+			best = G
+	return best
+
+/// Открыть или закрыть вентиль. Возвращает TRUE, если состояние сменилось.
+/obj/machinery/submarine_blowdown_valve/proc/set_open(open)
+	if(is_open == open)
+		return FALSE
+	is_open = open
+	playsound(src, NS_SND_WRENCH, 40, TRUE)
+	queue_icon_update()
+	return TRUE
+
+/obj/machinery/submarine_blowdown_valve/on_update_icon()
+	icon_state = is_open ? "valve1" : "valve0"
+
+/obj/machinery/submarine_blowdown_valve/Process(wait)
+	// Родительский Process() не зовём: у /obj/machinery он возвращает PROCESS_KILL и остановил бы обработку.
+	if(!is_open)
+		return
+	var/dt = 2
+	if(wait > 0)
+		dt = clamp(wait / 10, 0.5, 5)
+	var/obj/machinery/submarine_steam_generator/blow_gen = find_sg()
+	if(!blow_gen || blow_gen.ruptured)
+		set_open(FALSE)
+		nsr_visible(SPAN_NOTICE("\The [src] gurgles and shuts: there is nothing left to drain."), SPAN_NOTICE("[src] булькает и закрывается: сливать нечего."))
+		return
+	var/blow_room = blow_gen.coolant_level - NSR_BLOWDOWN_MIN
+	if(blow_room <= 0)
+		set_open(FALSE)
+		nsr_visible(SPAN_NOTICE("\The [src] clunks shut: the water in the generator is down to the minimum."), SPAN_NOTICE("[src] лязгает и закрывается: вода в парогенераторе дошла до минимума."))
+		return
+	blow_gen.blowdown(min(NSR_BLOWDOWN_RATE * dt, blow_room))
+	if(world.time >= next_hiss)
+		next_hiss = world.time + 6 SECONDS
+		playsound(src, NS_SND_RELIEF, 25, TRUE)
+
+/obj/machinery/submarine_blowdown_valve/physical_attack_hand(mob/user)
+	var/obj/machinery/submarine_steam_generator/blow_gen = find_sg()
+	if(!blow_gen)
+		nsr_deny(user, nsr_trf(user, "\The [src] is not connected to any steam generator.", "[src] не подключён ни к одному парогенератору."))
+		return TRUE
+	if(blow_gen.ruptured)
+		nsr_deny(user, nsr_trf(user, "The steam generator has burst, there is nothing to drain.", "Парогенератор разорван, сливать нечего."))
+		return TRUE
+	if(!is_open && blow_gen.coolant_level <= NSR_BLOWDOWN_MIN)
+		nsr_deny(user, nsr_trf(user, "The water in the generator is already at the minimum, there is nothing to drain.", "Вода в парогенераторе уже на минимуме, сливать нечего."))
+		return TRUE
+	set_open(!is_open)
+	nsr_visible(SPAN_NOTICE("\The [user] [is_open ? "opens" : "closes"] \the [src]."), SPAN_NOTICE("[user] [is_open ? "открывает" : "закрывает"] [src]."))
+	return TRUE
+
+/obj/machinery/submarine_blowdown_valve/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Ручной вентиль у основания парогенератора. Открытый, он сливает воду парогенератора за борт, вместе с ней уходят грязь и заражение, а чистая питательная вода занимает её место. Когда воды остаётся мало, вентиль закрывается сам.")
+	nsr_lang_for(user)
+	to_chat(user, nsr_tr("The valve is [is_open ? "OPEN" : "closed"]. Click it with an empty hand to turn it.", "Вентиль [is_open ? "ОТКРЫТ" : "закрыт"]. Нажмите на него пустой рукой, чтобы повернуть."))
 
 // ----------------------------------------------------------------------------
 // ГЛАВНЫЙ ЦИРКУЛЯЦИОННЫЙ НАСОС ПЕРВИЧНОГО КОНТУРА

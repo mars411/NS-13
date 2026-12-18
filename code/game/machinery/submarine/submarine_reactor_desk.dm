@@ -914,6 +914,8 @@
 		L += SPAN_DANGER(nsr_tr("SCRAM engaged: [R.scram_reason].", "SCRAM сработал: [R.scram_reason]."))
 	if(R.feed_pump && R.feed_pump.air_pocket >= 5)
 		L += SPAN_WARNING(nsr_tr("Air in the feedwater line: [round(R.feed_pump.air_pocket)] %.", "Воздух в питательной линии: [round(R.feed_pump.air_pocket)] %."))
+	if(R.loop_contamination >= 1)
+		L += SPAN_WARNING(nsr_tr("Second circuit contamination: [round(R.loop_contamination)] %.", "Заражение второго контура: [round(R.loop_contamination)] %."))
 	if(R.has_unacked_alarm())
 		L += SPAN_WARNING(nsr_tr("There are unacknowledged alarms.", "Есть неподтверждённые тревоги."))
 	return jointext(L, "\n")
