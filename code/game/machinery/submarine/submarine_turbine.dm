@@ -1632,5 +1632,5 @@ var/global/list/nst_tab_alarms = list(
 			var/obj/machinery/atmospherics/binary/submarine_condenser/cond = get_condenser()
 			var/set_amount = text2num(href_list["amount"])
 			if(cond && (set_amount in list(-0.5, -0.1, 0.1, 0.5)))
-				cond.auto_set = round(clamp(cond.auto_set + set_amount, NSR_COND_AUTO_SET_MIN, NSR_COND_AUTO_SET_MAX), 0.1)
+				cond.act_auto_set_move(user, set_amount)
 	return TOPIC_REFRESH

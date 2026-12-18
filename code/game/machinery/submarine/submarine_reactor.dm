@@ -2328,6 +2328,11 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	cooling = clamp(cooling + amount, 0, 100)
 	return TRUE
 
+/// Сдвиг уставки автоматики на amount бар (ревизия 85). Зовут и окно пульта турбины, и кнопки на углу стола турбины. Возвращает TRUE, если сдвинуто.
+/obj/machinery/atmospherics/binary/submarine_condenser/proc/act_auto_set_move(mob/user, amount)
+	auto_set = round(clamp(auto_set + amount, NSR_COND_AUTO_SET_MIN, NSR_COND_AUTO_SET_MAX), 0.1)
+	return TRUE
+
 /// Подача забортной воды, 0-1 (ревизия 78): сумма подач насосов охлаждения с той же меткой турбины. Если для метки на карте насоса никогда не было, 1 (как раньше),
 /// если был, но его разрушили, 0.
 /obj/machinery/atmospherics/binary/submarine_condenser/proc/sea_flow()

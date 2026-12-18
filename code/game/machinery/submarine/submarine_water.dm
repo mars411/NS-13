@@ -835,6 +835,28 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 		if(auto_valve)
 			auto_valve.toggle_auto(usr)
 		return 1
+	if(href_list["nsw_drains"])
+		toggle_drains(usr)
+		return 1
+
+/// Закрыть или открыть все сливы палубы разом (ревизия 85, кнопка в пульте воды): если хоть один открыт, закрывает все, иначе открывает все. Заваренные не трогает.
+/obj/machinery/computer/submarine_water_console/proc/toggle_drains(mob/user)
+	var/drain_any_open = FALSE
+	var/drain_count = 0
+	for(var/obj/structure/hygiene/drain/bath/submarine/deck_drain in GLOB.submarine_drains)
+		if(QDELETED(deck_drain) || deck_drain.welded)
+			continue
+		drain_count++
+		if(!deck_drain.closed)
+			drain_any_open = TRUE
+	if(!drain_count)
+		nsr_deny(user, nsr_tr("There are no deck drains to operate: they are all welded shut or gone.", "Сливами палубы нечем управлять: они все заварены или разрушены."))
+		return
+	for(var/obj/structure/hygiene/drain/bath/submarine/drain_apply in GLOB.submarine_drains)
+		if(!QDELETED(drain_apply))
+			drain_apply.set_closed(drain_any_open)
+	playsound(src, NS_SND_WRENCH, 40, TRUE)
+	to_chat(user, SPAN_NOTICE(nsr_tr("All deck drains are now [drain_any_open ? "closed" : "open"].", "Все сливы палубы теперь [drain_any_open ? "закрыты" : "открыты"].")))
 
 /// Клапан подпитки второго контура на карте (первый живой).
 /obj/machinery/computer/submarine_water_console/proc/find_fill_valve()
@@ -858,6 +880,7 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 		"makeup" = nsr_tr("MAKEUP PUMP", "НАСОС ПОДПИТКИ"),
 		"fill" = nsr_tr("SECONDARY CIRCUIT VALVE", "КЛАПАН ВО ВТОРОЙ КОНТУР"),
 		"autoBtn" = nsr_tr("Automation", "Автоматика"),
+		"drains" = nsr_tr("Deck drains", "Сливы палубы"),
 		"autoHint" = nsr_tr("Opens below [NSR_AUTOFILL_OPEN]% of feed water, closes from [NSR_AUTOFILL_CLOSE]%.", "Открывается ниже [NSR_AUTOFILL_OPEN]% питательной воды, закрывается с [NSR_AUTOFILL_CLOSE]%."),
 		"units" = nsr_tr("units", "ед."),
 		"of" = nsr_tr("of", "из"),
@@ -941,6 +964,20 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 		data["fillAutoText"] = fv.auto ? (fv.auto_text ? nsr_ru(fv.auto_text) : nsr_tr("ON", "ВКЛЮЧЕНА")) : nsr_tr("OFF, by hand", "ВЫКЛЮЧЕНА, вручную")
 		data["fillAutoClass"] = fv.auto ? (fv.auto_text ? "bad" : "good") : "average"
 		data["fillAutoBtn"] = fv.auto ? nsr_tr("Switch automation off", "Выключить автоматику") : nsr_tr("Switch automation on", "Включить автоматику")
+	var/drain_total = 0
+	var/drain_closed = 0
+	for(var/obj/structure/hygiene/drain/bath/submarine/deck_drain in GLOB.submarine_drains)
+		if(QDELETED(deck_drain))
+			continue
+		drain_total++
+		if(deck_drain.closed || deck_drain.welded)
+			drain_closed++
+	data["hasDrains"] = drain_total > 0
+	if(drain_total)
+		data["drainsText"] = drain_closed ? nsr_tr("[drain_closed] of [drain_total] CLOSED", "ЗАКРЫТО [drain_closed] из [drain_total]") : nsr_tr("ALL OPEN", "ВСЕ ОТКРЫТЫ")
+		data["drainsClass"] = drain_closed ? "average" : "good"
+		data["drainsAllClosed"] = drain_closed >= drain_total
+		data["drainsBtn"] = (drain_closed >= drain_total) ? nsr_tr("Open all deck drains", "Открыть все сливы палубы") : nsr_tr("Close all deck drains", "Закрыть все сливы палубы")
 	data["hasMakeup"] = !!mk
 	if(mk)
 		var/mst = mk.get_state_text()
@@ -1033,17 +1070,35 @@ GLOBAL_LIST_EMPTY(submarine_fill_valves)
 // СЛИВ В ПАЛУБЕ (ревизия 84)
 // ----------------------------------------------------------------------------
 
-/// Слив в палубе: беевская решётка-водосток (/obj/structure/hygiene/drain), которая убирает воду с пола своей клетки. Вода уходит за борт, никуда не приходя.
-/// Заваренная сваркой решётка воду не пропускает (сварка включает и выключает, как у беевского слива). Не засоряется: событие «засор туалетов» её не трогает.
-/// Взрыв решётку не уничтожает: она часть палубы, как скрытые фланцы водяной линии.
-/obj/structure/hygiene/drain/submarine
+GLOBAL_LIST_EMPTY(submarine_drains)
+
+/// Слив в палубе: беевский закрываемый слив (/obj/structure/hygiene/drain/bath), который убирает воду с пола своей клетки. Вода уходит за борт, никуда не приходя.
+/// Закрывается нажатием рукой (беевское поведение) и всеми разом кнопкой в пульте воды (ревизия 85, ответ автора 18.12); сварка заваривает насовсем. Закрытый и заваренный воду не пропускают.
+/// Не засоряется: событие «засор туалетов» его не трогает. Взрыв его не уничтожает: он часть палубы, как скрытые фланцы водяной линии.
+/obj/structure/hygiene/drain/bath/submarine
 	name = "deck drain"
-	desc = "A grating in the deck. Water that gets onto it goes overboard. Weld it shut to keep the water on the deck."
+	desc = "A grating in the deck. Water that gets onto it goes overboard. Click it to close or open it, or weld it shut."
 	clogged = -1
 
-/obj/structure/hygiene/drain/submarine/ex_act(severity)
+/obj/structure/hygiene/drain/bath/submarine/Initialize()
+	. = ..()
+	GLOB.submarine_drains += src
+
+/obj/structure/hygiene/drain/bath/submarine/Destroy()
+	GLOB.submarine_drains -= src
+	return ..()
+
+/obj/structure/hygiene/drain/bath/submarine/ex_act(severity)
 	return
 
-/obj/structure/hygiene/drain/submarine/examine(mob/user)
+/// Закрыть или открыть слив из пульта воды. Заваренный не трогаем. Возвращает TRUE, если состояние сменилось.
+/obj/structure/hygiene/drain/bath/submarine/proc/set_closed(state)
+	if(welded || closed == state)
+		return FALSE
+	closed = state
+	update_icon()
+	return TRUE
+
+/obj/structure/hygiene/drain/bath/submarine/examine(mob/user)
 	. = ..()
-	nsr_examine_ru(user, "Решётка в палубе. Вода, которая на неё попала, уходит за борт. Заварите решётку сваркой, чтобы вода осталась на палубе.")
+	nsr_examine_ru(user, "Решётка в палубе. Вода, которая на неё попала, уходит за борт. Нажмите на неё рукой, чтобы закрыть или открыть, или заварите сваркой. Все сливы закрываются разом из пульта воды.")

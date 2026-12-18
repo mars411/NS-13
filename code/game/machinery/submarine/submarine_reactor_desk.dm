@@ -779,7 +779,7 @@
 
 /// Подпись под лампой табло (ревизия 76): мелкий шрифт с обводкой, до трёх знаков.
 /proc/nsr_lamp_label(text)
-	return "<center><span style=\"font-family: 'Small Fonts'; font-size: 5px; color: #D7DEE6; -dm-text-outline: 1px #000000\">[text]</span></center>"
+	return "<center><span style=\"font-family: 'Small Fonts'; font-size: [NSR_LAMP_LABEL_FONT]px; color: #D7DEE6; -dm-text-outline: 1px #000000\">[text]</span></center>"
 
 /// Лампа тревоги одной плитки табло (ревизия 75, просьба автора: все тревоги на физический пульт). Жёлтая при предупреждении, красная при аварии,
 /// мигает, пока тревогу не подтвердили. Нажатие подтверждает тревоги, как лампа непринятой тревоги. Плитка задаётся tile_id (ключ nsr_alarm_labels).
@@ -801,9 +801,9 @@
 		ru_name = "Лампа: [nsr_alarm_labels_ru[tile_id]]"
 	if(label_text)
 		maptext = nsr_lamp_label(label_text)
-		maptext_width = 16
+		maptext_width = 32
 		maptext_height = 8
-		maptext_x = 8
+		maptext_x = 0
 		maptext_y = 3
 
 /obj/structure/reactor_part/lamp/alarm/tile/is_lit(obj/machinery/submarine_reactor_core/R)

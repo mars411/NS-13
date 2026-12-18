@@ -345,6 +345,34 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	amount = NST_GOV_SET_STEP
 	icon_state = "btn_green"
 
+/// Уставка автоматики конденсатора (ревизия 85, ответ автора 18.12: вынести на угол стола): давление пара перед конденсатором, которое держит автоматика. Шаги 0,1 и 0,5 бар.
+/obj/structure/turbine_part/button/step/condset
+	label = "CONDENSER SETPOINT"
+	desc = "Moves the setpoint of the condenser automation (the steam pressure it holds before the condenser) by a fixed step. Up raises it, down lowers it. It matters while the automation is on."
+	ru_desc = "Сдвигает уставку автоматики конденсатора (давление пара перед конденсатором, которое она держит) на фиксированный шаг. Вверх повышает, вниз понижает. Действует, пока автоматика включена."
+
+/obj/structure/turbine_part/button/step/condset/press(mob/user, obj/machinery/power/submarine_turbine_generator/G)
+	var/obj/machinery/atmospherics/binary/submarine_condenser/C = find_condenser()
+	if(!C)
+		to_chat(user, SPAN_WARNING(nsr_tr("No condenser is connected to this turbine.", "К этой турбине не подключён конденсатор.")))
+		return
+	C.act_auto_set_move(user, amount)
+	to_chat(user, SPAN_NOTICE(nsr_tr("Condenser setpoint: [C.auto_set] bar.", "Уставка конденсатора: [C.auto_set] бар.")))
+
+/obj/structure/turbine_part/button/step/condset/down5
+	amount = -0.5
+
+/obj/structure/turbine_part/button/step/condset/down1
+	amount = -0.1
+
+/obj/structure/turbine_part/button/step/condset/up1
+	amount = 0.1
+	icon_state = "btn_green"
+
+/obj/structure/turbine_part/button/step/condset/up5
+	amount = 0.5
+	icon_state = "btn_green"
+
 // ----------------------------------------------------------------------------
 // ТУМБЛЕРЫ
 // ----------------------------------------------------------------------------
@@ -679,9 +707,9 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 		ru_name = "Лампа: [nst_alarm_labels_ru[tile_id]]"
 	if(label_text)
 		maptext = nsr_lamp_label(label_text)
-		maptext_width = 16
+		maptext_width = 32
 		maptext_height = 8
-		maptext_x = 8
+		maptext_x = 0
 		maptext_y = 3
 
 /obj/structure/turbine_part/lamp/alarm/tile/is_lit(obj/machinery/power/submarine_turbine_generator/G)
@@ -879,6 +907,14 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 /obj/structure/turbine_part/button/step/gov/tip_state(mob/user)
 	var/obj/machinery/power/submarine_turbine_generator/G = find_unit()
 	return G ? nsr_tip_value(nsr_tr("Now", "Сейчас"), "[round(G.governor_set)] [nsr_tr("rpm", "об/мин")]") : ""
+
+/obj/structure/turbine_part/button/step/condset
+	label_ru = "Уставка конденсатора"
+	label_unit = " бар"
+
+/obj/structure/turbine_part/button/step/condset/tip_state(mob/user)
+	var/obj/machinery/atmospherics/binary/submarine_condenser/C = find_condenser()
+	return C ? nsr_tip_value(nsr_tr("Now", "Сейчас"), "[C.auto_set] [nsr_tr("bar", "бар")]") : ""
 
 /obj/structure/turbine_part/toggle/tip_state(mob/user)
 	var/on = (icon_state == icon_on)

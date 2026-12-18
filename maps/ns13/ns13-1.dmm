@@ -622,7 +622,7 @@
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
 "bU" = (
-/obj/structure/hygiene/drain/submarine,
+/obj/structure/hygiene/drain/bath/submarine,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
 "bV" = (
@@ -806,7 +806,7 @@
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
 "bn" = (
-/obj/structure/hygiene/drain/submarine,
+/obj/structure/hygiene/drain/bath/submarine,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
 "bo" = (
@@ -1173,7 +1173,7 @@
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 4
 	},
-/obj/structure/hygiene/drain/submarine,
+/obj/structure/hygiene/drain/bath/submarine,
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
@@ -1200,7 +1200,7 @@
 /area/ns13/deck3/reactor_hall)
 "ck" = (
 /obj/machinery/submarine_blowdown_valve,
-/obj/structure/hygiene/drain/submarine,
+/obj/structure/hygiene/drain/bath/submarine,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
 "cl" = (
@@ -2484,6 +2484,22 @@
 /obj/structure/turbine_desk{
 	dir = 10;
 	pixel_y = 5
+	},
+/obj/structure/turbine_part/button/step/condset/down5{
+	pixel_x = -9;
+	pixel_y = 9
+	},
+/obj/structure/turbine_part/button/step/condset/down1{
+	pixel_x = -1;
+	pixel_y = 9
+	},
+/obj/structure/turbine_part/button/step/condset/up1{
+	pixel_x = -9;
+	pixel_y = 1
+	},
+/obj/structure/turbine_part/button/step/condset/up5{
+	pixel_x = -1;
+	pixel_y = 1
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
