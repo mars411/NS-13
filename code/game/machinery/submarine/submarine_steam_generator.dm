@@ -415,6 +415,13 @@ GLOBAL_LIST_EMPTY(submarine_blowdown_valves)
 			best = G
 	return best
 
+/// Есть ли под вентилем исправный слив (беевская решётка, не заваренная): он уносит выплеснутую воду за борт.
+/obj/machinery/submarine_blowdown_valve/proc/has_drain()
+	for(var/obj/structure/hygiene/drain/blow_drain in get_turf(src))
+		if(!blow_drain.welded && blow_drain.clogged <= 0)
+			return TRUE
+	return FALSE
+
 /// Открыть или закрыть вентиль. Возвращает TRUE, если состояние сменилось.
 /obj/machinery/submarine_blowdown_valve/proc/set_open(open)
 	if(is_open == open)
@@ -444,7 +451,11 @@ GLOBAL_LIST_EMPTY(submarine_blowdown_valves)
 		set_open(FALSE)
 		nsr_visible(SPAN_NOTICE("\The [src] clunks shut: the water in the generator is down to the minimum."), SPAN_NOTICE("[src] лязгает и закрывается: вода в парогенераторе дошла до минимума."))
 		return
-	blow_gen.blowdown(min(NSR_BLOWDOWN_RATE * dt, blow_room))
+	var/blow_drained = blow_gen.blowdown(min(NSR_BLOWDOWN_RATE * dt, blow_room))
+	// Вода выплёскивается на клетку вентиля: слив под ним уносит её за борт, без исправного слива лужа растёт (ревизия 84).
+	var/turf/blow_turf = get_turf(src)
+	if(blow_turf && blow_drained > 0)
+		blow_turf.add_fluid(NSR_BLOWDOWN_SPILL * dt, /datum/reagent/water)
 	if(world.time >= next_hiss)
 		next_hiss = world.time + 6 SECONDS
 		playsound(src, NS_SND_RELIEF, 25, TRUE)
@@ -462,6 +473,8 @@ GLOBAL_LIST_EMPTY(submarine_blowdown_valves)
 		return TRUE
 	set_open(!is_open)
 	nsr_visible(SPAN_NOTICE("\The [user] [is_open ? "opens" : "closes"] \the [src]."), SPAN_NOTICE("[user] [is_open ? "открывает" : "закрывает"] [src]."))
+	if(is_open && !has_drain())
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "There is no working drain under the valve: the water will spill onto the deck.", "Под вентилем нет исправного слива: вода будет растекаться по палубе.")))
 	return TRUE
 
 /obj/machinery/submarine_blowdown_valve/examine(mob/user, distance)
@@ -469,6 +482,8 @@ GLOBAL_LIST_EMPTY(submarine_blowdown_valves)
 	nsr_examine_ru(user, "Ручной вентиль у основания парогенератора. Открытый, он сливает воду парогенератора за борт, вместе с ней уходят грязь и заражение, а чистая питательная вода занимает её место. Когда воды остаётся мало, вентиль закрывается сам.")
 	nsr_lang_for(user)
 	to_chat(user, nsr_tr("The valve is [is_open ? "OPEN" : "closed"]. Click it with an empty hand to turn it.", "Вентиль [is_open ? "ОТКРЫТ" : "закрыт"]. Нажмите на него пустой рукой, чтобы повернуть."))
+	if(!has_drain())
+		to_chat(user, SPAN_WARNING(nsr_tr("There is no working drain under it: the water would spill onto the deck.", "Под ним нет исправного слива: вода растекалась бы по палубе.")))
 
 // ----------------------------------------------------------------------------
 // ГЛАВНЫЙ ЦИРКУЛЯЦИОННЫЙ НАСОС ПЕРВИЧНОГО КОНТУРА

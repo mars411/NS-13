@@ -1028,3 +1028,22 @@ GLOBAL_LIST_EMPTY(submarine_fill_valves)
 	if(want_open ? open() : close())
 		playsound(src, NS_SND_WRENCH, 40, TRUE)
 		nsr_visible(SPAN_NOTICE("\The [src] clunks and [want_open ? "opens" : "closes"] by itself."), SPAN_NOTICE("[src] лязгает и сам [want_open ? "открывается" : "закрывается"]."))
+
+// ----------------------------------------------------------------------------
+// СЛИВ В ПАЛУБЕ (ревизия 84)
+// ----------------------------------------------------------------------------
+
+/// Слив в палубе: беевская решётка-водосток (/obj/structure/hygiene/drain), которая убирает воду с пола своей клетки. Вода уходит за борт, никуда не приходя.
+/// Заваренная сваркой решётка воду не пропускает (сварка включает и выключает, как у беевского слива). Не засоряется: событие «засор туалетов» её не трогает.
+/// Взрыв решётку не уничтожает: она часть палубы, как скрытые фланцы водяной линии.
+/obj/structure/hygiene/drain/submarine
+	name = "deck drain"
+	desc = "A grating in the deck. Water that gets onto it goes overboard. Weld it shut to keep the water on the deck."
+	clogged = -1
+
+/obj/structure/hygiene/drain/submarine/ex_act(severity)
+	return
+
+/obj/structure/hygiene/drain/submarine/examine(mob/user)
+	. = ..()
+	nsr_examine_ru(user, "Решётка в палубе. Вода, которая на неё попала, уходит за борт. Заварите решётку сваркой, чтобы вода осталась на палубе.")
