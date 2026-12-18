@@ -1370,6 +1370,30 @@
 	pixel_x = -8;
 	pixel_y = -2
 	},
+/obj/structure/reactor_part/button/setsel{
+	pixel_x = 0;
+	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/setpoint/selected{
+	amount = -5;
+	pixel_x = 12;
+	pixel_y = 9
+	},
+/obj/structure/reactor_part/button/setpoint/selected{
+	amount = -1;
+	pixel_x = 4;
+	pixel_y = 9
+	},
+/obj/structure/reactor_part/button/setpoint/selected{
+	amount = 1;
+	pixel_x = -4;
+	pixel_y = 9
+	},
+/obj/structure/reactor_part/button/setpoint/selected{
+	amount = 5;
+	pixel_x = -12;
+	pixel_y = 9
+	},
 /obj/floor_decal/corner/blue/border{
 	dir = 1
 	},
@@ -1390,6 +1414,26 @@
 /obj/structure/reactor_part/toggle/rods_auto{
 	pixel_x = -8;
 	pixel_y = -2
+	},
+/obj/structure/reactor_part/button/setpoint/rods{
+	amount = -10;
+	pixel_x = 12;
+	pixel_y = 9
+	},
+/obj/structure/reactor_part/button/setpoint/rods{
+	amount = -1;
+	pixel_x = 4;
+	pixel_y = 9
+	},
+/obj/structure/reactor_part/button/setpoint/rods{
+	amount = 1;
+	pixel_x = -4;
+	pixel_y = 9
+	},
+/obj/structure/reactor_part/button/setpoint/rods{
+	amount = 10;
+	pixel_x = -12;
+	pixel_y = 9
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)

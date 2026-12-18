@@ -366,6 +366,141 @@
 		to_chat(user, SPAN_NOTICE(nsr_tr("The makeup pump is stopped.", "Насос подпитки остановлен.")))
 
 // ----------------------------------------------------------------------------
+// УСТАВКИ АВТОМАТИК НА СТОЛАХ (ревизия 82)
+// ----------------------------------------------------------------------------
+
+/// Описание уставки автоматики для столов: list(название EN, название RU, значение, единица EN, единица RU) или null, если агрегата нет.
+/// Ключи: "rods" (температура ядра, которую держит автоматика стержней), "pzr" (давление компенсатора), "makeup" (уровень воды в компенсаторе),
+/// "feed" (уровень воды, который держит питательный насос). Уставка конденсатора лежит на столе турбины (место там пока не нашлось, см. README).
+/proc/nsr_setpoint_info(obj/machinery/submarine_reactor_core/R, key)
+	switch(key)
+		if("rods")
+			return list("rod automation, core temperature", "автоматика стержней, температура ядра", R.auto_rods_set, "C", "C")
+		if("pzr")
+			if(R.pressurizer)
+				return list("pressure automation, pressure", "автоматика давления, давление", R.pressurizer.setpoint, "bar", "бар")
+		if("makeup")
+			if(R.makeup_pump)
+				return list("makeup automation, pressurizer level", "автоматика подпитки, уровень в компенсаторе", R.makeup_pump.auto_set, "%", "%")
+		if("feed")
+			if(R.feed_pump)
+				return list("feedwater automation, water level", "автоматика питания, уровень воды", R.feed_pump.auto_set, "%", "%")
+	return null
+
+/// Шаг уставки по ключу. Возвращает новую уставку или null. Действие общее с окном пульта (act_*_set в ядре).
+/proc/nsr_setpoint_step(obj/machinery/submarine_reactor_core/R, mob/user, key, amount)
+	switch(key)
+		if("rods")
+			return R.act_rods_auto_set(user, amount)
+		if("pzr")
+			return R.act_pzr_set(user, amount)
+		if("makeup")
+			return R.act_makeup_set(user, amount)
+		if("feed")
+			return R.act_feed_set(user, amount)
+	return null
+
+/// Кнопка шага уставки автоматики. Шаг (amount, со знаком) задаётся на карте. Зелёная прибавляет, жёлтая убавляет.
+/// Какую уставку меняет, решает key; пустой ключ значит «ту, что выбрана переключателем на этой же плите» (button/setsel).
+/obj/structure/reactor_part/button/setpoint
+	name = "setpoint button"
+	desc = "A button that changes the setpoint of an automation by a fixed step. Green raises it, amber lowers it."
+	ru_desc = "Кнопка шага уставки автоматики. Зелёная поднимает уставку, жёлтая опускает."
+	cooldown = 4
+	icon_state = "btn_amber"
+	var/amount = 1
+	var/key = ""
+	/// Начало имени кнопки: что именно за уставка (для кнопок с постоянным ключом).
+	var/label = "SETPOINT"
+	var/label_ru = "Уставка"
+
+/obj/structure/reactor_part/button/setpoint/Initialize()
+	. = ..()
+	icon_state = amount > 0 ? "btn_green" : "btn_amber"
+	name = "[label] [amount > 0 ? "+" : ""][amount] button"
+	ru_name = "[label_ru] [amount > 0 ? "+" : ""][amount]"
+
+/// Ключ уставки, которую кнопка меняет сейчас.
+/obj/structure/reactor_part/button/setpoint/proc/current_key()
+	if(length(key))
+		return key
+	for(var/obj/structure/reactor_part/button/setsel/S in get_turf(src))
+		return S.current_key()
+	return "pzr"
+
+/obj/structure/reactor_part/button/setpoint/press(mob/user, obj/machinery/submarine_reactor_core/R)
+	var/use_key = current_key()
+	var/list/info = nsr_setpoint_info(R, use_key)
+	if(!info)
+		to_chat(user, SPAN_WARNING(nsr_tr("The button does nothing: that automation is not connected.", "Кнопка ничего не делает: эта автоматика не подключена.")))
+		return
+	var/value = nsr_setpoint_step(R, user, use_key, amount)
+	if(!isnull(value))
+		to_chat(user, SPAN_NOTICE(nsr_tr("Setpoint ([info[1]]): [value] [info[4]].", "Уставка ([info[2]]): [value] [info[5]].")))
+
+/obj/structure/reactor_part/button/setpoint/tip_state(mob/user)
+	var/obj/machinery/submarine_reactor_core/R = find_unit()
+	if(!R)
+		return ""
+	var/list/info = nsr_setpoint_info(R, current_key())
+	if(!info)
+		return nsr_tip_value(nsr_tr("Target", "Цель"), nsr_tr("not connected", "не подключено"), "#ff8080")
+	return "[nsr_tip_value(nsr_tr("Target", "Цель"), nsr_is_ru() ? info[2] : info[1])]<br>[nsr_tip_value(nsr_tr("Setpoint", "Уставка"), "[info[3]] [nsr_is_ru() ? info[5] : info[4]]")]"
+
+/// Уставка автоматики стержней: температура ядра, которую она держит. Шаги задают на карте (1 и 10).
+/obj/structure/reactor_part/button/setpoint/rods
+	vessel_bound = TRUE
+	desc = "A button that changes the setpoint of the rod automation, the core temperature it holds, by a fixed step. Green raises it, amber lowers it."
+	ru_desc = "Кнопка шага уставки автоматики стержней, температуры ядра, которую она держит. Зелёная поднимает, жёлтая опускает."
+	key = "rods"
+	label = "ROD SETPOINT"
+	label_ru = "Уставка стержней"
+
+/// Уставка той автоматики, что выбрана переключателем на плите (давление, подпитка, питательный насос). Цепь та же, что у тумблеров автоматик.
+/obj/structure/reactor_part/button/setpoint/selected
+	desc = "A button that changes the setpoint of the automation chosen with the selector button beside it (pressure, makeup or feedwater pump). Green raises it, amber lowers it."
+	ru_desc = "Кнопка шага уставки той автоматики, которую выбрал переключатель рядом (давление, подпитка или питательный насос). Зелёная поднимает, жёлтая опускает."
+	circuit = NSR_AUX_AUTO
+
+/// Переключатель цели для кнопок уставки на той же плите: каждое нажатие выбирает следующую автоматику (давление, подпитка, питательный насос).
+/obj/structure/reactor_part/button/setsel
+	name = "SETPOINT SELECTOR button"
+	desc = "A button that selects which automation the setpoint buttons beside it change: pressure, makeup or feedwater pump. Each press selects the next one. Hover over it to see what is selected."
+	ru_name = "Выбор уставки"
+	ru_desc = "Кнопка выбирает, какую автоматику меняют кнопки уставки рядом: давление, подпитка или питательный насос. Каждое нажатие выбирает следующую. Что выбрано, видно при наведении."
+	circuit = NSR_AUX_AUTO
+	cooldown = 4
+	icon_state = "btn_amber"
+	/// Номер выбранной цели в списке keys().
+	var/index = 1
+
+/obj/structure/reactor_part/button/setsel/proc/keys()
+	return list("pzr", "makeup", "feed")
+
+/// Ключ выбранной цели (для nsr_setpoint_info).
+/obj/structure/reactor_part/button/setsel/proc/current_key()
+	var/list/K = keys()
+	return K[clamp(index, 1, length(K))]
+
+/obj/structure/reactor_part/button/setsel/press(mob/user, obj/machinery/submarine_reactor_core/R)
+	var/list/K = keys()
+	index = index % length(K) + 1
+	var/list/info = nsr_setpoint_info(R, current_key())
+	if(info)
+		to_chat(user, SPAN_NOTICE(nsr_tr("Selected: [info[1]] ([info[3]] [info[4]]).", "Выбрано: [info[2]] ([info[3]] [info[5]]).")))
+	else
+		to_chat(user, SPAN_WARNING(nsr_tr("Selected: an automation that is not connected.", "Выбрана автоматика, которая не подключена.")))
+
+/obj/structure/reactor_part/button/setsel/tip_state(mob/user)
+	var/obj/machinery/submarine_reactor_core/R = find_unit()
+	if(!R)
+		return ""
+	var/list/info = nsr_setpoint_info(R, current_key())
+	if(!info)
+		return nsr_tip_value(nsr_tr("Selected", "Выбрано"), nsr_tr("not connected", "не подключено"), "#ff8080")
+	return "[nsr_tip_value(nsr_tr("Selected", "Выбрано"), nsr_is_ru() ? info[2] : info[1])]<br>[nsr_tip_value(nsr_tr("Setpoint", "Уставка"), "[info[3]] [nsr_is_ru() ? info[5] : info[4]]")]"
+
+// ----------------------------------------------------------------------------
 // ТУМБЛЕРЫ (ревизия 39)
 // ----------------------------------------------------------------------------
 

@@ -1165,6 +1165,43 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	makeup_pump.toggle_auto(user)
 	return TRUE
 
+/// Шаг уставки автоматики стержней: температура ядра, которую она держит, C (ревизия 82: общее для окна пульта и стола). Возвращает новую уставку или null.
+/obj/machinery/submarine_reactor_core/proc/act_rods_auto_set(mob/user, amount)
+	if(!(amount in list(-10, -5, -1, 1, 5, 10)))
+		return null
+	auto_rods_set = clamp(auto_rods_set + amount, NSR_AUTO_RODS_SET_MIN, NSR_AUTO_RODS_SET_MAX)
+	return auto_rods_set
+
+/// Шаг уставки автоматики давления компенсатора, бар. Возвращает новую уставку или null.
+/obj/machinery/submarine_reactor_core/proc/act_pzr_set(mob/user, amount)
+	if(!pressurizer)
+		refuse(user, nsr_tr("No pressurizer is connected.", "Компенсатор давления не подключён."))
+		return null
+	if(!(amount in list(-5, -1, 1, 5)))
+		return null
+	pressurizer.setpoint = clamp(pressurizer.setpoint + amount, NSR_PZR_SET_MIN, NSR_PZR_SET_MAX)
+	return pressurizer.setpoint
+
+/// Шаг уставки автоматики подпитки: уровень воды в компенсаторе, %. Возвращает новую уставку или null.
+/obj/machinery/submarine_reactor_core/proc/act_makeup_set(mob/user, amount)
+	if(!makeup_pump)
+		refuse(user, nsr_tr("No makeup pump is connected.", "Насос подпитки не подключён."))
+		return null
+	if(!(amount in list(-5, -1, 1, 5)))
+		return null
+	makeup_pump.auto_set = clamp(makeup_pump.auto_set + amount, NSR_AUTO_MAKEUP_SET_MIN, NSR_AUTO_MAKEUP_SET_MAX)
+	return makeup_pump.auto_set
+
+/// Шаг уставки автоматики питательного насоса: уровень воды, %. Возвращает новую уставку или null.
+/obj/machinery/submarine_reactor_core/proc/act_feed_set(mob/user, amount)
+	if(!feed_pump)
+		refuse(user, nsr_tr("No feedwater pump is connected.", "Питательный насос не подключён."))
+		return null
+	if(!(amount in list(-5, -1, 1, 5)))
+		return null
+	feed_pump.auto_set = clamp(feed_pump.auto_set + amount, 10, 95)
+	return feed_pump.auto_set
+
 /// n считается по порядку в steam_gens. Возвращает парогенератор с этим номером или null.
 /obj/machinery/submarine_reactor_core/proc/steam_gen_by_number(n)
 	var/count = 0
@@ -3080,9 +3117,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		if("pzr_auto")
 			R.act_pzr_auto(user)
 		if("pzr_set")
-			var/set_amount = text2num(href_list["amount"])
-			if(R.pressurizer && (set_amount in list(-5, -1, 1, 5)))
-				R.pressurizer.setpoint = clamp(R.pressurizer.setpoint + set_amount, NSR_PZR_SET_MIN, NSR_PZR_SET_MAX)
+			R.act_pzr_set(user, text2num(href_list["amount"]))
 		if("pzr_relief")
 			R.act_pzr_relief(user)
 		if("pzr_block")
@@ -3094,17 +3129,13 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		if("makeup_auto")
 			R.act_makeup_auto(user)
 		if("makeup_auto_set")
-			var/mk_set_amount = text2num(href_list["amount"])
-			if(R.makeup_pump && (mk_set_amount in list(-5, -1, 1, 5)))
-				R.makeup_pump.auto_set = clamp(R.makeup_pump.auto_set + mk_set_amount, NSR_AUTO_MAKEUP_SET_MIN, NSR_AUTO_MAKEUP_SET_MAX)
+			R.act_makeup_set(user, text2num(href_list["amount"]))
 		if("boost_toggle")
 			R.toggle_boost(user)
 		if("rods_auto")
 			R.toggle_auto_rods(user)
 		if("rods_auto_set")
-			var/rods_set_amount = text2num(href_list["amount"])
-			if(rods_set_amount in list(-10, -5, -1, 1, 5, 10))
-				R.auto_rods_set = clamp(R.auto_rods_set + rods_set_amount, NSR_AUTO_RODS_SET_MIN, NSR_AUTO_RODS_SET_MAX)
+			R.act_rods_auto_set(user, text2num(href_list["amount"]))
 		if("rps_toggle")
 			R.act_rps_toggle(user)
 		if("pump_auto")
@@ -3114,9 +3145,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 			if(deaer_target)
 				deaer_target.act_toggle(user)
 		if("pump_auto_set")
-			var/level_amount = text2num(href_list["amount"])
-			if(R.feed_pump && (level_amount in list(-5, -1, 1, 5)))
-				R.feed_pump.auto_set = clamp(R.feed_pump.auto_set + level_amount, 10, 95)
+			R.act_feed_set(user, text2num(href_list["amount"]))
 		if("feed_up", "feed_down")
 			if(R.two_circuit)
 				to_chat(user, SPAN_WARNING(nsr_tr("The steam generators are fed by the pump, not by a valve.", "Парогенераторы питает насос, а не клапан.")))
