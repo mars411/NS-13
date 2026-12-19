@@ -125,10 +125,9 @@
 /obj/decal/cleanable/submarine_hazard/debris
 	name = "reactor debris"
 	desc = "Twisted, irradiated chunks of the reactor vessel and its internals. A shovel clears them into lumps of waste that go into a lead container."
-	// Временный спрайт: осколки из стокового Бэя, тёмные.
-	icon = 'icons/obj/materials/shards.dmi'
-	icon_state = "shards"
-	color = "#3d3d42"
+	// Временный спрайт ассистента (icons/obj/submarine_corium.dmi, tools/corium_art.py в архиве): светлые рваные куски металла с тёмной обводкой, чтобы их было видно на тёмном полу.
+	icon = 'icons/obj/submarine_corium.dmi'
+	icon_state = "debris"
 	rads = NSR_DEBRIS_RADS
 	waste_yield = NSR_DEBRIS_WASTE
 
@@ -140,11 +139,10 @@
 /obj/decal/cleanable/submarine_hazard/corium
 	name = "molten corium"
 	desc = "A glowing puddle of melted fuel and metal from the reactor core. It burns whatever touches it, it is deadly radioactive and it slowly creeps outward while it is molten. Wait until it hardens."
-	// Временный спрайт: свечение из стокового Бэя, оранжевое.
-	icon = 'icons/effects/effects.dmi'
-	icon_state = "greenglow"
-	color = "#ff6a1a"
-	light_range = 2
+	// Временный спрайт ассистента (icons/obj/submarine_corium.dmi): яркая лужа с тёмной коркой по краю, четыре кадра. Прежнее едва заметное свечение из стока автор не видел (19.12).
+	icon = 'icons/obj/submarine_corium.dmi'
+	icon_state = "hot"
+	light_range = 3
 	light_power = 1
 	light_color = "#ff6a1a"
 	rads = NSR_CORIUM_RADS
@@ -291,9 +289,8 @@
 	hot = FALSE
 	name = "hardened corium"
 	desc = "A hard black crust of melted fuel and metal. It is still radioactive. A shovel can break it into lumps of waste."
-	color = "#2b2b30"
-	icon = 'icons/obj/materials/shards.dmi'
-	icon_state = "shards"
+	icon = 'icons/obj/submarine_corium.dmi'
+	icon_state = "slag"
 	set_light(0)
 	rads = NSR_CORIUM_SLAG_RADS
 
@@ -317,10 +314,9 @@
 /obj/item/submarine_waste
 	name = "radioactive waste"
 	desc = "A heavy, irradiated lump of reactor wreckage. Do not keep it close: put it into a lead waste container."
-	// Временный спрайт: осколки из стокового Бэя.
-	icon = 'icons/obj/materials/shards.dmi'
-	icon_state = "shards"
-	color = "#6a6f6a"
+	// Временный спрайт ассистента (icons/obj/submarine_corium.dmi): серый кусок с жёлто-зелёными крапинками.
+	icon = 'icons/obj/submarine_corium.dmi'
+	icon_state = "waste"
 	w_class = ITEM_SIZE_LARGE
 
 /obj/item/submarine_waste/Initialize()
