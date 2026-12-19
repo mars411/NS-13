@@ -869,7 +869,9 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 		playsound(src, NS_SND_WRENCH, 40, TRUE)
 		to_chat(user, SPAN_NOTICE(nsr_tr("Bilge pumping stopped.", "Откачка трюма остановлена.")))
 		return
-	switch(pump_bilge.start_pump())
+	switch(pump_bilge.start_pump(src))
+		if("POWER")
+			nsr_deny(user, nsr_tr("The bilge pumps have no power.", "У трюмных насосов нет питания."))
 		if("EMPTY")
 			nsr_deny(user, nsr_tr("The bilge is empty, there is nothing to pump out.", "Трюм пуст, откачивать нечего."))
 		if("OPEN")
@@ -1016,6 +1018,8 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 			data["bilgeNote"] = nsr_tr("The bilge is empty.", "Трюм пуст.")
 		else if(ui_bilge_open)
 			data["bilgeNote"] = nsr_tr("Close all deck drains to pump out (open: [ui_bilge_open]).", "Чтобы откачать, закройте все сливы палубы (открыто: [ui_bilge_open]).")
+		else if(ui_bilge.halt_why == "POWER")
+			data["bilgeNote"] = nsr_tr("Pumping stopped: the power failed. You can start it again.", "Откачка остановилась: пропало питание. Можно запустить снова.")
 		else
 			data["bilgeNote"] = nsr_tr("The drains are closed: ready to pump out.", "Сливы закрыты: можно откачивать.")
 	data["hasMakeup"] = !!mk
@@ -1123,6 +1127,10 @@ GLOBAL_TYPED_NEW(submarine_bilge, /datum/submarine_bilge)
 	var/level = 0
 	/// TRUE, пока идёт откачка за борт.
 	var/pumping = FALSE
+	/// Пульт воды, который запустил откачку (слабая ссылка): откачка берёт ток из щитка его зоны. Пульта нет или в зоне нет тока, откачка встаёт.
+	var/weakref/pump_console
+	/// Почему откачка остановилась сама: "" (не останавливалась или её остановили рукой), "OPENED" (открыли слив), "POWER" (пропал ток). Сбрасывается при новом пуске.
+	var/halt_why = ""
 
 /// Полон ли трюм (сливы тогда воду не принимают).
 /datum/submarine_bilge/proc/is_full()
@@ -1151,15 +1159,19 @@ GLOBAL_TYPED_NEW(submarine_bilge, /datum/submarine_bilge)
 			bilge_open++
 	return bilge_open
 
-/// Включить откачку. Возвращает пустую строку при успехе или причину отказа: "EMPTY" (трюм пуст), "OPEN" (есть открытые сливы).
-/datum/submarine_bilge/proc/start_pump()
+/// Включить откачку с пульта console. Возвращает пустую строку при успехе или причину отказа: "POWER" (в зоне пульта нет тока), "EMPTY" (трюм пуст), "OPEN" (есть открытые сливы).
+/datum/submarine_bilge/proc/start_pump(obj/machinery/computer/submarine_water_console/console)
 	if(pumping)
 		return ""
+	if(QDELETED(console) || !nsr_desk_powered(console))
+		return "POWER"
 	if(level <= 0)
 		return "EMPTY"
 	if(open_drains())
 		return "OPEN"
 	pumping = TRUE
+	halt_why = ""
+	pump_console = weakref(console)
 	START_PROCESSING(SSprocessing, src)
 	return ""
 
@@ -1169,10 +1181,20 @@ GLOBAL_TYPED_NEW(submarine_bilge, /datum/submarine_bilge)
 /datum/submarine_bilge/Process(wait)
 	if(!pumping)
 		return PROCESS_KILL
+	// Насосы внутри берут микроток из щитка зоны пульта (просьба автора 19.12): пульта нет или тока нет, откачка встаёт сама.
+	var/obj/machinery/computer/submarine_water_console/power_console
+	if(pump_console)
+		power_console = pump_console.resolve()
+	if(QDELETED(power_console) || !nsr_desk_powered(power_console))
+		pumping = FALSE
+		halt_why = "POWER"
+		return PROCESS_KILL
 	// Открыли слив посреди откачки: откачка встаёт сама, пульт покажет причину.
 	if(open_drains())
 		pumping = FALSE
+		halt_why = "OPENED"
 		return PROCESS_KILL
+	power_console.use_power_oneoff(NSR_BILGE_PUMP_POWER)
 	var/bilge_dt = 1
 	if(wait > 0)
 		bilge_dt = clamp(wait / 10, 0.5, 5)
