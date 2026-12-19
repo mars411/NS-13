@@ -377,7 +377,7 @@ GLOBAL_LIST_EMPTY(submarine_blowdown_valves)
 /// Ручной, без электричества: к нему надо дойти. Берёт ближайший парогенератор с той же меткой в радиусе NSR_BLOWDOWN_LINK_RANGE.
 /obj/machinery/submarine_blowdown_valve
 	name = "blowdown valve"
-	desc = "A hand valve at the foot of a steam generator. Open it to drain the generator's water overboard: dirt and contamination go out with it and clean feedwater takes its place. It shuts itself when the level gets low."
+	desc = "A hand valve at the foot of a steam generator. Open it to drain the generator's water down a pipe into the bilge: dirt and contamination go out with it and clean feedwater takes its place. A full bilge overflows onto the deck. It shuts itself when the level gets low."
 	// Временный спрайт: стоковый вентиль, окрашенный в серо-стальной цвет. Заменить своим.
 	icon = 'icons/atmos/valve.dmi'
 	icon_state = "valve0"
@@ -395,6 +395,8 @@ GLOBAL_LIST_EMPTY(submarine_blowdown_valves)
 	var/is_open = FALSE
 	/// Когда вентиль в следующий раз зашипит.
 	var/next_hiss = 0
+	/// Когда вентиль в следующий раз пожалуется, что трюм полон и вода идёт на палубу.
+	var/next_overflow = 0
 
 /obj/machinery/submarine_blowdown_valve/Initialize()
 	. = ..()
@@ -415,12 +417,9 @@ GLOBAL_LIST_EMPTY(submarine_blowdown_valves)
 			best = G
 	return best
 
-/// Есть ли под вентилем исправный слив палубы: не закрытый, не заваренный, и в трюме есть место (ревизия 86). Такой слив уносит выплеснутую воду за борт.
-/obj/machinery/submarine_blowdown_valve/proc/has_drain()
-	for(var/obj/structure/hygiene/drain/bath/submarine/blow_drain in get_turf(src))
-		if(blow_drain.is_working())
-			return TRUE
-	return FALSE
+/// Есть ли в трюме место для воды продувки (ревизия 88): вентиль подведён трубой прямо к трюму, палубный слив ему не нужен. Полный трюм переливается на палубу.
+/obj/machinery/submarine_blowdown_valve/proc/bilge_has_room()
+	return !GLOB.submarine_bilge.is_full()
 
 /// Открыть или закрыть вентиль. Возвращает TRUE, если состояние сменилось.
 /obj/machinery/submarine_blowdown_valve/proc/set_open(open)
@@ -452,10 +451,16 @@ GLOBAL_LIST_EMPTY(submarine_blowdown_valves)
 		nsr_visible(SPAN_NOTICE("\The [src] clunks shut: the water in the generator is down to the minimum."), SPAN_NOTICE("[src] лязгает и закрывается: вода в парогенераторе дошла до минимума."))
 		return
 	var/blow_drained = blow_gen.blowdown(min(NSR_BLOWDOWN_RATE * dt, blow_room))
-	// Вода выплёскивается на клетку вентиля: слив под ним уносит её за борт, без исправного слива лужа растёт (ревизия 84).
-	var/turf/blow_turf = get_turf(src)
-	if(blow_turf && blow_drained > 0)
-		blow_turf.add_fluid(NSR_BLOWDOWN_SPILL * dt, /datum/reagent/water)
+	// Вода идёт по трубе прямо в трюм (ревизия 88); что не влезло, потому что трюм полон, выплёскивается на клетку вентиля и растекается по палубе.
+	if(blow_drained > 0)
+		var/blow_water = NSR_BLOWDOWN_SPILL * dt
+		var/blow_overflow = blow_water - GLOB.submarine_bilge.take_in(blow_water)
+		var/turf/blow_turf = get_turf(src)
+		if(blow_turf && blow_overflow > 0)
+			blow_turf.add_fluid(blow_overflow, /datum/reagent/water)
+			if(world.time >= next_overflow)
+				next_overflow = world.time + 8 SECONDS
+				nsr_visible(SPAN_WARNING("\The [src] spits water onto the deck: the bilge is full."), SPAN_WARNING("[src] плюётся водой на палубу: трюм полон."))
 	if(world.time >= next_hiss)
 		next_hiss = world.time + 6 SECONDS
 		playsound(src, NS_SND_RELIEF, 25, TRUE)
@@ -473,17 +478,17 @@ GLOBAL_LIST_EMPTY(submarine_blowdown_valves)
 		return TRUE
 	set_open(!is_open)
 	nsr_visible(SPAN_NOTICE("\The [user] [is_open ? "opens" : "closes"] \the [src]."), SPAN_NOTICE("[user] [is_open ? "открывает" : "закрывает"] [src]."))
-	if(is_open && !has_drain())
-		to_chat(user, SPAN_WARNING(nsr_trf(user, "There is no working drain under the valve: the water will spill onto the deck.", "Под вентилем нет исправного слива: вода будет растекаться по палубе.")))
+	if(is_open && !bilge_has_room())
+		to_chat(user, SPAN_WARNING(nsr_trf(user, "The bilge is full: the water will spill onto the deck.", "Трюм полон: вода будет переливаться на палубу.")))
 	return TRUE
 
 /obj/machinery/submarine_blowdown_valve/examine(mob/user, distance)
 	. = ..()
-	nsr_examine_ru(user, "Ручной вентиль у основания парогенератора. Открытый, он сливает воду парогенератора за борт, вместе с ней уходят грязь и заражение, а чистая питательная вода занимает её место. Когда воды остаётся мало, вентиль закрывается сам.")
+	nsr_examine_ru(user, "Ручной вентиль у основания парогенератора. Открытый, он сливает воду парогенератора по трубе в трюм (мимо палубных сливов), вместе с ней уходят грязь и заражение, а чистая питательная вода занимает её место. Полный трюм переливается на палубу. Когда воды остаётся мало, вентиль закрывается сам.")
 	nsr_lang_for(user)
 	to_chat(user, nsr_tr("The valve is [is_open ? "OPEN" : "closed"]. Click it with an empty hand to turn it.", "Вентиль [is_open ? "ОТКРЫТ" : "закрыт"]. Нажмите на него пустой рукой, чтобы повернуть."))
-	if(!has_drain())
-		to_chat(user, SPAN_WARNING(nsr_tr("There is no working drain under it: the water would spill onto the deck.", "Под ним нет исправного слива: вода растекалась бы по палубе.")))
+	if(!bilge_has_room())
+		to_chat(user, SPAN_WARNING(nsr_tr("The bilge is full: the water would spill onto the deck.", "Трюм полон: вода переливалась бы на палубу.")))
 
 // ----------------------------------------------------------------------------
 // ГЛАВНЫЙ ЦИРКУЛЯЦИОННЫЙ НАСОС ПЕРВИЧНОГО КОНТУРА
