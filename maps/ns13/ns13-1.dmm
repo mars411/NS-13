@@ -1454,6 +1454,22 @@
 	pixel_x = -2;
 	pixel_y = 5
 	},
+/obj/structure/turbine_part/button/step/bypass/down25{
+	pixel_x = 1;
+	pixel_y = 9
+	},
+/obj/structure/turbine_part/button/step/bypass/down5{
+	pixel_x = 9;
+	pixel_y = 9
+	},
+/obj/structure/turbine_part/button/step/bypass/up5{
+	pixel_x = 1;
+	pixel_y = 1
+	},
+/obj/structure/turbine_part/button/step/bypass/up25{
+	pixel_x = 9;
+	pixel_y = 1
+	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
 "dI" = (

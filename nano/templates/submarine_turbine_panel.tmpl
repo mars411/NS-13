@@ -340,9 +340,23 @@
 			{{/if}}
 		{{/if}}
 	</div>
-<div class="nsrRow"><div class="nsrCap">Предохранительный клапан</div>		{{if data.hasRelief}}
-			<span class='{{:data.reliefClass}}'><b>{{:data.reliefState}}</b></span>
-			, открывается при {{:data.reliefBar}} бар, сбрасывает {{:data.reliefFlow}} моль/с
+<div class="nsrRow"><div class="nsrCap">Предохранительный клапан и ручной обход</div>		{{if data.hasRelief}}
+			{{:helper.displayBar(data.bypassPos, 0, 100, data.bypassPos > 0 ? 'average' : 'good')}}
+			<div class="statusValue">
+				обход {{:data.bypassPos}} %
+			</div>
+			<div style="clear: both; padding-top: 4px;">
+				<span class='{{:data.reliefClass}}'><b>{{:data.reliefState}}</b></span>, автоматика открывается при {{:data.reliefBar}} бар, сбрасывает {{:data.reliefFlow}} моль/с
+			</div>
+			<div style="clear: both; padding-top: 4px;">
+				<div style="float: left; padding: 4px 8px 0 0;">ручной обход:</div>
+				{{:helper.link('Закрыть', null, {'action' : 'bypass_set', 'pos' : 0}, (data.bypassPos > 0) ? null : 'disabled')}}
+				{{:helper.link('-25', null, {'action' : 'bypass_move', 'amount' : -25}, (data.bypassPos > 0) ? null : 'disabled')}}
+				{{:helper.link('-5', null, {'action' : 'bypass_move', 'amount' : -5}, (data.bypassPos > 0) ? null : 'disabled')}}
+				{{:helper.link('+5', null, {'action' : 'bypass_move', 'amount' : 5}, (data.bypassPos < 100) ? null : 'disabled')}}
+				{{:helper.link('+25', null, {'action' : 'bypass_move', 'amount' : 25}, (data.bypassPos < 100) ? null : 'disabled')}}
+				{{:helper.link('Открыть', null, {'action' : 'bypass_set', 'pos' : 100}, (data.bypassPos < 100) ? null : 'disabled')}}
+			</div>
 		{{else}}
 			<span class='bad'>не подключён, реактор защищён только SCRAM</span>
 		{{/if}}

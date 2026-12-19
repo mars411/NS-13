@@ -252,6 +252,13 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 		if(C.turbine_id == turbine_id)
 			return C
 
+/// Найти предохранительный клапан с ручным обходом этой турбины (по turbine_id), ревизия 88.
+/obj/structure/turbine_part/proc/find_relief()
+	RETURN_TYPE(/obj/machinery/atmospherics/binary/submarine_relief_valve)
+	for(var/obj/machinery/atmospherics/binary/submarine_relief_valve/V in GLOB.submarine_relief_valves)
+		if(V.turbine_id == turbine_id)
+			return V
+
 /// Найти насос охлаждения конденсатора этой турбины (по turbine_id), ревизия 78.
 /obj/structure/turbine_part/proc/find_cooler()
 	RETURN_TYPE(/obj/machinery/submarine_cooling_pump)
@@ -371,6 +378,35 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 
 /obj/structure/turbine_part/button/step/condset/up5
 	amount = 0.5
+	icon_state = "btn_green"
+
+/// Ручной обход пара (ревизия 88, доп. 2, просьба автора 19.12: «ручной нужен, но не отменяя автоматического»): открывает и закрывает обход на фиксированный шаг.
+/// Блок 2 на 2 на втором углу стола. Открытый обход пускает пар мимо турбины прямо в конденсатор.
+/obj/structure/turbine_part/button/step/bypass
+	label = "STEAM BYPASS"
+	desc = "Opens or closes the manual steam bypass by a fixed step. An open bypass passes steam around the turbine straight into the condenser. Up opens it, down closes it. The automatic relief valve keeps working on its own either way."
+	ru_desc = "Открывает или закрывает ручной обход пара на фиксированный шаг. Открытый обход пропускает пар мимо турбины прямо в конденсатор. Вверх открывает, вниз закрывает. Автоматический предохранительный клапан работает сам в любом случае."
+
+/obj/structure/turbine_part/button/step/bypass/press(mob/user, obj/machinery/power/submarine_turbine_generator/G)
+	var/obj/machinery/atmospherics/binary/submarine_relief_valve/V = find_relief()
+	if(!V)
+		to_chat(user, SPAN_WARNING(nsr_tr("No relief valve is connected to this turbine.", "К этой турбине не подключён предохранительный клапан.")))
+		return
+	V.act_bypass_move(user, amount)
+	to_chat(user, SPAN_NOTICE(nsr_tr("Steam bypass: [V.manual_pos] % open.", "Ручной обход пара: открыт на [V.manual_pos] %.")))
+
+/obj/structure/turbine_part/button/step/bypass/down25
+	amount = -NST_BYPASS_STEP_BIG
+
+/obj/structure/turbine_part/button/step/bypass/down5
+	amount = -NST_BYPASS_STEP_SMALL
+
+/obj/structure/turbine_part/button/step/bypass/up5
+	amount = NST_BYPASS_STEP_SMALL
+	icon_state = "btn_green"
+
+/obj/structure/turbine_part/button/step/bypass/up25
+	amount = NST_BYPASS_STEP_BIG
 	icon_state = "btn_green"
 
 // ----------------------------------------------------------------------------
@@ -911,6 +947,14 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 /obj/structure/turbine_part/button/step/condset
 	label_ru = "Уставка конденсатора"
 	label_unit = " бар"
+
+/obj/structure/turbine_part/button/step/bypass
+	label_ru = "Обход пара"
+	label_unit = " %"
+
+/obj/structure/turbine_part/button/step/bypass/tip_state(mob/user)
+	var/obj/machinery/atmospherics/binary/submarine_relief_valve/V = find_relief()
+	return V ? nsr_tip_value(nsr_tr("Now", "Сейчас"), "[V.manual_pos] [nsr_tr("% open", "% открыт")]") : ""
 
 /obj/structure/turbine_part/button/step/condset/tip_state(mob/user)
 	var/obj/machinery/atmospherics/binary/submarine_condenser/C = find_condenser()
