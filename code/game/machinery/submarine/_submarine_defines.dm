@@ -8,7 +8,8 @@
 #define NS_SND_ALARM_WARN       'sound/machines/submarine/ann_soft.ogg'    // реактор: тревога первой ступени
 #define NS_SND_ALARM_CRIT       'sound/machines/submarine/ann_crit.ogg'    // реактор: критическая тревога (повторяется)
 #define NS_SND_ALARM_PRESSURE   'sound/machines/submarine/overpressure_overheat.ogg' // реактор: тревога по давлению или температуре (вместо ann_soft, на критической ступени вслед за ann_crit)
-#define NS_SND_SCRAM            'sound/machines/submarine/scram.ogg'       // стержни сброшены: тяжёлый удар, дребезг и четыре «вау» сирены, 3,6 с (синтез ассистента, ревизия 84; стоковый buzz-two остался в sound/machines)
+#define NS_SND_SCRAM            'sound/machines/submarine/scram_rods.ogg'  // стержни сброшены: тяжёлый удар и дребезг, 1,5 с, звучит у самого реактора (синтез ассистента, ревизия 84, разделён в ревизии 86; стоковый buzz-two остался в sound/machines)
+#define NS_SND_SCRAM_ALARM      'sound/machines/submarine/scram_alarm.ogg' // ревизия 86: четыре «вау» сирены SCRAM, 2,9 с, звучит из БЩУ (со стола реактора), а не у реактора
 #define NS_SND_TRIP             'sound/machines/warning-buzzer.ogg'        // сработала защита, поломка, разрушение
 #define NS_SND_DENIED           'sound/machines/submarine/denial.ogg'      // кнопка или тумблер стола отказали (автоматика включена, насос заклинило и т.п.)
 // Турбина
@@ -265,6 +266,8 @@
 #define NSR_BLOWDOWN_MIN          30     // % уровня, ниже которого вентиль продувки закрывается сам (выше NSR_SG_COVER_LEVEL, трубки не оголяются)
 #define NSR_BLOWDOWN_LINK_RANGE   2      // вентиль продувки берёт ближайший парогенератор с той же меткой в этом радиусе, клеток
 #define NSR_LAMP_LABEL_FONT       4      // ревизия 85: размер шрифта подписей под лампами табло, px (было 5: подписи слипались, автор просил поджать на пару пикселей)
+#define NSR_BILGE_CAPACITY        2400   // ревизия 86: сколько воды (единиц глубины Bay) вмещает трюм под палубой: примерно две с половиной полные продувки парогенератора; полный трюм перекрывает все сливы. Число [TBD]
+#define NSR_BILGE_PUMP_RATE       30     // ревизия 86: единиц воды в секунду откачивает трюмная откачка за борт (полный трюм откачивается за 80 секунд). Число [TBD]
 #define NSR_BLOWDOWN_SPILL        20     // ревизия 84: единиц глубины воды Bay в секунду, которые вентиль продувки выплёскивает на свою клетку (слив уносит её за борт)
 #define NSR_LOOP_CONTAM_SHARE     0.5    // заражение второго контура (ревизия 83): какая доля заражения парогенератора доходит до контура
 #define NSR_LOOP_CONTAM_RATE      0.3    // единиц в секунду растёт заражение контура к уровню источника (ревизия 85: было 0.1)

@@ -91,6 +91,12 @@
 		<div class="nsrVal nsrV_{{:data.drainsClass}}" style="font-size: 15px;">{{:data.drainsText}}</div>
 		<div class="nsrSub">{{:helper.link(data.drainsBtn, null, {'nsw_drains' : 1}, null, data.drainsAllClosed ? 'selected' : null)}}</div>
 	</div>
+	<div class="nsrCard">
+		<div class="nsrCap">{{:data.tr.bilge}}</div>
+		<div class="nsrVal nsrV_{{:data.bilgeClass}}" style="font-size: 15px;">{{:data.bilgeText}}</div>
+		<div class="nsrSub">{{:data.bilgeNote}}</div>
+		<div class="nsrSub">{{:helper.link(data.bilgeBtn, null, {'nsw_bilge' : 1}, data.bilgeCanPump ? (data.bilgePumping ? 'selected' : null) : 'disabled')}}</div>
+	</div>
 	{{/if}}
 	{{if data.hasMakeup}}
 	<div class="nsrCard">

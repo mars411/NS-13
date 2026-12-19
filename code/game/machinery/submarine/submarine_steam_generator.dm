@@ -415,10 +415,10 @@ GLOBAL_LIST_EMPTY(submarine_blowdown_valves)
 			best = G
 	return best
 
-/// Есть ли под вентилем исправный слив (беевский закрываемый слив, не закрытый и не заваренный): он уносит выплеснутую воду за борт.
+/// Есть ли под вентилем исправный слив палубы: не закрытый, не заваренный, и в трюме есть место (ревизия 86). Такой слив уносит выплеснутую воду за борт.
 /obj/machinery/submarine_blowdown_valve/proc/has_drain()
-	for(var/obj/structure/hygiene/drain/bath/blow_drain in get_turf(src))
-		if(!blow_drain.welded && !blow_drain.closed && blow_drain.clogged <= 0)
+	for(var/obj/structure/hygiene/drain/bath/submarine/blow_drain in get_turf(src))
+		if(blow_drain.is_working())
 			return TRUE
 	return FALSE
 

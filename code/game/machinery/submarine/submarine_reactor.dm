@@ -986,9 +986,19 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		rod_target[i] = 0
 	update_rod_averages()
 	playsound(src, NS_SND_SCRAM, 60, FALSE)
+	scram_siren()
 	nsr_audible(SPAN_WARNING("\The [src] drops its control rods with a heavy clunk."), SPAN_WARNING("[src] со стуком роняет стержни СУЗ."))
 	queue_icon_update()
 	return TRUE
+
+/// Сирена SCRAM звучит из БЩУ, а не от самого реактора (ревизия 86, замечание автора 19.12): её «излучает» сервисная панель стола реактора с той же меткой.
+/// Сирена на жёстком проводе, как и кнопка SCRAM: от питания стола не зависит. Нет стола, нет и сирены, а стержни всё равно грохочут у реактора.
+/obj/machinery/submarine_reactor_core/proc/scram_siren()
+	for(var/obj/structure/reactor_part/panel/siren_panel in GLOB.reactor_desk_panels)
+		if(QDELETED(siren_panel) || siren_panel.reactor_id != reactor_id || siren_panel.kind != "reactor")
+			continue
+		playsound(siren_panel, NS_SND_SCRAM_ALARM, 60, FALSE)
+		return
 
 /// Что мешает сбросить SCRAM (пустая строка, если ничего). Включённая защита не даёт сброса, пока условие срабатывания остаётся.
 /obj/machinery/submarine_reactor_core/proc/reset_block_reason()
