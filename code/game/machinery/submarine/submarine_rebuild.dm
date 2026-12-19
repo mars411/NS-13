@@ -13,8 +13,9 @@
 	Готовый реактор это новое ядро на том же месте с теми же метками и привязками: пустое (без ТВЭЛов), холодное, с полной
 	водой, стержни опущены. Топливо загружают как обычно. Все четыре части реактора (ядро и три секции) работают одинаково:
 	инструмент можно приложить к любой.
-	Набор для одной перестройки лежит в ящике на карте (/obj/structure/closet/crate/submarine_rebuild_kit). Откуда брать
-	материалы на вторую перестройку, решит автор (идея: склад, заказ на берегу, переплавка).
+	Набор для одной перестройки лежит в ящике на карте (/obj/structure/closet/crate/submarine_rebuild_kit). Материалы
+	на вторую и третью перестройки лежат на складе реакторного зала (ревизия 87, /obj/structure/closet/crate/submarine_rebuild_stock);
+	откуда брать их дальше (заказ на ЦК грузовым дроном, переплавка), решит автор вместе с логистикой.
 	Свинец это новый материал /material/lead (MATERIAL_LEAD): в стоковом Бэе его не было.
 */
 
@@ -61,6 +62,36 @@
 		/obj/item/stack/cable_coil/submarine_rebuild = 1,
 		/obj/item/pipe = 1,
 		/obj/item/submarine_control_rod = NSR_ROD_COUNT
+	)
+
+/// Склад материалов на повторные перестройки (ревизия 87, хвосты кориума): листы и кабель стопками на NSR_REBUILD_STOCK_SETS перестроек, трубы и стержни поштучно.
+/obj/item/stack/material/steel/submarine_stock
+	amount = NSR_REBUILD_STEEL * NSR_REBUILD_STOCK_SETS
+
+/obj/item/stack/material/generic/submarine_graphite_stock
+	default_type = MATERIAL_GRAPHITE
+	amount = NSR_REBUILD_GRAPHITE * NSR_REBUILD_STOCK_SETS
+
+/obj/item/stack/material/generic/submarine_lead_stock
+	default_type = MATERIAL_LEAD
+	amount = NSR_REBUILD_LEAD * NSR_REBUILD_STOCK_SETS
+
+/obj/item/stack/cable_coil/submarine_stock
+	amount = NSR_REBUILD_CABLE * NSR_REBUILD_STOCK_SETS
+
+/obj/structure/closet/crate/submarine_rebuild_stock
+	name = "reactor rebuild stock"
+	desc = "Spare materials for rebuilding a wrecked reactor again: steel, graphite, lead, cable, pipes and control rods for a few more rebuilds."
+	closet_appearance = /singleton/closet_appearance/crate/radiation
+
+/obj/structure/closet/crate/submarine_rebuild_stock/WillContain()
+	return list(
+		/obj/item/stack/material/steel/submarine_stock = 1,
+		/obj/item/stack/material/generic/submarine_graphite_stock = 1,
+		/obj/item/stack/material/generic/submarine_lead_stock = 1,
+		/obj/item/stack/cable_coil/submarine_stock = 1,
+		/obj/item/pipe = NSR_REBUILD_STOCK_SETS,
+		/obj/item/submarine_control_rod = NSR_ROD_COUNT * NSR_REBUILD_STOCK_SETS
 	)
 
 // ----------------------------------------------------------------------------

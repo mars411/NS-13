@@ -139,7 +139,7 @@
 /// Остывший или горячий расплав активной зоны. Горячий светится и жжёт ноги, через время застывает в шлак. Сгребать можно только шлак.
 /obj/decal/cleanable/submarine_hazard/corium
 	name = "molten corium"
-	desc = "A glowing puddle of melted fuel and metal from the reactor core. It burns whatever touches it and it is deadly radioactive. Wait until it hardens."
+	desc = "A glowing puddle of melted fuel and metal from the reactor core. It burns whatever touches it, it is deadly radioactive and it slowly creeps outward while it is molten. Wait until it hardens."
 	// Временный спрайт: свечение из стокового Бэя, оранжевое.
 	icon = 'icons/effects/effects.dmi'
 	icon_state = "greenglow"
@@ -158,6 +158,10 @@
 	/// Сколько секунд кориум лежит горячим. Прожиг пола считает по нему, а не по heat_left: вода сокращает heat_left, но прожечь пол быстрее не заставляет (ревизия 76).
 	var/hot_age = 0
 	var/next_sizzle = 0
+	/// Сколько раз эта лужа ещё растечётся на соседнюю клетку (ревизия 87). У начальных луж NSR_CORIUM_SPREADS, у растёкшихся 0.
+	var/spreads_left = NSR_CORIUM_SPREADS
+	/// Во сколько секунд горячего возраста лужа растечётся в следующий раз.
+	var/next_spread = NSR_CORIUM_SPREAD_TIME
 
 /obj/decal/cleanable/submarine_hazard/corium/Process(wait)
 	..()
@@ -178,8 +182,58 @@
 		burn_through()
 		if(QDELETED(src))
 			return
+	if(spreads_left > 0 && hot_age >= next_spread)
+		spread()
 	if(heat_left <= 0)
 		harden()
+
+/// Растекание (ревизия 87, хвосты кориума): горячая лужа раз в NSR_CORIUM_SPREAD_TIME секунд ползёт на соседнюю клетку той же комнаты, куда можно встать
+/// и где ещё нет кориума. Растёкшаяся лужа тоньше: даёт меньше отходов, не прожигает пол и сама дальше не ползёт, застывает вместе с родительской.
+/// Кого накрыло, тот обжигает ноги. Залитая водой клетка остужает кориум сама (Process), так что вода останавливает и растекание.
+/obj/decal/cleanable/submarine_hazard/corium/proc/spread()
+	var/turf/here = get_turf(src)
+	if(!here)
+		spreads_left = 0
+		return
+	var/area/home = get_area(here)
+	var/list/free_spots = list()
+	for(var/spread_dir in GLOB.cardinal)
+		var/turf/spread_turf = get_step(here, spread_dir)
+		if(!spread_turf || get_area(spread_turf) != home || !nsr_aftermath_spot(spread_turf))
+			continue
+		if(locate(/obj/decal/cleanable/submarine_hazard/corium) in spread_turf)
+			continue
+		free_spots += spread_turf
+	if(!length(free_spots))
+		spreads_left = 0
+		return
+	var/turf/target_turf = pick(free_spots)
+	var/obj/decal/cleanable/submarine_hazard/corium/child = new(target_turf)
+	child.spreads_left = 0
+	child.can_burn_through = FALSE
+	child.waste_yield = NSR_CORIUM_SPREAD_WASTE
+	child.heat_left = heat_left
+	child.hot_age = hot_age
+	spreads_left--
+	next_spread = hot_age + NSR_CORIUM_SPREAD_TIME
+	nsr_visible(SPAN_DANGER("The molten corium creeps onto the next tile."), SPAN_DANGER("Расплавленный кориум ползёт на соседнюю клетку."))
+	for(var/mob/living/carbon/human/burned in target_turf)
+		child.burn_feet(burned)
+
+/// Ожог ног о горячий кориум. Теплозащитная обувь или костюм (защита от температуры NSR_CORIUM_TEMP на ноге) ногу от ожога спасает (ревизия 87).
+/obj/decal/cleanable/submarine_hazard/corium/proc/burn_feet(mob/living/carbon/human/victim)
+	var/heat_guard = victim.get_heat_protection_flags(NSR_CORIUM_TEMP)
+	var/foot_burned = FALSE
+	if(!(heat_guard & FOOT_LEFT))
+		victim.apply_damage(NSR_CORIUM_BURN, DAMAGE_BURN, BP_L_FOOT)
+		foot_burned = TRUE
+	if(!(heat_guard & FOOT_RIGHT))
+		victim.apply_damage(NSR_CORIUM_BURN, DAMAGE_BURN, BP_R_FOOT)
+		foot_burned = TRUE
+	if(foot_burned)
+		to_chat(victim, SPAN_DANGER(nsr_trf(victim, "The molten mass burns your feet!", "Расплавленная масса обжигает вам ноги!")))
+	else
+		to_chat(victim, SPAN_NOTICE(nsr_trf(victim, "Your heat-proof boots hold against the molten mass.", "Теплозащитная обувь держит расплавленную массу.")))
 
 /// Прожиг пола (решение автора 10.12, ревизия 73): горячий кориум прожигает пол на одну палубу вниз и не глубже. Он не исчезает:
 /// остаётся внизу (там та же горячая лужа с тем, сколько ей осталось), но пол внизу уже не прожигает. Одна попытка. Если ниже нет палубы
@@ -253,10 +307,7 @@
 	. = ..()
 	if(!hot || !istype(AM, /mob/living/carbon/human))
 		return
-	var/mob/living/carbon/human/H = AM
-	H.apply_damage(NSR_CORIUM_BURN, DAMAGE_BURN, BP_L_FOOT)
-	H.apply_damage(NSR_CORIUM_BURN, DAMAGE_BURN, BP_R_FOOT)
-	to_chat(H, SPAN_DANGER(nsr_trf(H, "The molten mass burns your feet!", "Расплавленная масса обжигает вам ноги!")))
+	burn_feet(AM)
 
 // ----------------------------------------------------------------------------
 // ОТХОДЫ И КОНТЕЙНЕРЫ

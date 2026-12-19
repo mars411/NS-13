@@ -1944,6 +1944,7 @@
 	d2 = 4;
 	icon_state = "1-4"
 	},
+/obj/structure/closet/crate/submarine_rebuild_stock,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
 "dh" = (
