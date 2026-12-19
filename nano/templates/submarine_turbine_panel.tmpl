@@ -38,11 +38,12 @@
 	.nsrN_average { border-top-color: #cd8500; }
 	.nsrN_bad { border-top-color: #ee0000; }
 	.nsrGrid { clear: both; overflow: hidden; padding: 2px 0; }
-	.nsrCard { float: left; width: 49%; margin: 0 1% 8px 0; padding: 6px 8px 8px 8px; box-sizing: border-box; background: #1e1e1e; border: 1px solid #2f4a68; height: 84px; overflow: hidden; }
-	.nsrCap { font-size: 10px; letter-spacing: 1px; color: #8ba5c4; line-height: 14px; height: 14px; overflow: hidden; }
+	.nsrCard { float: left; width: 49%; margin: 0 1% 8px 0; padding: 6px 8px 8px 8px; box-sizing: border-box; background: #1e1e1e; border: 1px solid #2f4a68; min-height: 84px; overflow: visible; }
+	.nsrCap { font-size: 10px; letter-spacing: 1px; color: #8ba5c4; line-height: 14px; min-height: 14px; }
+	.nsrCardT { height: 148px; }
 	.nsrVal { font-size: 22px; font-weight: bold; line-height: 32px; height: 32px; overflow: hidden; }
 	.nsrUnitTxt { font-size: 11px; font-weight: normal; color: #9aa4ad; }
-	.nsrSub { font-size: 10px; color: #9aa4ad; line-height: 14px; height: 14px; overflow: hidden; }
+	.nsrSub { font-size: 10px; color: #9aa4ad; line-height: 14px; min-height: 14px; }
 	.nsrV_good { color: #7ee787; }
 	.nsrV_average { color: #ffd479; }
 	.nsrV_bad { color: #ff8080; }
@@ -116,14 +117,14 @@
 		</div>
 	</div>
 <div class="nsrGrid" style="margin-top: 8px;">
-	<div class="nsrCard">
+	<div class="nsrCard nsrCardT">
 		<div class="nsrCap">ВИБРАЦИЯ</div>
 		<div class="nsrVal nsrV_{{:data.vibClass}}">{{:data.vib}} <span class="nsrUnitTxt">мм/с</span></div>
 		{{:helper.displayBar(data.vib, 0, data.vibMax, data.vibClass)}}
 		<div class="nsrSub"><b>{{:data.vibText}}</b>: предупреждение {{:data.vibHigh}}, опасно {{:data.vibDanger}}</div>
 		<div class="nsrSub">Критические обороты {{:data.critLo}}-{{:data.critHi}}: проходить быстро.{{if data.inCrit}} <span class="bad"><b>Сейчас в полосе</b></span>{{/if}}</div>
 	</div>
-	<div class="nsrCard">
+	<div class="nsrCard nsrCardT">
 		<div class="nsrCap">ЭЛЕКТРИЧЕСКАЯ МОЩНОСТЬ</div>
 		<div class="nsrVal nsrV_good">{{:data.outputKw}} <span class="nsrUnitTxt">кВт</span></div>
 		{{:helper.displayBar(data.outputKw, 0, data.maxKw, 'good')}}

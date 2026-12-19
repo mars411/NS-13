@@ -24,6 +24,8 @@
 	.nsrBtns { clear: both; margin-top: 6px; }
 	.nsrNote { clear: both; font-size: 11px; color: #9aa4ad; margin: 2px 0 6px 0; }
 	.nsrCardA .nsrSub { height: auto; }
+	.nsrCardT { height: 144px; }
+	.nsrCardT .nsrSub { height: auto; min-height: 14px; }
 	.nsrInfo { clear: both; margin: 0 0 8px 0; padding: 6px 10px; background: #1a222c; border-left: 3px solid #40628a; color: #b7c3cf; font-style: italic; line-height: 1.45; }
 	.nsrAlert { clear: both; margin: 0 0 8px 0; padding: 6px 10px; background: #3d1515; border: 1px solid #ee0000; border-left: 4px solid #ee0000; color: #ffb3b3; line-height: 1.4; }
 </style>
@@ -77,7 +79,7 @@
 	</div>
 	{{/if}}
 	{{if data.hasFill}}
-	<div class="nsrCard">
+	<div class="nsrCard nsrCardT">
 		<div class="nsrCap">{{:data.tr.fill}}</div>
 		<div class="nsrVal nsrV_{{:data.fillClass}}" style="font-size: 15px;">{{:data.fillText}}</div>
 		<div class="nsrSub">{{:data.tr.autoBtn}}: <span class="nsrV_{{:data.fillAutoClass}}"><b>{{:data.fillAutoText}}</b></span></div>
@@ -86,12 +88,12 @@
 	</div>
 	{{/if}}
 	{{if data.hasDrains}}
-	<div class="nsrCard">
+	<div class="nsrCard nsrCardT">
 		<div class="nsrCap">{{:data.tr.drains}}</div>
 		<div class="nsrVal nsrV_{{:data.drainsClass}}" style="font-size: 15px;">{{:data.drainsText}}</div>
 		<div class="nsrSub">{{:helper.link(data.drainsBtn, null, {'nsw_drains' : 1}, null, data.drainsAllClosed ? 'selected' : null)}}</div>
 	</div>
-	<div class="nsrCard">
+	<div class="nsrCard nsrCardT">
 		<div class="nsrCap">{{:data.tr.bilge}}</div>
 		<div class="nsrVal nsrV_{{:data.bilgeClass}}" style="font-size: 15px;">{{:data.bilgeText}}</div>
 		<div class="nsrSub">{{:data.bilgeNote}}</div>
@@ -99,7 +101,7 @@
 	</div>
 	{{/if}}
 	{{if data.hasMakeup}}
-	<div class="nsrCard">
+	<div class="nsrCard nsrCardT">
 		<div class="nsrCap">{{:data.tr.makeup}}</div>
 		<div class="nsrVal nsrV_{{:data.makeupClass}}" style="font-size: 15px;">{{:data.makeupText}}</div>
 		<div class="nsrSub">{{:data.tr.setting}}: {{:data.makeupSetting}}%</div>
