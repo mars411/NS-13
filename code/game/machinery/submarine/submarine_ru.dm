@@ -101,6 +101,7 @@ var/global/list/nsr_ru_table = list(
 	"test load bank" = "нагрузочный блок",
 	"turbine section" = "секция турбины",
 	"steam relief valve" = "предохранительный клапан",
+	"cargo drone pad" = "площадка грузового дрона",
 	"steam condenser" = "конденсатор",
 	"reactor feedwater pump" = "питательный насос",
 	"reactor steam port" = "паровой порт",
