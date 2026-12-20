@@ -403,6 +403,9 @@
 /obj/machinery/atmospherics/binary/submarine_relief_valve
 	nsr_wreckable = TRUE
 
+/obj/machinery/atmospherics/binary/submarine_bypass_valve
+	nsr_wreckable = TRUE
+
 /obj/machinery/atmospherics/binary/submarine_condenser
 	nsr_wreckable = TRUE
 

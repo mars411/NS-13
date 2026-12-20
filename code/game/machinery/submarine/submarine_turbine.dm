@@ -45,6 +45,7 @@
 GLOBAL_LIST_EMPTY(submarine_turbines)
 GLOBAL_LIST_EMPTY(submarine_turbine_consoles)
 GLOBAL_LIST_EMPTY(submarine_relief_valves)
+GLOBAL_LIST_EMPTY(submarine_bypass_valves)
 
 // ----------------------------------------------------------------------------
 // ЧЕРНОВЫЕ ЧИСЛА [TBD]
@@ -425,12 +426,9 @@ var/global/list/nst_tab_alarms = list(
 /// Сбрасывает пар из горячей линии в вход конденсатора мимо турбины, когда давление на входе выше NST_RELIEF_BAR.
 /// Без него при отказе турбины (сброс нагрузки, стопорный клапан) пар копится в сосуде, и он рвётся. Это просто устройство на трубах:
 /// его можно запереть рукой, перекрыть трубу или сломать, и тогда реактор защищён только пультом (SCRAM).
-/// Ревизия 88 (доп. 2, просьба автора 19.12): рядом с автоматикой есть ручной обход. Оператор открывает его на 0-100 % с пульта турбины, кнопками на столе
-/// или штурвалом на самом клапане (штурвал работает и без питания), и пар идёт мимо турбины прямо в конденсатор, как у полностью открытой первой ступени.
-/// Колесо-запор запирает только автоматику, ручной обход ему не подчиняется. Обход и автоматика складываются, общий поток не больше половины выравнивающего.
 /obj/machinery/atmospherics/binary/submarine_relief_valve
 	name = "steam relief valve"
-	desc = "A spring-loaded valve that dumps steam straight into the condenser when the line pressure gets too high. A red wheel locks the automatic relief shut. A separate handwheel opens the manual bypass, which can also be moved from the turbine console and the desk buttons."
+	desc = "A spring-loaded valve that dumps steam straight into the condenser when the line pressure gets too high. A red wheel locks it shut."
 	// Временно: спрайт насоса из стока, окрашенный в красный. Заменить своим.
 	icon = 'icons/atmos/pump.dmi'
 	icon_state = "off"
@@ -449,8 +447,6 @@ var/global/list/nst_tab_alarms = list(
 	var/last_flow = 0
 	/// Всего сброшено, моль (для пульта).
 	var/total_dumped = 0
-	/// Ручной обход (ревизия 88, доп. 2): на сколько процентов он открыт, 0-100. Не зависит от колеса-запора автоматики.
-	var/manual_pos = 0
 
 /obj/machinery/atmospherics/binary/submarine_relief_valve/Initialize()
 	. = ..()
@@ -474,25 +470,12 @@ var/global/list/nst_tab_alarms = list(
 /obj/machinery/atmospherics/binary/submarine_relief_valve/hide(i)
 	update_underlays()
 
-/// Клик рукой (ревизия 88, доп. 2): меню из красного маховика (запор автоматики) и штурвала ручного обхода. Работает без питания, на случай блэкаута.
 /obj/machinery/atmospherics/binary/submarine_relief_valve/physical_attack_hand(mob/user)
-	nsr_lang_for(user)
-	var/lock_label = locked_shut ? nsr_tr("Unlock the automatic relief", "Отпереть автоматический сброс") : nsr_tr("Lock the automatic relief shut", "Запереть автоматический сброс")
-	var/shut_label = nsr_tr("Handwheel: shut the bypass (0 %)", "Штурвал: закрыть обход (0 %)")
-	var/half_label = nsr_tr("Handwheel: bypass half open (50 %)", "Штурвал: обход наполовину (50 %)")
-	var/open_label = nsr_tr("Handwheel: bypass fully open (100 %)", "Штурвал: обход полностью (100 %)")
-	var/wheel_choice = input(user, nsr_tr("The red wheel works the automatic relief, the handwheel works the manual bypass. The bypass is open [manual_pos] % now.", "Красный маховик управляет автоматическим сбросом, штурвал управляет ручным обходом. Обход сейчас открыт на [manual_pos] %."), nsr_tr("Relief valve", "Предохранительный клапан")) as null|anything in list(lock_label, shut_label, half_label, open_label)
-	if(!wheel_choice || QDELETED(src) || !Adjacent(user) || user.incapacitated())
-		return TRUE
-	if(wheel_choice == lock_label)
-		locked_shut = !locked_shut
-		if(locked_shut)
-			nsr_visible(SPAN_NOTICE("\The [user] locks the automatic relief of \the [src] shut."), SPAN_NOTICE("[user] запирает автоматический сброс [src]."))
-		else
-			nsr_visible(SPAN_NOTICE("\The [user] unlocks the automatic relief of \the [src]."), SPAN_NOTICE("[user] отпирает автоматический сброс [src]."))
+	locked_shut = !locked_shut
+	if(locked_shut)
+		nsr_visible(SPAN_NOTICE("\The [user] locks \the [src] shut."), SPAN_NOTICE("[user] запирает [src]."))
 	else
-		manual_pos = (wheel_choice == shut_label) ? 0 : ((wheel_choice == half_label) ? 50 : 100)
-		nsr_visible(SPAN_NOTICE("\The [user] turns the handwheel of \the [src]: the bypass is [manual_pos ? "open [manual_pos] %" : "shut"]."), SPAN_NOTICE("[user] крутит штурвал [src]: обход [manual_pos ? "открыт на [manual_pos] %" : "закрыт"]."))
+		nsr_visible(SPAN_NOTICE("\The [user] unlocks \the [src]."), SPAN_NOTICE("[user] отпирает [src]."))
 	playsound(src, NS_SND_WRENCH, 40, TRUE)
 	return TRUE
 
@@ -505,54 +488,33 @@ var/global/list/nst_tab_alarms = list(
 	return set_bar
 
 /obj/machinery/atmospherics/binary/submarine_relief_valve/proc/get_state_text()
-	if(last_flow > 0)
-		return "DUMPING"
 	if(locked_shut)
 		return "LOCKED SHUT"
+	if(last_flow > 0)
+		return "DUMPING"
 	return "ARMED"
-
-/// Сдвиг ручного обхода на amount процентов. Зовут и окно пульта турбины, и кнопки на столе. Возвращает TRUE, если положение изменилось.
-/obj/machinery/atmospherics/binary/submarine_relief_valve/proc/act_bypass_move(mob/user, amount)
-	var/new_pos = clamp(manual_pos + amount, 0, 100)
-	if(new_pos == manual_pos)
-		return FALSE
-	manual_pos = new_pos
-	return TRUE
-
-/// Поставить ручной обход ровно в положение pos, 0-100 (кнопки пульта «Закрыть» и «Открыть»). Возвращает TRUE, если положение изменилось.
-/obj/machinery/atmospherics/binary/submarine_relief_valve/proc/act_bypass_set(mob/user, pos)
-	var/new_pos = clamp(round(pos), 0, 100)
-	if(new_pos == manual_pos)
-		return FALSE
-	manual_pos = new_pos
-	return TRUE
 
 /obj/machinery/atmospherics/binary/submarine_relief_valve/Process(wait)
 	. = ..()
 	last_flow = 0
-	if(!network1 || !network2)
+	if(locked_shut || !network1 || !network2)
 		return
 	var/dt = 2
 	if(wait > 0)
 		dt = clamp(wait / 10, 0.5, 5)
 	var/pressure_in = air1.return_pressure()
 	var/limit = get_set_bar() * NSR_KPA_PER_BAR
+	if(pressure_in <= limit)
+		return
 	var/pressure_out = air2.return_pressure()
 	var/delta_pressure = pressure_in - pressure_out
 	if(delta_pressure <= 0)
-		return
-	// Автоматика сбрасывает от давления выше уставки, если её не заперли. Ручной обход идёт по положению штурвала при любом давлении.
-	var/auto_moles = 0
-	if(!locked_shut && pressure_in > limit)
-		auto_moles = NST_RELIEF_COEF * (pressure_in - limit) * dt
-	var/hand_moles = NST_BYPASS_COEF * (manual_pos / 100) * delta_pressure * dt
-	if(auto_moles <= 0 && hand_moles <= 0)
 		return
 	var/temp_in = air1.temperature
 	var/temp_out = max(air2.temperature, T0C)
 	var/volume_in = max(network1.volume, 1)
 	var/volume_out = max(network2.volume, 1)
-	var/moles = auto_moles + hand_moles
+	var/moles = NST_RELIEF_COEF * (pressure_in - limit) * dt
 	var/equalize = delta_pressure / (R_IDEAL_GAS_EQUATION * temp_in / volume_in + R_IDEAL_GAS_EQUATION * temp_out / volume_out)
 	moles = min(moles, 0.5 * equalize)
 	if(moles <= 0)
@@ -564,6 +526,112 @@ var/global/list/nst_tab_alarms = list(
 	network2.update = 1
 	last_flow = dumped.total_moles / dt
 	total_dumped += dumped.total_moles
+
+/// Ручной обход турбины (ревизия 88, доп. 2, просьба автора 19.12; с 20.12 отдельный клапан на своей ветке труб, ответ автора «ну давай»).
+/// Оператор открывает его на 0-100 % с пульта турбины, кнопками на столе или штурвалом на самом клапане (штурвал работает и без питания),
+/// и пар идёт мимо турбины прямо в конденсатор потоком как у полностью открытой первой ступени. Это отдельный клапан рядом с предохранительным:
+/// красное колесо предохранительного его не запирает, а сломать один из двух клапанов не значит потерять оба.
+/obj/machinery/atmospherics/binary/submarine_bypass_valve
+	name = "steam bypass valve"
+	desc = "A hand-operated valve on a branch parallel to the relief valve. Opened, it passes steam around the turbine straight into the condenser, as much as a fully open first turbine stage. Set the position from the turbine console and the desk buttons, or turn the handwheel on the valve itself, which works without power."
+	// Временно: спрайт насоса из стока, окрашенный в оранжевый (предохранительный красный). Заменить своим.
+	icon = 'icons/atmos/pump.dmi'
+	icon_state = "off"
+	color = "#d68910"
+	level = ATOM_LEVEL_OVER_TILE
+	use_power = POWER_USE_OFF
+	uncreated_component_parts = null
+	connect_types = CONNECT_TYPE_REGULAR
+	/// Метка турбины, пульт которой показывает этот клапан.
+	var/turbine_id = "main"
+	/// На сколько процентов обход открыт, 0-100.
+	var/manual_pos = 0
+	/// Пропущено за последний тик, моль/с.
+	var/last_flow = 0
+	/// Всего пропущено, моль.
+	var/total_dumped = 0
+
+/obj/machinery/atmospherics/binary/submarine_bypass_valve/Initialize()
+	. = ..()
+	air1.volume = 100
+	air2.volume = 100
+	GLOB.submarine_bypass_valves += src
+
+/obj/machinery/atmospherics/binary/submarine_bypass_valve/Destroy()
+	GLOB.submarine_bypass_valves -= src
+	return ..()
+
+/obj/machinery/atmospherics/binary/submarine_bypass_valve/update_underlays()
+	if(..())
+		underlays.Cut()
+		var/turf/T = get_turf(src)
+		if(!istype(T))
+			return
+		add_underlay(T, node1, turn(dir, -180))
+		add_underlay(T, node2, dir)
+
+/obj/machinery/atmospherics/binary/submarine_bypass_valve/hide(i)
+	update_underlays()
+
+/// Клик рукой: штурвал на самом клапане. Работает без питания, на случай блэкаута.
+/obj/machinery/atmospherics/binary/submarine_bypass_valve/physical_attack_hand(mob/user)
+	nsr_lang_for(user)
+	var/shut_label = nsr_tr("Shut the bypass (0 %)", "Закрыть обход (0 %)")
+	var/half_label = nsr_tr("Half open (50 %)", "Открыть наполовину (50 %)")
+	var/open_label = nsr_tr("Fully open (100 %)", "Открыть полностью (100 %)")
+	var/wheel_choice = input(user, nsr_tr("The handwheel works without power. The bypass is open [manual_pos] % now.", "Штурвал работает без питания. Обход сейчас открыт на [manual_pos] %."), nsr_tr("Steam bypass valve", "Клапан обхода пара")) as null|anything in list(shut_label, half_label, open_label)
+	if(!wheel_choice || QDELETED(src) || !Adjacent(user) || user.incapacitated())
+		return TRUE
+	act_bypass_set(user, (wheel_choice == shut_label) ? 0 : ((wheel_choice == half_label) ? 50 : 100))
+	nsr_visible(SPAN_NOTICE("\The [user] turns the handwheel of \the [src]: the bypass is [manual_pos ? "open [manual_pos] %" : "shut"]."), SPAN_NOTICE("[user] крутит штурвал [src]: обход [manual_pos ? "открыт на [manual_pos] %" : "закрыт"]."))
+	playsound(src, NS_SND_WRENCH, 40, TRUE)
+	return TRUE
+
+/// Сдвиг обхода на amount процентов. Зовут и окно пульта турбины, и кнопки на столе. Возвращает TRUE, если положение изменилось.
+/obj/machinery/atmospherics/binary/submarine_bypass_valve/proc/act_bypass_move(mob/user, amount)
+	var/new_pos = clamp(manual_pos + amount, 0, 100)
+	if(new_pos == manual_pos)
+		return FALSE
+	manual_pos = new_pos
+	return TRUE
+
+/// Поставить обход ровно в положение pos, 0-100 (кнопки пульта «Закрыть» и «Открыть», штурвал). Возвращает TRUE, если положение изменилось.
+/obj/machinery/atmospherics/binary/submarine_bypass_valve/proc/act_bypass_set(mob/user, pos)
+	var/new_pos = clamp(round(pos), 0, 100)
+	if(new_pos == manual_pos)
+		return FALSE
+	manual_pos = new_pos
+	return TRUE
+
+/obj/machinery/atmospherics/binary/submarine_bypass_valve/Process(wait)
+	. = ..()
+	last_flow = 0
+	if(manual_pos <= 0 || !network1 || !network2)
+		return
+	var/dt = 2
+	if(wait > 0)
+		dt = clamp(wait / 10, 0.5, 5)
+	var/pressure_in = air1.return_pressure()
+	var/pressure_out = air2.return_pressure()
+	var/delta_pressure = pressure_in - pressure_out
+	if(delta_pressure <= 0)
+		return
+	var/temp_in = air1.temperature
+	var/temp_out = max(air2.temperature, T0C)
+	var/volume_in = max(network1.volume, 1)
+	var/volume_out = max(network2.volume, 1)
+	var/moles = NST_BYPASS_COEF * (manual_pos / 100) * delta_pressure * dt
+	var/equalize = delta_pressure / (R_IDEAL_GAS_EQUATION * temp_in / volume_in + R_IDEAL_GAS_EQUATION * temp_out / volume_out)
+	moles = min(moles, 0.5 * equalize)
+	if(moles <= 0)
+		return
+	var/datum/gas_mixture/passed = nst_network_take(network1, moles)
+	if(!passed)
+		return
+	air2.merge(passed)
+	network2.update = 1
+	last_flow = passed.total_moles / dt
+	total_dumped += passed.total_moles
 
 // ----------------------------------------------------------------------------
 // ГЕНЕРАТОР (вал, автомат, стопорный клапан, регулятор)
@@ -1218,11 +1286,16 @@ var/global/list/nst_tab_alarms = list(
 	for(var/obj/machinery/atmospherics/binary/submarine_relief_valve/V in GLOB.submarine_relief_valves)
 		if(V.turbine_id != turbine_id)
 			continue
-		if(V.locked_shut && V.manual_pos <= 0)
+		if(V.locked_shut)
 			tiles["relief"] = (inlet_bar >= NST_ANN_INLET_WARN_BAR) ? 2 : 1
-		else if(V.locked_shut || V.manual_pos > 0 || V.last_flow > 0)
+		else if(V.last_flow > 0)
 			tiles["relief"] = 1
 		break
+	// Ручной обход (отдельный клапан): пока он открыт, плитка не меньше жёлтой, чтобы о нём не забыли.
+	for(var/obj/machinery/atmospherics/binary/submarine_bypass_valve/B in GLOB.submarine_bypass_valves)
+		if(B.turbine_id == turbine_id && B.manual_pos > 0)
+			tiles["relief"] = max(tiles["relief"], 1)
+			break
 	return tiles
 
 // ----------------------------------------------------------------------------
@@ -1384,6 +1457,11 @@ var/global/list/nst_tab_alarms = list(
 	for(var/obj/machinery/atmospherics/binary/submarine_relief_valve/V in GLOB.submarine_relief_valves)
 		if(V.turbine_id == turbine_id)
 			return V
+
+/obj/machinery/computer/submarine_turbine_console/proc/get_bypass()
+	for(var/obj/machinery/atmospherics/binary/submarine_bypass_valve/B in GLOB.submarine_bypass_valves)
+		if(B.turbine_id == turbine_id)
+			return B
 
 /obj/machinery/computer/submarine_turbine_console/interface_interact(mob/user)
 	ui_interact(user)
@@ -1563,7 +1641,11 @@ var/global/list/nst_tab_alarms = list(
 		data["reliefClass"] = V.locked_shut ? "bad" : (V.last_flow > 0 ? "average" : "good")
 		data["reliefFlow"] = round(V.last_flow, 0.1)
 		data["reliefBar"] = V.get_set_bar()
-		data["bypassPos"] = V.manual_pos
+	var/obj/machinery/atmospherics/binary/submarine_bypass_valve/B = get_bypass()
+	data["hasBypass"] = !!B
+	if(B)
+		data["bypassPos"] = B.manual_pos
+		data["bypassFlow"] = round(B.last_flow, 0.1)
 	return data
 
 /obj/machinery/computer/submarine_turbine_console/ui_interact(mob/user, ui_key = "main", datum/nanoui/ui = null, force_open = 1)
@@ -1674,17 +1756,17 @@ var/global/list/nst_tab_alarms = list(
 			if(cond && (set_amount in list(-0.5, -0.1, 0.1, 0.5)))
 				cond.act_auto_set_move(user, set_amount)
 		if("bypass_move")
-			var/obj/machinery/atmospherics/binary/submarine_relief_valve/bypass_valve = get_relief()
+			var/obj/machinery/atmospherics/binary/submarine_bypass_valve/bypass_valve = get_bypass()
 			var/bypass_amount = text2num(href_list["amount"])
 			if(!bypass_valve)
-				nsr_deny(user, nsr_tr("No relief valve is connected to this turbine.", "К этой турбине не подключён предохранительный клапан."))
+				nsr_deny(user, nsr_tr("No bypass valve is connected to this turbine.", "К этой турбине не подключён клапан обхода."))
 			else if(bypass_amount in list(-NST_BYPASS_STEP_BIG, -NST_BYPASS_STEP_SMALL, NST_BYPASS_STEP_SMALL, NST_BYPASS_STEP_BIG))
 				bypass_valve.act_bypass_move(user, bypass_amount)
 		if("bypass_set")
-			var/obj/machinery/atmospherics/binary/submarine_relief_valve/bypass_set_valve = get_relief()
+			var/obj/machinery/atmospherics/binary/submarine_bypass_valve/bypass_set_valve = get_bypass()
 			var/bypass_pos = text2num(href_list["pos"])
 			if(!bypass_set_valve)
-				nsr_deny(user, nsr_tr("No relief valve is connected to this turbine.", "К этой турбине не подключён предохранительный клапан."))
+				nsr_deny(user, nsr_tr("No bypass valve is connected to this turbine.", "К этой турбине не подключён клапан обхода."))
 			else if(bypass_pos in list(0, 100))
 				bypass_set_valve.act_bypass_set(user, bypass_pos)
 	return TOPIC_REFRESH

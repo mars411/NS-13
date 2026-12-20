@@ -102,6 +102,7 @@ var/global/list/nsr_ru_table = list(
 	"turbine section" = "секция турбины",
 	"steam relief valve" = "предохранительный клапан",
 	"cargo drone pad" = "площадка грузового дрона",
+	"steam bypass valve" = "клапан обхода пара",
 	"steam condenser" = "конденсатор",
 	"reactor feedwater pump" = "питательный насос",
 	"reactor steam port" = "паровой порт",

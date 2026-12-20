@@ -252,10 +252,10 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 		if(C.turbine_id == turbine_id)
 			return C
 
-/// Найти предохранительный клапан с ручным обходом этой турбины (по turbine_id), ревизия 88.
-/obj/structure/turbine_part/proc/find_relief()
-	RETURN_TYPE(/obj/machinery/atmospherics/binary/submarine_relief_valve)
-	for(var/obj/machinery/atmospherics/binary/submarine_relief_valve/V in GLOB.submarine_relief_valves)
+/// Найти клапан ручного обхода этой турбины (по turbine_id), ревизия 88.
+/obj/structure/turbine_part/proc/find_bypass()
+	RETURN_TYPE(/obj/machinery/atmospherics/binary/submarine_bypass_valve)
+	for(var/obj/machinery/atmospherics/binary/submarine_bypass_valve/V in GLOB.submarine_bypass_valves)
 		if(V.turbine_id == turbine_id)
 			return V
 
@@ -388,9 +388,9 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	ru_desc = "Открывает или закрывает ручной обход пара на фиксированный шаг. Открытый обход пропускает пар мимо турбины прямо в конденсатор. Вверх открывает, вниз закрывает. Автоматический предохранительный клапан работает сам в любом случае."
 
 /obj/structure/turbine_part/button/step/bypass/press(mob/user, obj/machinery/power/submarine_turbine_generator/G)
-	var/obj/machinery/atmospherics/binary/submarine_relief_valve/V = find_relief()
+	var/obj/machinery/atmospherics/binary/submarine_bypass_valve/V = find_bypass()
 	if(!V)
-		to_chat(user, SPAN_WARNING(nsr_tr("No relief valve is connected to this turbine.", "К этой турбине не подключён предохранительный клапан.")))
+		to_chat(user, SPAN_WARNING(nsr_tr("No bypass valve is connected to this turbine.", "К этой турбине не подключён клапан обхода.")))
 		return
 	V.act_bypass_move(user, amount)
 	to_chat(user, SPAN_NOTICE(nsr_tr("Steam bypass: [V.manual_pos] % open.", "Ручной обход пара: открыт на [V.manual_pos] %.")))
@@ -953,7 +953,7 @@ GLOBAL_LIST_EMPTY(turbine_desk_panels)
 	label_unit = " %"
 
 /obj/structure/turbine_part/button/step/bypass/tip_state(mob/user)
-	var/obj/machinery/atmospherics/binary/submarine_relief_valve/V = find_relief()
+	var/obj/machinery/atmospherics/binary/submarine_bypass_valve/V = find_bypass()
 	return V ? nsr_tip_value(nsr_tr("Now", "Сейчас"), "[V.manual_pos] [nsr_tr("% open", "% открыт")]") : ""
 
 /obj/structure/turbine_part/button/step/condset/tip_state(mob/user)
