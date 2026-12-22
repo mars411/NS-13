@@ -897,6 +897,7 @@
 #include "code\game\machinery\submarine\submarine_cooling.dm"
 #include "code\game\machinery\submarine\submarine_corium.dm"
 #include "code\game\machinery\submarine\submarine_deaerator.dm"
+#include "code\game\machinery\submarine\submarine_deck.dm"
 #include "code\game\machinery\submarine\submarine_rebuild.dm"
 #include "code\game\machinery\submarine\submarine_beacon.dm"
 #include "code\game\machinery\submarine\submarine_fuel.dm"
