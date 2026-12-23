@@ -19,8 +19,8 @@
 	- Приёмник можно повредить: взрыв рядом (ex_act), а потом и левиафан (вызов damage_intake). Повреждённый приёмник не качает, а если клапан
 	  открыт, подливает забортную воду на пол. Клапан закрывают рукой; чинят сваркой, тоже при закрытом клапане.
 	- Бак и приёмник привязаны к реактору меткой reactor_id (как насос подпитки).
-	- Ревизия 77 (просьба автора: бак стеклянный, с настоящей водой внутри, слева у стены): бак это шесть тайлов 3 x 2 (x33..35, у стены), патрубок (/obj/machinery/atmospherics/unary/tank/submarine_water_tank, нижний ряд справа)
-	  и пять секций /obj/structure/submarine_tank_glass. Рядом консоль мониторинга воды. Уровень воды на спрайтах рисуется из реального количества воды в сети. Стекло бьётся (взрыв, удары), вода вытекает на пол
+	- Ревизия 77 (просьба автора: бак стеклянный, с настоящей водой внутри, слева у стены), с ревизии 90 бак занимает всю ширину и высоту своей комнаты (просьба автора): это девять тайлов 3 x 3, патрубок (/obj/machinery/atmospherics/unary/tank/submarine_water_tank, средний ряд справа)
+	  и восемь секций /obj/structure/submarine_tank_glass. Рядом консоль мониторинга воды. Уровень воды на спрайтах рисуется из реального количества воды в сети. Стекло бьётся (взрыв, удары), вода вытекает на пол
 	  по-настоящему (NSR_TANK_SPILL в секунду с секции); чинят листами стекла (NSR_TANK_GLASS_SHEETS).
 	- Ревизия 76 (просьба автора: бак физичный, с настоящей водой, и трубы к машинам): бак это настоящий бак на водяной линии (atmos unary tank), вода в нём вещество Water
 	  (GAS_LIQUID_WATER) в газовой смеси, 1 единица = NSR_MOLES_PER_PERCENT моль. От бака идут водяные трубы (/obj/machinery/atmospherics/pipe/simple/visible/submarine_water, тройник manifold/visible/submarine_water)
@@ -102,24 +102,46 @@ GLOBAL_LIST_EMPTY(submarine_sea_intakes)
 
 GLOBAL_LIST_EMPTY(submarine_tank_glass)
 
-/// Нарисовать одну часть стеклянного бака. pos: tl, t, tr (верхний ряд), bl, b, br, ctl (нижний ряд; ctl это тайл с патрубком, где стоит сам бак). Вода рисуется
-/// подложкой, рамка с бликами лежит поверх; level_px это высота воды во всём баке (0..NSR_TANK_PX), нижний тайл берёт первые NSR_TANK_PX_BOTTOM пикселей, верхний остальное.
+/// Ряд тайла в баке 3 x 3: 0 нижний (bl, b, br), 1 средний (ml, m и ctl: тайл с патрубком, где стоит сам бак), 2 верхний (tl, t, tr).
+/proc/nsr_tank_row(pos)
+	if(pos == "ctl")
+		return 1
+	switch(copytext(pos, 1, 2))
+		if("b")
+			return 0
+		if("m")
+			return 1
+	return 2
+
+/// Высота воды (в пикселях бака), с которой начинается ряд.
+/proc/nsr_tank_row_base(row)
+	switch(row)
+		if(0)
+			return 0
+		if(1)
+			return NSR_TANK_PX_BOTTOM
+	return NSR_TANK_PX_BOTTOM + NSR_TANK_PX_MIDDLE
+
+/// Нарисовать одну часть стеклянного бака. pos: tl, t, tr (верхний ряд), ml, m, ctl (средний ряд), bl, b, br (нижний ряд). Вода рисуется
+/// подложкой, рамка с бликами лежит поверх; level_px это высота воды во всём баке (0..NSR_TANK_PX), каждый ряд берёт свой кусок снизу вверх.
 /proc/nsr_tank_look(atom/A, pos, level_px, glass_broken)
-	var/bottom = (pos == "ctl" || copytext(pos, 1, 2) == "b")
+	var/row = nsr_tank_row(pos)
 	A.icon = 'icons/obj/submarine_tank.dmi'
 	A.icon_state = "tank_[pos][glass_broken ? "_x" : ""]"
-	var/n = bottom ? min(NSR_TANK_PX_BOTTOM, level_px) : clamp(level_px - NSR_TANK_PX_BOTTOM, 0, NSR_TANK_PX - NSR_TANK_PX_BOTTOM)
+	var/cap = row == 0 ? NSR_TANK_PX_BOTTOM : (row == 1 ? NSR_TANK_PX_MIDDLE : NSR_TANK_PX - NSR_TANK_PX_BOTTOM - NSR_TANK_PX_MIDDLE)
+	var/n = clamp(level_px - nsr_tank_row_base(row), 0, cap)
 	A.underlays.Cut()
 	if(n > 0)
-		A.underlays += image('icons/obj/submarine_tank.dmi', icon_state = "[bottom ? "wb" : "wt"]_[n]")
+		var/water_state = row == 0 ? "wb" : (row == 1 ? "wm" : "wt")
+		A.underlays += image('icons/obj/submarine_tank.dmi', icon_state = "[water_state]_[n]")
 
-/// Вытекание через разбитую секцию: вода уходит из сети бака и растекается лужей на свободных клетках рядом. Верхняя секция течёт, только пока вода выше пояса.
+/// Вытекание через разбитую секцию: вода уходит из сети бака и растекается лужей на свободных клетках рядом. Средняя и верхняя секции текут, только пока вода выше их нижнего края.
 /proc/nsr_tank_spill(atom/source, obj/machinery/atmospherics/unary/tank/submarine_water_tank/T, pos, dt)
 	var/units = T.water_units()
 	if(units <= 0.05)
 		return
-	var/bottom = (pos == "ctl" || copytext(pos, 1, 2) == "b")
-	if(!bottom && T.fill_px <= NSR_TANK_PX_BOTTOM)
+	var/row = nsr_tank_row(pos)
+	if(row > 0 && T.fill_px <= nsr_tank_row_base(row))
 		return
 	var/got = nsr_net_draw_water(T, min(NSR_TANK_SPILL * dt, units) * NSR_MOLES_PER_PERCENT) / NSR_MOLES_PER_PERCENT
 	if(got <= 0)
@@ -142,14 +164,32 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 	if(prob(25))
 		playsound(source, NS_SND_SPLASH, 40, TRUE)
 
+/// Первая разбитая (а если таких нет, треснувшая) секция бака с меткой id, считая и тайл с патрубком.
+/proc/nsr_tank_damaged_pane(id)
+	var/list/panes = list()
+	var/obj/machinery/atmospherics/unary/tank/submarine_water_tank/T = nsr_find_water_tank(id)
+	if(T)
+		panes += T
+	for(var/obj/structure/submarine_tank_glass/G in GLOB.submarine_tank_glass)
+		if(G.reactor_id == id)
+			panes += G
+	for(var/atom/broken_pane in panes)
+		if(broken_pane.get_current_health() <= 0)
+			return broken_pane
+	for(var/atom/cracked_pane in panes)
+		if(cracked_pane.get_current_health() < cracked_pane.get_max_health())
+			return cracked_pane
+
 /// Заменить разбитое стекло листами. Возвращает TRUE, если инструмент обработан (стекло в руках), иначе FALSE. Саму секцию обновляет on_revive.
-/proc/nsr_tank_glass_repair(atom/pane, obj/item/tool, mob/living/user)
+/// Задние секции стоят у стены и до них не дотянуться, поэтому по целой секции меняют любую разбитую того же бака (id).
+/proc/nsr_tank_glass_repair(atom/pane, obj/item/tool, mob/living/user, id)
 	if(!istype(tool, /obj/item/stack/material))
 		return FALSE
 	var/obj/item/stack/material/sheet = tool
 	if(!sheet.material || sheet.material.name != MATERIAL_GLASS)
 		return FALSE
-	if(pane.get_current_health() >= pane.get_max_health())
+	var/atom/target = pane.get_current_health() < pane.get_max_health() ? pane : nsr_tank_damaged_pane(id)
+	if(!target)
 		to_chat(user, SPAN_NOTICE(nsr_trf(user, "\The [pane] is whole, there is nothing to replace.", "[pane] цела, менять нечего.")))
 		return TRUE
 	if(sheet.get_amount() < NSR_TANK_GLASS_SHEETS)
@@ -161,13 +201,13 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 		return TRUE
 	if(sheet.get_amount() < NSR_TANK_GLASS_SHEETS || !sheet.use(NSR_TANK_GLASS_SHEETS))
 		return TRUE
-	pane.restore_health(pane.get_max_health(), skip_can_restore_check = TRUE)
+	target.restore_health(target.get_max_health(), skip_can_restore_check = TRUE)
 	user.nsr_visible(SPAN_NOTICE("\The [user] replaces the glass of \the [pane]."), SPAN_NOTICE("[user] меняет стекло в [pane]."), SPAN_NOTICE("You replace the glass of \the [pane]."), SPAN_NOTICE("Вы поменяли стекло в [pane]."))
 	playsound(pane, NS_SND_BUILT, 50, TRUE)
 	return TRUE
 
-/// Стеклянный бак с настоящей водой (ревизия 77, просьба автора: бак физичный, стекло и настоящая вода внутри). Бак состоит из шести тайлов (3 x 2): этот тайл (патрубок, нижний ряд справа)
-/// и пять секций /obj/structure/submarine_tank_glass. Вода в нём вещество Water в смеси бака (ревизия 76), трубы к приёмнику и насосу подпитки соединяют их в одну сеть;
+/// Стеклянный бак с настоящей водой (ревизия 77, просьба автора: бак физичный, стекло и настоящая вода внутри). Бак состоит из девяти тайлов (3 x 3): этот тайл (патрубок, средний ряд справа)
+/// и восемь секций /obj/structure/submarine_tank_glass. Вода в нём вещество Water в смеси бака (ревизия 76), трубы к приёмнику и насосу подпитки соединяют их в одну сеть;
 /// уровень на спрайтах рисуется из реального количества воды. Стекло бьётся, и вода вытекает на пол по-настоящему; чинят листами стекла.
 /obj/machinery/atmospherics/unary/tank/submarine_water_tank
 	name = "reserve water tank"
@@ -210,7 +250,7 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 	if(isWrench(tool))
 		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] is bolted to the deck.", "[src] прикручен к палубе.")))
 		return TRUE
-	if(nsr_tank_glass_repair(src, tool, user))
+	if(nsr_tank_glass_repair(src, tool, user, reactor_id))
 		return TRUE
 	return ..()
 
@@ -290,7 +330,7 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 	health_max = NSR_TANK_GLASS_HP
 	/// Метка реактора. Должна совпадать с reactor_id бака.
 	var/reactor_id = "main"
-	/// Положение секции в баке: tl, t, tr (верхний ряд), bl, b, br (нижний ряд).
+	/// Положение секции в баке: tl, t, tr (верхний ряд), ml, m (средний ряд), bl, b, br (нижний ряд).
 	var/tank_pos = "b"
 	var/fill_px = 0
 	var/glass_broken = FALSE
@@ -327,7 +367,7 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 	if(isWrench(tool))
 		to_chat(user, SPAN_WARNING(nsr_trf(user, "\The [src] is bolted to the deck.", "[src] прикручен к палубе.")))
 		return TRUE
-	if(nsr_tank_glass_repair(src, tool, user))
+	if(nsr_tank_glass_repair(src, tool, user, reactor_id))
 		return TRUE
 	return ..()
 

@@ -47,3 +47,7 @@
 /area/ns13/deck3/radiation_lockers
 	name = "\improper Radiation Lockers"
 	icon_state = "storage"
+
+/area/ns13/deck3/storage
+	name = "\improper Engineering Storage"
+	icon_state = "storage"
