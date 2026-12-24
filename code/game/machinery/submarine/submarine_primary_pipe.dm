@@ -45,6 +45,26 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 	name = "makeup line"
 	desc = "A short steel pipe of the reactor's primary circuit that feeds the makeup pump's water into it. If it bursts, the pump cannot reach the circuit."
 
+/// Горячая и холодная нитки (ревизия 91): те же сегменты контура, отличаются цветом и названием, чтобы круг воды читался на карте:
+/// реактор, парогенераторы, главный насос, реактор. На расчёт реактора это не влияет.
+/obj/structure/submarine_primary_pipe/hot
+	name = "hot leg pipe"
+	desc = "A primary coolant pipe that carries hot water from the reactor to the steam generators."
+	color = "#c8462e"
+
+/obj/structure/submarine_primary_pipe/cold
+	name = "cold leg pipe"
+	desc = "A primary coolant pipe that returns cooled water from the steam generators through the main pump to the reactor."
+	color = "#3f74b8"
+
+/obj/structure/submarine_primary_pipe/hot/examine(mob/user, distance)
+	. = ..()
+	to_chat(user, nsr_tr("This is the hot leg: from the reactor to the steam generators.", "Это горячая нитка: от реактора к парогенераторам."))
+
+/obj/structure/submarine_primary_pipe/cold/examine(mob/user, distance)
+	. = ..()
+	to_chat(user, nsr_tr("This is the cold leg: from the steam generators through the main pump back to the reactor.", "Это холодная нитка: из парогенераторов через главный насос обратно в реактор."))
+
 /obj/structure/submarine_primary_pipe/Initialize()
 	. = ..()
 	GLOB.submarine_primary_pipes += src
@@ -108,7 +128,7 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 		if(0)
 			color = initial(color)
 		if(1)
-			color = "#b3441f"
+			color = "#e8c832"
 		if(2)
 			color = "#4a2a1a"
 

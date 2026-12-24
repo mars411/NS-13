@@ -401,9 +401,58 @@ GLOBAL_LIST_EMPTY(submarine_tank_glass)
 	density = FALSE
 	mouse_opacity = 0
 
-/// Фланец не рисует себя и свою заглушку трубы: на клетке стоит сама машина.
+// ----------------------------------------------------------------------------
+// КАРТИНКА ВОДЯНОЙ ТРУБЫ ПОД УСТРОЙСТВОМ (ревизия 91, замечание автора: труба «обрывалась» на клетке насоса)
+// Водяные трубы нарисованы толстым спрайтом, а стоковое устройство рисует под собой тонкий газовый патрубок. Здесь под устройством
+// кладётся половина той же толстой трубы: от середины клетки к соседней трубе. На соединения это не влияет.
+// ----------------------------------------------------------------------------
+
+GLOBAL_LIST_EMPTY(nsr_water_stub_icons)
+
+/// Половина толстой водяной трубы от середины клетки в сторону side.
+/proc/nsr_water_stub(side)
+	var/key = "[side]"
+	var/icon/half = GLOB.nsr_water_stub_icons[key]
+	if(!half)
+		half = icon('icons/obj/pipes/disposal.dmi', "pipe-s", (side == NORTH || side == SOUTH) ? NORTH : EAST)
+		// у icon отсчёт с левого нижнего угла: стираем ту половину, где трубы быть не должно
+		switch(side)
+			if(NORTH)
+				half.DrawBox(null, 1, 1, 32, 16)
+			if(SOUTH)
+				half.DrawBox(null, 1, 17, 32, 32)
+			if(EAST)
+				half.DrawBox(null, 1, 1, 16, 32)
+			if(WEST)
+				half.DrawBox(null, 17, 1, 32, 32)
+		GLOB.nsr_water_stub_icons[key] = half
+	var/image/stub = image(half)
+	stub.color = PIPE_COLOR_CYAN
+	stub.appearance_flags = DEFAULT_APPEARANCE_FLAGS | RESET_COLOR	// не подкрашиваться цветом самого устройства
+	return stub
+
+/// Патрубок устройства в сторону side: толстый, если там водяная труба или водяное устройство, иначе стоковый тонкий.
+/obj/machinery/atmospherics/proc/nsr_add_water_underlay(obj/machinery/atmospherics/node, side)
+	if(node && (node.connect_types & CONNECT_TYPE_WATER) && !(node.connect_types & CONNECT_TYPE_REGULAR))
+		underlays += nsr_water_stub(side)
+		return
+	var/turf/T = get_turf(src)
+	if(istype(T))
+		add_underlay(T, node, side)
+
+/obj/machinery/atmospherics/valve/submarine_water/update_underlays()
+	..()	// стоковый клапан ничего не возвращает, поэтому без проверки результата: рисуем свои патрубки поверх стоковых
+	underlays.Cut()
+	if(!isturf(loc))
+		return
+	nsr_add_water_underlay(node1, get_dir(src, node1))
+	nsr_add_water_underlay(node2, get_dir(src, node2))
+
+/// Фланец не рисует себя: на клетке стоит сама машина. Рисует только патрубок к водяной трубе, чтобы труба доходила до машины.
 /obj/machinery/atmospherics/unary/tank/submarine_water_port/update_underlays()
-	return
+	underlays.Cut()
+	if(node)
+		underlays += nsr_water_stub(dir)
 
 /obj/machinery/atmospherics/unary/tank/submarine_water_port/use_tool(obj/item/tool, mob/living/user, list/click_params)
 	if(isWrench(tool))

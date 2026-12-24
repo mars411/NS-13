@@ -2303,11 +2303,10 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /obj/machinery/atmospherics/binary/submarine_condenser/update_underlays()
 	if(..())
 		underlays.Cut()
-		var/turf/T = get_turf(src)
-		if(!istype(T))
+		if(!isturf(loc))
 			return
-		add_underlay(T, node1, turn(dir, -180))
-		add_underlay(T, node2, dir)
+		nsr_add_water_underlay(node1, turn(dir, -180))
+		nsr_add_water_underlay(node2, dir)
 
 /obj/machinery/atmospherics/binary/submarine_condenser/hide(i)
 	update_underlays()
@@ -2539,11 +2538,10 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /obj/machinery/atmospherics/binary/submarine_feed_pump/update_underlays()
 	if(..())
 		underlays.Cut()
-		var/turf/T = get_turf(src)
-		if(!istype(T))
+		if(!isturf(loc))
 			return
-		add_underlay(T, node1, turn(dir, -180))
-		add_underlay(T, node2, dir)
+		nsr_add_water_underlay(node1, turn(dir, -180))
+		nsr_add_water_underlay(node2, dir)
 
 /obj/machinery/atmospherics/binary/submarine_feed_pump/hide(i)
 	update_underlays()
@@ -2679,7 +2677,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 /// Принимает воду из напорной трубы и сливает её в сосуд. Сколько сосуд готов принять, столько и уходит.
 /obj/machinery/atmospherics/unary/tank/submarine_feed_inlet
 	name = "reactor feedwater inlet"
-	desc = "The feedwater inlet of the reactor vessel. The pump line ends here."
+	desc = "Where the feedwater pump line ends. From here the water goes into the steam generators, or into the reactor vessel if there are none."
 	volume = NSR_FEED_INLET_VOLUME
 	connect_types = CONNECT_TYPE_WATER
 	// Временно: тёмно-голубой, чтобы отличать от парового порта и баков. Заменить своим спрайтом.
@@ -2687,6 +2685,12 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	/// Метка реактора, в который сливается вода. Должна совпадать с reactor_id ядра.
 	var/reactor_id = "main"
 	var/obj/machinery/submarine_reactor_core/core
+
+/obj/machinery/atmospherics/unary/tank/submarine_feed_inlet/update_underlays()
+	..()	// стоковый бак ничего не возвращает: заменяем его тонкий патрубок толстой водяной трубой
+	underlays.Cut()
+	if(isturf(loc))
+		nsr_add_water_underlay(node, dir)
 
 /obj/machinery/atmospherics/unary/tank/submarine_feed_inlet/Destroy()
 	if(core)
