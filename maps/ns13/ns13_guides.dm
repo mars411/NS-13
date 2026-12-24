@@ -16,7 +16,7 @@
 	name = "deck 3: start-up"
 	info = {"\[large\]\[b\]Reactor: start-up\[/b\]\[/large\]
 \[hr\]
-0. If the boat is dark, start with emergency power: the generator room is south of the main corridor (see the paper on its table). The whole start-up chain needs about 28 kW, so one generator at output 2 is enough. The eight lead battery banks in the battery bay (west end of the corridor) start half charged and carry the grid for a while by themselves; once the turbine generator runs they charge back up.
+0. If the boat is dark, start with emergency power: the generator room is south of the main corridor (see the paper on its table). The whole start-up chain needs about 28 kW, so one generator at output 2 is enough. The two lead battery arrays in the battery bay (east end of the corridor) start fully charged and carry the grid for a while by themselves; once the turbine generator runs they charge back up.
 1. Click the small display on the first slab of the reactor desk in the control room: it opens the reactor panel window (all gauges, pumps, rods).
 2. Set the feedwater pump to about 100%. It fills the two steam generators with water. The pump needs power from the APC.
 3. Check that the main coolant pump runs (primary flow 100%). It drives the reactor water through the steam generators. If it is stopped, raise its speed.
@@ -33,7 +33,7 @@
 14. A steam generator can spring a tube leak (the Tubes line shows LEAKING): the reactor water pours into the steam side, the primary water level drops and the generator fills. Raise the makeup pump, SCRAM, lower the primary pressure to cut the leak, and plug the tubes with a welder once the reactor is cold and both circuits are depressurised. A dry steam generator on a hot core ruins its tubes.
 15. The main coolant pump wears out when it pumps steam (cavitation), hot water or runs dry. At 100% wear it jams. Stop the reactor, let it cool and replace the bearings with a wrench. Without the pump only natural circulation is left.
 16. The orange pipes around the reactor are the primary circuit. Hits, explosions and too much pressure crack them: a cracked pipe weeps hot water, a burst pipe is a loss of coolant. The primary water and pressure drain away, the water boils into steam in the room and leaves radioactive puddles. SCRAM, raise the makeup pump, stay out of the puddles (a mop cleans them). When the core is below 60 C and the pressure below 5 bar, weld the pipe.
-17. A gas analyzer and a Geiger counter lie on the table next to the east hatch of the control room (another set lies on the table in the lock between the reactor hall and the turbine hall). Hold the counter in hand and switch it on.
+17. A gas analyzer and a Geiger counter lie on the table next to the west hatch of the control room (another set lies on the table in the lock between the reactor hall and the turbine hall). Hold the counter in hand and switch it on.
 18. Three automations are off by default. Rod automation holds the core temperature (140 C by default) by moving all four rods together, so the manual rod buttons go dead while it is on. Makeup automation holds the pressurizer water level (50 %) by itself and makes up a slow leak, but it cannot save you from a burst pipe. Protection (Arm) drops the rods on its own at a high core temperature, a high or low pressure or pressurizer level, a dry steam generator, a seized main pump or lost cooling, and shows the reason in the status and as the AUTO SCRAM tile. It will not let you reset SCRAM while the cause is still there.
 19. Overdrive (two circuits only) makes the same rods give 30 % more heat: more steam and up to 330 kW instead of 250, but a smaller margin to the limits, more radiation and more decay heat after a stop. Do not use it on a light load. It switches off by itself on SCRAM.
 20. Xenon. After a SCRAM or a big power cut the core poisons itself: xenon builds up for about three minutes and fades over about twenty. While it is high the same rods give less power (the panel shows the rod travel lost, the XENON PIT tile lights). Under power xenon burns out, so raise the rods higher than you need, wait a minute and lower them again. At a steady full power it costs nothing; the rod automation compensates by itself until the rods run out.
@@ -92,8 +92,8 @@ Overfill the primary circuit with the makeup pump and the vessel bursts. If the 
 \[hr\]
 1. Bring the reactor up first: rods at about 40-60%, the feedwater pump running. The steam comes through the gap in the east wall.
 2. Click a turbine panel (one stands next to the reactor panel in the control room, one here in the turbine hall). Keep the speed governor ON at 7500 rpm: it opens the admission valve slowly by itself.
-3. Watch the shaft speed. At 5000-10000 rpm the governor connects the generator by itself after 5 s (with the governor off, click Close breaker yourself): the generator now feeds the boat grid, the battery banks and the test load bank.
-4. The generator follows the whole grid load: the boat, the batteries charging (up to 100 kW) and the test load bank, which you can step from 0 to 200 kW by touching it. The rods decide how much power the plant can make, about 2.4 kW per 1% of rods.
+3. Watch the shaft speed. At 5000-10000 rpm the governor connects the generator by itself after 5 s (with the governor off, click Close breaker yourself): the generator now feeds the boat grid, the battery arrays and the test load bank.
+4. The generator follows the whole grid load: the boat, the batteries charging (up to 25 kW) and the test load bank, which you can step from 0 to 200 kW by touching it. The rods decide how much power the plant can make, about 2.4 kW per 1% of rods.
 5. The red relief valve dumps steam straight to the condenser above 40 bar. Touch it to lock it shut.
 6. The stop valve slams shut by itself at 11000 rpm. It can be reset only below 6000 rpm.
 7. The autolathe in the south-west corner makes turbine blades from steel (two stacks of steel lie on the table beside it, spare blades on the other table). The blade service procedure is described on the turbine panel."}
@@ -114,16 +114,20 @@ Dropping the load with the governor OFF can do exactly that. Lock the relief val
 3. The generators feed the main cable run along the corridor and through it the APC of every room. The cables run under the floor plates, under the doors too.
 4. The reactor start-up chain needs about 28 kW: the main pump 8, the feedwater pump 5, the pressurizer heaters 12, the makeup pump 3. One generator at output 2 covers it, the lights and the rest of the boat need more.
 5. A sheet lasts about 96 s at output 1, half of that at output 2: the loaded stack runs about 40 minutes. Load more sheets in time.
-6. The turbine generator is on the same grid as the generators, the APCs and the battery banks. Once it runs, it covers the boat and charges the batteries, so the emergency generators can be switched off."}
+6. The turbine generator is on the same grid as the generators, the APCs and the battery arrays. Once it runs, it covers the boat and charges the batteries, so the emergency generators can be switched off.
+7. In the dark take a flashlight: two lie on a table here and two in the control room. Every compartment has its own light switch near the entrance.
+8. Emergency closets with breathing masks, oxygen and soft suits stand at both ends of the corridor. Radiation first-aid kits lie in the radiation protection room.
+9. Intercoms hang in the control room, the corridor, the reactor hall and the turbine hall. To be heard at the other posts, click one and switch its microphone on."}
 
 /obj/item/paper/ns13/battery
 	name = "deck 3: battery bay"
 	info = {"\[large\]\[b\]Battery bay\[/b\]\[/large\]
 \[hr\]
-1. Eight lead battery banks stand along the north and south walls, far from the reactor. Each holds 10 kWh and starts half charged: together 80 kWh, half of it full at the start, which is about an hour of the start-up load.
-2. The banks sit on the main grid. They charge from whatever the generators make beyond the load (up to 12.5 kW each, 100 kW for all eight) and give current back, up to 100 kW each, when the generators cannot keep up. With the reactor down and the emergency generators off, they run dry.
-3. Click a bank to open its window: it shows the charge, how many minutes it will last at the current output, and lets you set the charge and discharge rates or switch either off. Examine it for a quick charge reading.
-4. A bank that runs dry does not stop the plant by itself, but the APC of every room then lives on the generators alone."}
+1. Two lead battery arrays stand in this bay, one at the north wall and one at the south wall. Each holds three cell banks of 2 kWh: together 12 kWh, full at the start, which is about 25 minutes of the start-up load.
+2. The arrays sit on the main grid. They charge from whatever the generators make beyond the load (set to 12.5 kW each) and give current back, up to 45 kW each, when the generators cannot keep up. With the reactor down and the emergency generators off, they run dry.
+3. Click an array to open its window: it shows the charge, how many minutes it will last at the current output, and lets you set the charge and discharge rates or switch either off. Examine it for a quick charge reading.
+4. An array takes up to six cell banks: the crate here holds spare cells and a board to extend an array or to build another one.
+5. An array that runs dry does not stop the plant by itself, but the APC of every room then lives on the generators alone."}
 
 /obj/item/paper/ns13/algae
 	name = "deck 3: algae bay"
