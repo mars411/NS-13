@@ -51,3 +51,12 @@
 /area/ns13/deck3/storage
 	name = "\improper Engineering Storage"
 	icon_state = "storage"
+
+// Ревизия 93: технические помещения между отсеками и обшивкой, в них балластные цистерны (у цистерн щитка нет: там нечего питать).
+/area/ns13/deck3/tech
+	name = "\improper Deck 3 Tech Spaces"
+	icon_state = "maintcentral"
+
+/area/ns13/deck3/ballast
+	name = "\improper Ballast Tank"
+	icon_state = "engineering"

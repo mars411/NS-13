@@ -135,6 +135,16 @@ Dropping the load with the governor OFF can do exactly that. Lock the relief val
 \[hr\]
 The algae oxygen generators and the botanist's workplace come here. The trays stand in for them."}
 
+/obj/item/paper/ns13/ballast
+	name = "deck 3: tech spaces and ballast"
+	info = {"\[large\]\[b\]Tech spaces and ballast tanks\[/b\]\[/large\]
+\[hr\]
+1. The tech spaces run between the compartments and the outer hull, all around deck 3. They give the boat its smooth shape.
+2. Four hatches lead in: the north wall of the algae bay, the south wall of the workshop, the shaft room (astern) and the battery bay (forward).
+3. Two bulkheads with pressure hatches cut the tech spaces into three parts. Keep the hatches shut.
+4. There are eight ballast tanks: a pair forward, a pair amidships, a pair aft, and a trim tank at the bow and at the stern.
+5. The ballast pumps and valves are not fitted yet."}
+
 /obj/item/paper/ns13/shaft
 	name = "deck 3: shaft room"
 	info = {"\[large\]\[b\]Propeller shaft room (placeholder)\[/b\]\[/large\]

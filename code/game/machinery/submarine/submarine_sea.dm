@@ -26,3 +26,15 @@
 	desc = "The cold, dark water outside the hull."
 	icon = 'icons/turf/ns13_sea.dmi'
 	icon_state = "sea"
+
+/*
+	БАЛЛАСТНЫЕ ЦИСТЕРНЫ (ревизия 93). Пока это только место: замкнутые усиленными стенками ёмкости в техах с водой на полу.
+	Насосы, клапаны и влияние на глубину придут этапом E (GDD §5.4, Е11).
+*/
+/turf/simulated/floor/beach/water/ocean/ns13_ballast
+	name = "ballast water"
+	desc = "Sea water standing in a ballast tank. The pumps and valves are not fitted yet."
+
+/turf/simulated/floor/beach/water/ocean/ns13_ballast/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Забортная вода в балластной цистерне. Насосы и клапаны ещё не установлены.")
