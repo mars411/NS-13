@@ -140,10 +140,18 @@ The algae oxygen generators and the botanist's workplace come here. The trays st
 	info = {"\[large\]\[b\]Tech spaces and ballast tanks\[/b\]\[/large\]
 \[hr\]
 1. The tech spaces run between the compartments and the outer hull, all around deck 3. They give the boat its smooth shape.
-2. Four hatches lead in: the north wall of the algae bay, the south wall of the workshop, the shaft room (astern) and the battery bay (forward).
+2. Five hatches lead in: the algae bay (north wall), the workshop (south wall), the shaft room (astern) and two from the bow compartment.
 3. Two bulkheads with pressure hatches cut the tech spaces into three parts. Keep the hatches shut.
-4. There are eight ballast tanks: a pair forward, a pair amidships, a pair aft, and a trim tank at the bow and at the stern.
+4. There are seven ballast tanks: a pair forward, a pair amidships, a pair aft and a trim tank at the stern.
 5. The ballast pumps and valves are not fitted yet."}
+
+/obj/item/paper/ns13/bow
+	name = "deck 3: bow compartment"
+	info = {"\[large\]\[b\]Bow compartment\[/b\]\[/large\]
+\[hr\]
+1. This is the last compartment forward, behind the battery bay. The panorama looks out from the nose.
+2. The marked square in the floor is reserved for the main ladder between the decks. It is not built yet.
+3. Two hatches lead into the tech spaces, one on each side."}
 
 /obj/item/paper/ns13/shaft
 	name = "deck 3: shaft room"

@@ -57,6 +57,10 @@
 	name = "\improper Deck 3 Tech Spaces"
 	icon_state = "maintcentral"
 
+/area/ns13/deck3/bow
+	name = "\improper Bow Compartment"
+	icon_state = "bridge"
+
 /area/ns13/deck3/ballast
 	name = "\improper Ballast Tank"
 	icon_state = "engineering"

@@ -38,3 +38,11 @@
 /turf/simulated/floor/beach/water/ocean/ns13_ballast/examine(mob/user, distance)
 	. = ..()
 	nsr_examine_ru(user, "Забортная вода в балластной цистерне. Насосы и клапаны ещё не установлены.")
+
+// Ревизия 93: в техах тусклый свет от обычных лампочек (замечание автора: там не должно быть светло).
+/obj/item/light/bulb/warm/ns13_dim
+	b_power = 0.4
+	broken_chance = 0
+
+/obj/machinery/light/small/ns13_tech
+	light_type = /obj/item/light/bulb/warm/ns13_dim
