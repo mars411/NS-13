@@ -16,7 +16,7 @@
 	name = "deck 3: start-up"
 	info = {"\[large\]\[b\]Reactor: start-up\[/b\]\[/large\]
 \[hr\]
-0. If the boat is dark, start with emergency power: the generator room is south of the main corridor (see the paper on its table). The whole start-up chain needs about 28 kW, so one generator at output 2 is enough. The two lead battery arrays in the battery bay (east end of the corridor) start fully charged and carry the grid for a while by themselves; once the turbine generator runs they charge back up.
+0. If the boat is dark, start with emergency power: the generator room is south of the main corridor (all guide papers are in the filing cabinet of the engineering room, the old workshop). The whole start-up chain needs about 28 kW, so one generator at output 2 is enough. The two lead battery arrays in the battery bay (east end of the corridor) start fully charged and carry the grid for a while by themselves; once the turbine generator runs they charge back up.
 1. Click the small display on the first slab of the reactor desk in the control room: it opens the reactor panel window (all gauges, pumps, rods).
 2. Set the feedwater pump to about 100%. It fills the two steam generators with water. The pump needs power from the APC.
 3. Check that the main coolant pump runs (primary flow 100%). It drives the reactor water through the steam generators. If it is stopped, raise its speed.
@@ -33,7 +33,7 @@
 14. A steam generator can spring a tube leak (the Tubes line shows LEAKING): the reactor water pours into the steam side, the primary water level drops and the generator fills. Raise the makeup pump, SCRAM, lower the primary pressure to cut the leak, and plug the tubes with a welder once the reactor is cold and both circuits are depressurised. A dry steam generator on a hot core ruins its tubes.
 15. The main coolant pump wears out when it pumps steam (cavitation), hot water or runs dry. At 100% wear it jams. Stop the reactor, let it cool and replace the bearings with a wrench. Without the pump only natural circulation is left.
 16. The orange pipes around the reactor are the primary circuit. Hits, explosions and too much pressure crack them: a cracked pipe weeps hot water, a burst pipe is a loss of coolant. The primary water and pressure drain away, the water boils into steam in the room and leaves radioactive puddles. SCRAM, raise the makeup pump, stay out of the puddles (a mop cleans them). When the core is below 60 C and the pressure below 5 bar, weld the pipe.
-17. A gas analyzer and a Geiger counter lie on the table next to the west hatch of the control room (another set lies on the table in the lock between the reactor hall and the turbine hall). Hold the counter in hand and switch it on.
+17. Gas analyzers and Geiger counters are on a rack in the engineering room, south of the main corridor. Hold the counter in hand and switch it on.
 18. Three automations are off by default. Rod automation holds the core temperature (140 C by default) by moving all four rods together, so the manual rod buttons go dead while it is on. Makeup automation holds the pressurizer water level (50 %) by itself and makes up a slow leak, but it cannot save you from a burst pipe. Protection (Arm) drops the rods on its own at a high core temperature, a high or low pressure or pressurizer level, a dry steam generator, a seized main pump or lost cooling, and shows the reason in the status and as the AUTO SCRAM tile. It will not let you reset SCRAM while the cause is still there.
 19. Overdrive (two circuits only) makes the same rods give 30 % more heat: more steam and up to 330 kW instead of 250, but a smaller margin to the limits, more radiation and more decay heat after a stop. Do not use it on a light load. It switches off by itself on SCRAM.
 20. Xenon. After a SCRAM or a big power cut the core poisons itself: xenon builds up for about three minutes and fades over about twenty. While it is high the same rods give less power (the panel shows the rod travel lost, the XENON PIT tile lights). Under power xenon burns out, so raise the rods higher than you need, wait a minute and lower them again. At a steady full power it costs nothing; the rod automation compensates by itself until the rods run out.
@@ -76,7 +76,7 @@ Water comes back from the condenser along the cyan pipe inside the partition sou
 The water tank (glass) fills the south-west room from wall to wall; its intake and console are on the east side. A broken pane at the back is replaced through any whole pane. The hand valve of its line, just outside the tank room door, is closed at the start.
 The filters, one fuel crate and the repair crate stand along the south wall of the hall. The second fuel crate, the cleanup and rebuild crates and the waste containers are in the storeroom between the control room and the workshop: its door opens from the corridor.
 To test leaks, unwrench a water pipe with the wrench: the water runs out onto the floor as a puddle, and air does not get into the pipe.
-The table in the lock between the halls holds a gas analyzer and a Geiger counter: scan the steam pipes and watch the radiation near the core."}
+A rack in the engineering room holds gas analyzers and Geiger counters: scan the steam pipes and watch the radiation near the core."}
 
 /obj/item/paper/ns13/warning
 	name = "deck 3: warning"
@@ -96,7 +96,7 @@ Overfill the primary circuit with the makeup pump and the vessel bursts. If the 
 4. The generator follows the whole grid load: the boat, the batteries charging (up to 25 kW) and the test load bank, which you can step from 0 to 200 kW by touching it. The rods decide how much power the plant can make, about 2.4 kW per 1% of rods.
 5. The red relief valve dumps steam straight to the condenser above 40 bar. Touch it to lock it shut.
 6. The stop valve slams shut by itself at 11000 rpm. It can be reset only below 6000 rpm.
-7. The autolathe in the south-west corner makes turbine blades from steel (two stacks of steel lie on the table beside it, spare blades on the other table). The blade service procedure is described on the turbine panel."}
+7. The autolathe in the south-west corner makes turbine blades from steel (steel and spare blades are on the racks in the engineering room). The blade service procedure is described on the turbine panel."}
 
 /obj/item/paper/ns13/turbine_warning
 	name = "deck 3: turbine warning"
@@ -109,13 +109,13 @@ Dropping the load with the governor OFF can do exactly that. Lock the relief val
 	name = "deck 3: emergency power"
 	info = {"\[large\]\[b\]Emergency power\[/b\]\[/large\]
 \[hr\]
-1. Three PACMAN generators stand along the south wall. The first is loaded with 50 phoron sheets, two more stacks lie on this table.
+1. Three PACMAN generators stand along the south wall. The first is loaded with 50 phoron sheets, two more stacks are in the crate by the wall.
 2. Click a generator, set its output to 2 (40 kW) and switch it on. Above output 4 it overheats and above 5 it can explode.
 3. The generators feed the main cable run along the corridor and through it the APC of every room. The cables run under the floor plates, under the doors too.
 4. The reactor start-up chain needs about 28 kW: the main pump 8, the feedwater pump 5, the pressurizer heaters 12, the makeup pump 3. One generator at output 2 covers it, the lights and the rest of the boat need more.
 5. A sheet lasts about 96 s at output 1, half of that at output 2: the loaded stack runs about 40 minutes. Load more sheets in time.
 6. The turbine generator is on the same grid as the generators, the APCs and the battery arrays. Once it runs, it covers the boat and charges the batteries, so the emergency generators can be switched off.
-7. In the dark take a flashlight: two lie on a table here and two in the control room. Every compartment has its own light switch near the entrance.
+7. In the dark take a flashlight: two are in the crate here, two in the control room and two on a rack in the engineering room. Every compartment has its own light switch near the entrance.
 8. Emergency closets with breathing masks, oxygen and soft suits stand at both ends of the corridor. Radiation first-aid kits lie in the radiation protection room.
 9. Intercoms hang in the control room, the corridor, the reactor hall and the turbine hall. To be heard at the other posts, click one and switch its microphone on."}
 
@@ -142,7 +142,7 @@ The algae oxygen generators and the botanist's workplace come here. The trays st
 1. The tech spaces run between the compartments and the outer hull, all around deck 3. They give the boat its smooth shape. The power cables run through them.
 2. Five hatches lead in: the algae bay (north wall), the workshop (south wall), the shaft room (astern) and two from the bow compartment.
 3. Two bulkheads with pressure hatches cut the tech spaces into three parts. Keep the hatches shut.
-4. There are five ballast tanks: a pair amidships, a pair aft and a trim tank at the stern.
+4. There are two ballast tanks, amidships, one at each side. The stern is taken by the propeller shaft and its gearbox.
 5. The ballast pumps and valves are not fitted yet.
 6. Service rooms inside the tech spaces: the electrical room, the metalwork shop, the pump room, the janitor's closet, the smoking den, the air room and the spare parts store. The air ducts are not laid yet."}
 
@@ -150,7 +150,7 @@ The algae oxygen generators and the botanist's workplace come here. The trays st
 	name = "deck 3: bow compartment"
 	info = {"\[large\]\[b\]Bow compartment\[/b\]\[/large\]
 \[hr\]
-1. This is the last compartment forward, at the end of the corridor, which runs between the two battery compartments. The panorama looks out from the nose.
+1. This is the last compartment forward, at the end of the corridor, which runs between the two battery compartments. The panorama covers the whole nose. In the middle there is an opening to the deck below, with catwalks around it.
 2. The marked square in the floor is reserved for the main ladder between the decks. It is not built yet.
 3. Two hatches lead into the tech spaces, one on each side."}
 

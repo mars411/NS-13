@@ -99,6 +99,7 @@ var/global/list/nsr_fuel_types = list(
 	name = "fuel element crate"
 	desc = "A lead-lined crate of spare TVEL fuel elements and control rods for the reactor."
 	closet_appearance = /singleton/closet_appearance/crate/radiation
+	storage_capacity = 200 // ревизия 96: весь комплект помещается обратно (по умолчанию 40, лишнее вываливалось)
 
 /obj/structure/closet/crate/submarine_fuel/WillContain()
 	return list(

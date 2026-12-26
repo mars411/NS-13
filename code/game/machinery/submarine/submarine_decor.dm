@@ -1,0 +1,63 @@
+/*
+	NS-13: декорации корпуса (ревизия 96): табличка реактора, вал винта с редуктором в корме и проём на палубу ниже в носу.
+	Только вид и описания, расчётов нет. Спрайты-заглушки в icons/obj/submarine_decor.dmi.
+*/
+
+/obj/structure/sign/submarine_reactor
+	name = "\improper REACTOR sign"
+	desc = "A yellow plate with a radiation trefoil: the reactor compartment is beyond."
+	icon = 'icons/obj/submarine_decor.dmi'
+	icon_state = "reactor_sign"
+
+/obj/structure/sign/submarine_reactor/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Жёлтая табличка со знаком радиации: дальше реакторный отсек.")
+
+/obj/structure/submarine_shaft
+	name = "propeller shaft"
+	desc = "The main shaft. It will carry the turning force from the turbines to the propeller astern."
+	var/ru_text = "Главный вал. По нему вращение турбин пойдёт на винт в корме."
+	icon = 'icons/obj/submarine_decor.dmi'
+	icon_state = "shaft"
+	density = FALSE
+	anchored = TRUE
+	layer = BELOW_OBJ_LAYER
+
+/obj/structure/submarine_shaft/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, ru_text)
+
+/// Вал часть корпуса: взрыв его не уносит, пока у него нет своих поломок.
+/obj/structure/submarine_shaft/ex_act(severity)
+	return
+
+/obj/structure/submarine_shaft/bearing
+	name = "shaft bearing"
+	desc = "A heavy bearing block that holds the propeller shaft."
+	ru_text = "Тяжёлый подшипниковый узел, на котором лежит вал."
+	icon_state = "shaft_bearing"
+
+/obj/structure/submarine_shaft/gearbox
+	name = "reduction gearbox"
+	desc = "The reduction gearbox of the propeller shaft. It is not working yet."
+	ru_text = "Редуктор вала винта. Пока не работает: коробка передач будет вместе с движением лодки."
+	icon_state = "gearbox"
+
+/obj/structure/submarine_shaft/gears
+	name = "spare gears"
+	desc = "Spare gear wheels for the shaft gearbox."
+	ru_text = "Запасные шестерни редуктора."
+	icon_state = "gears"
+
+/// Проём на палубу ниже (пока палуба одна, это заглушка): пройти нельзя, ходят по мосткам вокруг.
+/turf/simulated/floor/ns13_void
+	name = "opening to the deck below"
+	desc = "A wide opening down to the lower deck. Walk on the catwalks around it."
+	icon = 'icons/obj/submarine_decor.dmi'
+	icon_state = "void"
+	initial_flooring = null
+	density = TRUE
+
+/turf/simulated/floor/ns13_void/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Широкий проём на палубу ниже. Ходить можно по мосткам вокруг.")
