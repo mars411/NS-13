@@ -123,7 +123,7 @@ Dropping the load with the governor OFF can do exactly that. Lock the relief val
 	name = "deck 3: battery bay"
 	info = {"\[large\]\[b\]Battery bay\[/b\]\[/large\]
 \[hr\]
-1. Two lead battery arrays stand in this bay, one at the north wall and one at the south wall. Each holds three cell banks of 2 kWh: together 12 kWh, full at the start, which is about 25 minutes of the start-up load.
+1. The battery bay is two compartments, one on each side of the corridor. A lead battery array stands in each, two in all. Each array holds three cell banks of 2 kWh: together 12 kWh, full at the start, which is about 25 minutes of the start-up load.
 2. The arrays sit on the main grid. They charge from whatever the generators make beyond the load (set to 12.5 kW each) and give current back, up to 45 kW each, when the generators cannot keep up. With the reactor down and the emergency generators off, they run dry.
 3. Click an array to open its window: it shows the charge, how many minutes it will last at the current output, and lets you set the charge and discharge rates or switch either off. Examine it for a quick charge reading.
 4. An array takes up to six cell banks: the crate here holds spare cells and a board to extend an array or to build another one.
@@ -139,17 +139,18 @@ The algae oxygen generators and the botanist's workplace come here. The trays st
 	name = "deck 3: tech spaces and ballast"
 	info = {"\[large\]\[b\]Tech spaces and ballast tanks\[/b\]\[/large\]
 \[hr\]
-1. The tech spaces run between the compartments and the outer hull, all around deck 3. They give the boat its smooth shape.
+1. The tech spaces run between the compartments and the outer hull, all around deck 3. They give the boat its smooth shape. The power cables run through them.
 2. Five hatches lead in: the algae bay (north wall), the workshop (south wall), the shaft room (astern) and two from the bow compartment.
 3. Two bulkheads with pressure hatches cut the tech spaces into three parts. Keep the hatches shut.
-4. There are seven ballast tanks: a pair forward, a pair amidships, a pair aft and a trim tank at the stern.
-5. The ballast pumps and valves are not fitted yet."}
+4. There are five ballast tanks: a pair amidships, a pair aft and a trim tank at the stern.
+5. The ballast pumps and valves are not fitted yet.
+6. Service rooms inside the tech spaces: the electrical room, the metalwork shop, the pump room, the janitor's closet, the smoking den, the air room and the spare parts store. The air ducts are not laid yet."}
 
 /obj/item/paper/ns13/bow
 	name = "deck 3: bow compartment"
 	info = {"\[large\]\[b\]Bow compartment\[/b\]\[/large\]
 \[hr\]
-1. This is the last compartment forward, behind the battery bay. The panorama looks out from the nose.
+1. This is the last compartment forward, at the end of the corridor, which runs between the two battery compartments. The panorama looks out from the nose.
 2. The marked square in the floor is reserved for the main ladder between the decks. It is not built yet.
 3. Two hatches lead into the tech spaces, one on each side."}
 
