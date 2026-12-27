@@ -928,7 +928,13 @@ GLOBAL_LIST_EMPTY(nsr_water_stub_icons)
 		toggle_drains(usr)
 		return 1
 	if(href_list["nsw_bilge"])
-		toggle_bilge_pump(usr)
+		toggle_bilge_pump(usr, GLOB.submarine_bilge)
+		return 1
+	if(href_list["nsw_bilge_fore"])
+		toggle_bilge_pump(usr, GLOB.submarine_bilge_fore)
+		return 1
+	if(href_list["nsw_pumps"])
+		toggle_drain_pumps(usr)
 		return 1
 
 /// Закрыть или открыть все сливы палубы разом (ревизия 85, кнопка в пульте воды): если хоть один открыт, закрывает все, иначе открывает все. Заваренные не трогает.
@@ -950,9 +956,42 @@ GLOBAL_LIST_EMPTY(nsr_water_stub_icons)
 	playsound(src, NS_SND_WRENCH, 40, TRUE)
 	to_chat(user, SPAN_NOTICE(nsr_tr("All deck drains are now [drain_any_open ? "closed" : "open"].", "Все сливы палубы теперь [drain_any_open ? "закрыты" : "открыты"].")))
 
-/// Включить или остановить откачку трюма за борт (ревизия 86). Включается только при закрытых сливах.
-/obj/machinery/computer/submarine_water_console/proc/toggle_bilge_pump(mob/user)
-	var/datum/submarine_bilge/pump_bilge = GLOB.submarine_bilge
+/// Включить все помпы отсеков разом или выключить, если все уже включены (ревизия 99).
+/obj/machinery/computer/submarine_water_console/proc/toggle_drain_pumps(mob/user)
+	var/any_off = FALSE
+	for(var/obj/machinery/submarine_drain_pump/P in GLOB.submarine_drain_pumps)
+		if(!P.on)
+			any_off = TRUE
+	for(var/obj/machinery/submarine_drain_pump/P in GLOB.submarine_drain_pumps)
+		P.set_on(any_off)
+	playsound(src, NS_SND_WRENCH, 40, TRUE)
+	to_chat(user, SPAN_NOTICE(nsr_tr("All compartment pumps are now [any_off ? "on" : "off"].", "Все помпы отсеков теперь [any_off ? "включены" : "выключены"].")))
+
+/// Карточка одного трюма для окна: ключи с приставкой prefix ("bilge" кормовой, "fore" носовой).
+/obj/machinery/computer/submarine_water_console/proc/add_bilge_ui(list/data, datum/submarine_bilge/ui_bilge, prefix)
+	var/ui_bilge_pct = ui_bilge.percent()
+	var/ui_bilge_open = ui_bilge.open_drains()
+	data["[prefix]Text"] = ui_bilge.is_full() ? nsr_tr("FULL, [ui_bilge_pct]%", "ПЕРЕПОЛНЕН, [ui_bilge_pct]%") : "[ui_bilge_pct]%"
+	data["[prefix]Class"] = (ui_bilge_pct >= 90) ? "bad" : ((ui_bilge_pct >= 60) ? "average" : "good")
+	data["[prefix]Pumping"] = ui_bilge.pumping
+	data["[prefix]CanPump"] = ui_bilge.pumping || (ui_bilge.level > 0 && !ui_bilge_open)
+	data["[prefix]Btn"] = ui_bilge.pumping ? nsr_tr("Stop pumping", "Остановить откачку") : nsr_tr("Pump overboard", "Откачать за борт")
+	if(ui_bilge.pumping)
+		var/ui_bilge_secs = ceil(ui_bilge.level / NSR_BILGE_PUMP_RATE)
+		data["[prefix]Note"] = nsr_tr("Pumping overboard, about [ui_bilge_secs] s left.", "Идёт откачка за борт, осталось около [ui_bilge_secs] с.")
+	else if(ui_bilge.is_full())
+		data["[prefix]Note"] = nsr_tr("The bilge takes no more water. Pump it out.", "Трюм больше не принимает воду. Откачайте его.")
+	else if(ui_bilge.level <= 0)
+		data["[prefix]Note"] = nsr_tr("The bilge is empty.", "Трюм пуст.")
+	else if(ui_bilge_open)
+		data["[prefix]Note"] = nsr_tr("Close all deck drains to pump out (open: [ui_bilge_open]).", "Чтобы откачать, закройте все сливы палубы (открыто: [ui_bilge_open]).")
+	else if(ui_bilge.halt_why == "POWER")
+		data["[prefix]Note"] = nsr_tr("Pumping stopped: the power failed. You can start it again.", "Откачка остановилась: пропало питание. Можно запустить снова.")
+	else
+		data["[prefix]Note"] = nsr_tr("Ready to pump out.", "Можно откачивать.")
+
+/// Включить или остановить откачку трюма за борт (ревизия 86). Кормовой откачивается только при закрытых сливах.
+/obj/machinery/computer/submarine_water_console/proc/toggle_bilge_pump(mob/user, datum/submarine_bilge/pump_bilge)
 	if(pump_bilge.pumping)
 		pump_bilge.stop_pump()
 		playsound(src, NS_SND_WRENCH, 40, TRUE)
@@ -992,7 +1031,9 @@ GLOBAL_LIST_EMPTY(nsr_water_stub_icons)
 		"fill" = nsr_tr("SECONDARY CIRCUIT VALVE", "КЛАПАН ВО ВТОРОЙ КОНТУР"),
 		"autoBtn" = nsr_tr("Automation", "Автоматика"),
 		"drains" = nsr_tr("Deck drains", "Сливы палубы"),
-		"bilge" = nsr_tr("Bilge", "Трюм"),
+		"bilge" = nsr_tr("Aft bilge", "Кормовой трюм"),
+		"bilgeFore" = nsr_tr("Forward bilge", "Носовой трюм"),
+		"pumps" = nsr_tr("Compartment pumps", "Помпы отсеков"),
 		"autoHint" = nsr_tr("Opens below [NSR_AUTOFILL_OPEN]% of feed water, closes from [NSR_AUTOFILL_CLOSE]%.", "Открывается ниже [NSR_AUTOFILL_OPEN]% питательной воды, закрывается с [NSR_AUTOFILL_CLOSE]%."),
 		"units" = nsr_tr("units", "ед."),
 		"of" = nsr_tr("of", "из"),
@@ -1090,27 +1131,26 @@ GLOBAL_LIST_EMPTY(nsr_water_stub_icons)
 		data["drainsClass"] = drain_closed ? "average" : "good"
 		data["drainsAllClosed"] = drain_closed >= drain_total
 		data["drainsBtn"] = (drain_closed >= drain_total) ? nsr_tr("Open all deck drains", "Открыть все сливы палубы") : nsr_tr("Close all deck drains", "Закрыть все сливы палубы")
-		var/datum/submarine_bilge/ui_bilge = GLOB.submarine_bilge
-		var/ui_bilge_pct = ui_bilge.percent()
-		var/ui_bilge_open = ui_bilge.open_drains()
-		data["bilgeText"] = ui_bilge.is_full() ? nsr_tr("FULL, [ui_bilge_pct]%", "ПЕРЕПОЛНЕН, [ui_bilge_pct]%") : "[ui_bilge_pct]%"
-		data["bilgeClass"] = (ui_bilge_pct >= 90) ? "bad" : ((ui_bilge_pct >= 60) ? "average" : "good")
-		data["bilgePumping"] = ui_bilge.pumping
-		data["bilgeCanPump"] = ui_bilge.pumping || (ui_bilge.level > 0 && !ui_bilge_open)
-		data["bilgeBtn"] = ui_bilge.pumping ? nsr_tr("Stop pumping", "Остановить откачку") : nsr_tr("Pump the bilge overboard", "Откачать трюм за борт")
-		if(ui_bilge.pumping)
-			var/ui_bilge_secs = ceil(ui_bilge.level / NSR_BILGE_PUMP_RATE)
-			data["bilgeNote"] = nsr_tr("Pumping overboard, about [ui_bilge_secs] s left.", "Идёт откачка за борт, осталось около [ui_bilge_secs] с.")
-		else if(ui_bilge.is_full())
-			data["bilgeNote"] = nsr_tr("The drains take no water. Close them and pump the bilge out.", "Сливы не принимают воду. Закройте их и откачайте трюм.")
-		else if(ui_bilge.level <= 0)
-			data["bilgeNote"] = nsr_tr("The bilge is empty.", "Трюм пуст.")
-		else if(ui_bilge_open)
-			data["bilgeNote"] = nsr_tr("Close all deck drains to pump out (open: [ui_bilge_open]).", "Чтобы откачать, закройте все сливы палубы (открыто: [ui_bilge_open]).")
-		else if(ui_bilge.halt_why == "POWER")
-			data["bilgeNote"] = nsr_tr("Pumping stopped: the power failed. You can start it again.", "Откачка остановилась: пропало питание. Можно запустить снова.")
-		else
-			data["bilgeNote"] = nsr_tr("The drains are closed: ready to pump out.", "Сливы закрыты: можно откачивать.")
+	var/pumps_total = 0
+	var/pumps_on = 0
+	var/pumps_running = 0
+	for(var/obj/machinery/submarine_drain_pump/P in GLOB.submarine_drain_pumps)
+		pumps_total++
+		if(P.on)
+			pumps_on++
+		if(P.status == "PUMPING")
+			pumps_running++
+	data["hasBilges"] = drain_total > 0 || pumps_total > 0
+	if(data["hasBilges"])
+		add_bilge_ui(data, GLOB.submarine_bilge, "bilge")
+	data["hasPumps"] = pumps_total > 0
+	if(pumps_total)
+		add_bilge_ui(data, GLOB.submarine_bilge_fore, "fore")
+		data["pumpsText"] = nsr_tr("[pumps_on] of [pumps_total] ON", "ВКЛЮЧЕНО [pumps_on] из [pumps_total]")
+		data["pumpsClass"] = pumps_on ? "good" : "average"
+		data["pumpsNote"] = nsr_tr("Pumping now: [pumps_running].", "Сейчас качают: [pumps_running].")
+		data["pumpsAllOn"] = pumps_on >= pumps_total
+		data["pumpsBtn"] = (pumps_on >= pumps_total) ? nsr_tr("Switch all pumps off", "Выключить все помпы") : nsr_tr("Switch all pumps on", "Включить все помпы")
 	data["hasMakeup"] = !!mk
 	if(mk)
 		var/mst = mk.get_state_text()
@@ -1209,9 +1249,16 @@ GLOBAL_LIST_EMPTY(submarine_drains)
 /// Один на лодку. Всё, что принимают сливы палубы, копится здесь (единицы глубины воды Bay). Ёмкость NSR_BILGE_CAPACITY, полный трюм перекрывает все сливы: вода остаётся на палубе.
 /// Откачка за борт идёт со скоростью NSR_BILGE_PUMP_RATE и возможна только пока все сливы закрыты или заварены: воду гонят за борт по той же линии.
 /// Состояние хранится в этом объекте, а не в машинах: взрыв и пересборка его не затрагивают.
+/// С ревизии 99 трюмов два: этот кормовой (сливы палубы, продувка, помпы корма) и носовой (помпы носа), у каждого NSR_BILGE_CAPACITY.
 GLOBAL_TYPED_NEW(submarine_bilge, /datum/submarine_bilge)
+GLOBAL_TYPED_NEW(submarine_bilge_fore, /datum/submarine_bilge/fore)
+
+/datum/submarine_bilge/fore
+	has_drains = FALSE
 
 /datum/submarine_bilge
+	/// Идут ли в этот трюм сливы палубы: открытый слив запрещает откачку за борт.
+	var/has_drains = TRUE
 	/// Сколько воды сейчас в трюме, единиц глубины Bay.
 	var/level = 0
 	/// TRUE, пока идёт откачка за борт.
@@ -1243,6 +1290,8 @@ GLOBAL_TYPED_NEW(submarine_bilge, /datum/submarine_bilge)
 /// Сколько сливов палубы открыто (не закрыты и не заварены): пока они есть, откачивать за борт нельзя.
 /datum/submarine_bilge/proc/open_drains()
 	var/bilge_open = 0
+	if(!has_drains)
+		return bilge_open
 	for(var/obj/structure/hygiene/drain/bath/submarine/bilge_drain in GLOB.submarine_drains)
 		if(!QDELETED(bilge_drain) && !bilge_drain.closed && !bilge_drain.welded)
 			bilge_open++

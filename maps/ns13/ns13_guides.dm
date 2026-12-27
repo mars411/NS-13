@@ -143,7 +143,9 @@ The algae oxygen generators and the botanist's workplace come here. The trays st
 3. Two bulkheads with pressure hatches cut the tech spaces into three parts. Keep the hatches shut.
 4. There are two ballast tanks, amidships, one at each side. The stern is taken by the propeller shaft and its gearbox.
 5. The ballast pumps and valves are not fitted yet.
-6. Service rooms inside the tech spaces: the electrical room, the metalwork shop, the pump room, the janitor's closet, the smoking den, the air room and the spare parts store. The air ducts are not laid yet."}
+6. Service rooms inside the tech spaces: the electrical room, the metalwork shop, the pump room, the janitor's closet, the smoking den, the air room and the spare parts store. The air ducts are not laid yet.
+7. Flooding. Every compartment has a drain pump on the deck: click it to switch it on, or switch them all from the water console in the control room. A pump takes water off the floor of its own compartment into a bilge. There are two bilges: the aft one (reactor, turbine and shaft, also the deck drains) and the forward one (everything towards the bow).
+8. A full bilge stops its pumps. Pump it overboard from the water console; the aft bilge only goes overboard with all deck drains closed. Pumps and overboard pumping need power."}
 
 /obj/item/paper/ns13/bow
 	name = "deck 3: bow compartment"
