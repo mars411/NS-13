@@ -903,6 +903,7 @@
 #include "code\game\machinery\submarine\submarine_rebuild.dm"
 #include "code\game\machinery\submarine\submarine_beacon.dm"
 #include "code\game\machinery\submarine\submarine_fuel.dm"
+#include "code\game\machinery\submarine\submarine_furniture.dm"
 #include "code\game\machinery\submarine\submarine_enrichment.dm"
 #include "code\game\machinery\submarine\submarine_hatch.dm"
 #include "code\game\machinery\submarine\submarine_reactor.dm"

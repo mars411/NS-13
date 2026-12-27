@@ -936,6 +936,9 @@ GLOBAL_LIST_EMPTY(nsr_water_stub_icons)
 	if(href_list["nsw_pumps"])
 		toggle_drain_pumps(usr)
 		return 1
+	if(href_list["nsw_drain_auto"])
+		toggle_drain_auto(usr)
+		return 1
 
 /// Закрыть или открыть все сливы палубы разом (ревизия 85, кнопка в пульте воды): если хоть один открыт, закрывает все, иначе открывает все. Заваренные не трогает.
 /obj/machinery/computer/submarine_water_console/proc/toggle_drains(mob/user)
@@ -964,8 +967,23 @@ GLOBAL_LIST_EMPTY(nsr_water_stub_icons)
 			any_off = TRUE
 	for(var/obj/machinery/submarine_drain_pump/P in GLOB.submarine_drain_pumps)
 		P.set_on(any_off)
+		P.manual = GLOB.submarine_drain_auto.enabled
 	playsound(src, NS_SND_WRENCH, 40, TRUE)
 	to_chat(user, SPAN_NOTICE(nsr_tr("All compartment pumps are now [any_off ? "on" : "off"].", "Все помпы отсеков теперь [any_off ? "включены" : "выключены"].")))
+
+/// Автоматика откачки (ревизия 100).
+/obj/machinery/computer/submarine_water_console/proc/toggle_drain_auto(mob/user)
+	var/datum/submarine_drain_auto/drain_auto = GLOB.submarine_drain_auto
+	if(drain_auto.enabled)
+		drain_auto.disable()
+		to_chat(user, SPAN_NOTICE(nsr_tr("Drain automation is off.", "Автоматика откачки выключена.")))
+	else
+		if(!nsr_desk_powered(src))
+			nsr_deny(user, nsr_tr("The automation has no power.", "У автоматики нет питания."))
+			return
+		drain_auto.enable(src)
+		to_chat(user, SPAN_NOTICE(nsr_tr("Drain automation is on.", "Автоматика откачки включена.")))
+	playsound(src, NS_SND_WRENCH, 40, TRUE)
 
 /// Карточка одного трюма для окна: ключи с приставкой prefix ("bilge" кормовой, "fore" носовой).
 /obj/machinery/computer/submarine_water_console/proc/add_bilge_ui(list/data, datum/submarine_bilge/ui_bilge, prefix)
@@ -994,6 +1012,7 @@ GLOBAL_LIST_EMPTY(nsr_water_stub_icons)
 /obj/machinery/computer/submarine_water_console/proc/toggle_bilge_pump(mob/user, datum/submarine_bilge/pump_bilge)
 	if(pump_bilge.pumping)
 		pump_bilge.stop_pump()
+		GLOB.submarine_drain_auto.hold(pump_bilge)
 		playsound(src, NS_SND_WRENCH, 40, TRUE)
 		to_chat(user, SPAN_NOTICE(nsr_tr("Bilge pumping stopped.", "Откачка трюма остановлена.")))
 		return
@@ -1034,6 +1053,8 @@ GLOBAL_LIST_EMPTY(nsr_water_stub_icons)
 		"bilge" = nsr_tr("Aft bilge", "Кормовой трюм"),
 		"bilgeFore" = nsr_tr("Forward bilge", "Носовой трюм"),
 		"pumps" = nsr_tr("Compartment pumps", "Помпы отсеков"),
+		"drainAuto" = nsr_tr("Drain automation", "Автоматика откачки"),
+		"drainAutoHint" = nsr_tr("Arms all pumps and pumps a bilge overboard from [NSR_BILGE_AUTO_START]% until empty, closing the deck drains for that time. A pump clicked by hand is left alone.", "Взводит все помпы и с [NSR_BILGE_AUTO_START]% сама откачивает трюм за борт до пустого, закрывая на это время сливы. Помпу, нажатую рукой, не трогает."),
 		"autoHint" = nsr_tr("Opens below [NSR_AUTOFILL_OPEN]% of feed water, closes from [NSR_AUTOFILL_CLOSE]%.", "Открывается ниже [NSR_AUTOFILL_OPEN]% питательной воды, закрывается с [NSR_AUTOFILL_CLOSE]%."),
 		"units" = nsr_tr("units", "ед."),
 		"of" = nsr_tr("of", "из"),
@@ -1151,6 +1172,18 @@ GLOBAL_LIST_EMPTY(nsr_water_stub_icons)
 		data["pumpsNote"] = nsr_tr("Pumping now: [pumps_running].", "Сейчас качают: [pumps_running].")
 		data["pumpsAllOn"] = pumps_on >= pumps_total
 		data["pumpsBtn"] = (pumps_on >= pumps_total) ? nsr_tr("Switch all pumps off", "Выключить все помпы") : nsr_tr("Switch all pumps on", "Включить все помпы")
+		var/datum/submarine_drain_auto/drain_auto = GLOB.submarine_drain_auto
+		data["drainAuto"] = drain_auto.enabled
+		if(!drain_auto.enabled)
+			data["drainAutoText"] = nsr_tr("OFF, by hand", "ВЫКЛЮЧЕНА, вручную")
+			data["drainAutoClass"] = "average"
+		else if(drain_auto.online())
+			data["drainAutoText"] = nsr_tr("ON", "ВКЛЮЧЕНА")
+			data["drainAutoClass"] = "good"
+		else
+			data["drainAutoText"] = nsr_tr("ON, NO POWER", "ВКЛЮЧЕНА, НЕТ ПИТАНИЯ")
+			data["drainAutoClass"] = "bad"
+		data["drainAutoBtn"] = drain_auto.enabled ? nsr_tr("Switch automation off", "Выключить автоматику") : nsr_tr("Switch automation on", "Включить автоматику")
 	data["hasMakeup"] = !!mk
 	if(mk)
 		var/mst = mk.get_state_text()

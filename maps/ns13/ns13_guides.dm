@@ -145,7 +145,8 @@ The algae oxygen generators and the botanist's workplace come here. The trays st
 5. The ballast pumps and valves are not fitted yet.
 6. Service rooms inside the tech spaces: the electrical room, the metalwork shop, the pump room, the janitor's closet, the smoking den, the air room and the spare parts store. The air ducts are not laid yet.
 7. Flooding. Every compartment has a drain pump on the deck: click it to switch it on, or switch them all from the water console in the control room. A pump takes water off the floor of its own compartment into a bilge. There are two bilges: the aft one (reactor, turbine and shaft, also the deck drains) and the forward one (everything towards the bow).
-8. A full bilge stops its pumps. Pump it overboard from the water console; the aft bilge only goes overboard with all deck drains closed. Pumps and overboard pumping need power."}
+8. A full bilge stops its pumps. Pump it overboard from the water console; the aft bilge only goes overboard with all deck drains closed. Pumps and overboard pumping need power.
+9. Drain automation is switched on at the water console, it is off at round start. It arms all the pumps and pumps a half-full bilge overboard on its own, closing the deck drains for that time and then opening them again. A pump you click by hand is left alone."}
 
 /obj/item/paper/ns13/bow
 	name = "deck 3: bow compartment"

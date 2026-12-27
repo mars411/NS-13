@@ -6,6 +6,9 @@
 	  шланг не проходит сквозь стены и не выходит за отсек) и гонит её в трюм. Ток берёт из щитка отсека и только пока качает.
 	- Трюмов два: кормовой (GLOB.submarine_bilge: в него же идут сливы палубы и продувка парогенераторов) и носовой (GLOB.submarine_bilge_fore).
 	  Какой трюм у помпы, задаёт переменная fore на карте. Оба откачиваются за борт из пульта воды.
+	- Автоматика откачки (ревизия 100, просьба автора 27.12) включается в пульте воды, на старте выключена: взводит все помпы и сама откачивает
+	  трюмы за борт. Нажали на помпу рукой, она снята с автоматики до следующего переключения. Сейчас «мозг» автоматики это пульт воды;
+	  по замыслу автора всю автоматику потом будет вести сервер автоматизации: подменить нужно только /datum/submarine_drain_auto/proc/online().
 	- Полный трюм останавливает помпу: вода остаётся в отсеке.
 	Числа [TBD]: _submarine_defines.dm.
 */
@@ -32,6 +35,8 @@ GLOBAL_LIST_EMPTY(submarine_drain_pumps)
 	/// "OFF", "IDLE" (включена, воды нет), "PUMPING", "NO POWER", "BILGE FULL".
 	var/status = "OFF"
 	var/next_gurgle = 0
+	/// TRUE: помпу при включённой автоматике переключили рукой, автоматика её не трогает.
+	var/manual = FALSE
 
 /obj/machinery/submarine_drain_pump/Initialize()
 	. = ..()
@@ -76,6 +81,7 @@ GLOBAL_LIST_EMPTY(submarine_drain_pumps)
 
 /obj/machinery/submarine_drain_pump/physical_attack_hand(mob/user)
 	set_on(!on)
+	manual = GLOB.submarine_drain_auto.enabled
 	playsound(src, NS_SND_WRENCH, 40, TRUE)
 	to_chat(user, SPAN_NOTICE(nsr_trf(user, "You switch [src] [on ? "on" : "off"].", "Вы [on ? "включаете" : "выключаете"] помпу.")))
 	return TRUE
@@ -86,6 +92,8 @@ GLOBAL_LIST_EMPTY(submarine_drain_pumps)
 	if(distance > 3)
 		return
 	nsr_lang_for(user)
+	if(manual)
+		to_chat(user, nsr_tr("Taken off automation by hand.", "Снята с автоматики рукой."))
 	var/datum/submarine_bilge/B = get_bilge()
 	var/bilge_name = fore ? nsr_tr("forward bilge", "носовой трюм") : nsr_tr("aft bilge", "кормовой трюм")
 	var/state_text = nsr_tr("switched off", "выключена")
@@ -159,3 +167,92 @@ GLOBAL_LIST_EMPTY(submarine_drain_pumps)
 	if(world.time > next_gurgle)
 		next_gurgle = world.time + 80
 		playsound(src, pick(SSfluids.gurgles), 40, TRUE)
+
+// ----------------------------------------------------------------------------
+// АВТОМАТИКА ОТКАЧКИ (ревизия 100)
+// ----------------------------------------------------------------------------
+
+GLOBAL_TYPED_NEW(submarine_drain_auto, /datum/submarine_drain_auto)
+
+/datum/submarine_drain_auto
+	var/enabled = FALSE
+	/// Кто ведёт автоматику (слабая ссылка). Сейчас пульт воды, позже сервер автоматизации.
+	var/weakref/server
+	/// Трюмы, которые автоматика сейчас осушает: трюм = TRUE.
+	var/list/draining = list()
+	/// Трюм = время, до которого его не трогаем.
+	var/list/retry_after = list()
+	/// Сливы, которые закрыла сама автоматика (их она и открывает обратно).
+	var/list/closed_drains = list()
+
+/// Работает ли «мозг» автоматики. Когда появится сервер автоматизации, менять только это.
+/datum/submarine_drain_auto/proc/online()
+	var/obj/machinery/brain
+	if(server)
+		brain = server.resolve()
+	return !QDELETED(brain) && nsr_desk_powered(brain)
+
+/datum/submarine_drain_auto/proc/enable(obj/machinery/computer/submarine_water_console/console)
+	enabled = TRUE
+	server = weakref(console)
+	retry_after.Cut()
+	for(var/obj/machinery/submarine_drain_pump/P in GLOB.submarine_drain_pumps)
+		P.manual = FALSE
+	START_PROCESSING(SSprocessing, src)
+
+/datum/submarine_drain_auto/proc/disable()
+	enabled = FALSE
+	for(var/datum/submarine_bilge/B in draining.Copy())
+		B.stop_pump()
+		release(B)
+	for(var/obj/machinery/submarine_drain_pump/P in GLOB.submarine_drain_pumps)
+		if(!P.manual)
+			P.set_on(FALSE)
+		P.manual = FALSE
+
+/// Закончить осушение трюма: вернуть сливы, которые закрыла автоматика.
+/datum/submarine_drain_auto/proc/release(datum/submarine_bilge/B)
+	draining -= B
+	if(!B.has_drains)
+		return
+	for(var/obj/structure/hygiene/drain/bath/submarine/D in closed_drains)
+		if(!QDELETED(D))
+			D.set_closed(FALSE)
+	closed_drains.Cut()
+
+/// Человек вмешался (остановил откачку или открыл слив): отступаем и какое-то время не трогаем.
+/datum/submarine_drain_auto/proc/hold(datum/submarine_bilge/B)
+	release(B)
+	retry_after[B] = world.time + NSR_BILGE_AUTO_RETRY
+
+/datum/submarine_drain_auto/proc/run_bilge(datum/submarine_bilge/B)
+	if(B.pumping)
+		return
+	if(draining[B] && B.halt_why == "OPENED")
+		hold(B)
+		return
+	if(B.level <= 0)
+		if(draining[B])
+			release(B)
+		return
+	if(!draining[B] && B.percent() < NSR_BILGE_AUTO_START)
+		return
+	if(world.time < retry_after[B])
+		return
+	draining[B] = TRUE
+	if(B.has_drains)
+		for(var/obj/structure/hygiene/drain/bath/submarine/D in GLOB.submarine_drains)
+			if(!QDELETED(D) && D.set_closed(TRUE))
+				closed_drains |= D
+	B.start_pump(server.resolve())
+
+/datum/submarine_drain_auto/Process(wait)
+	if(!enabled)
+		return PROCESS_KILL
+	if(!online())
+		return
+	for(var/obj/machinery/submarine_drain_pump/P in GLOB.submarine_drain_pumps)
+		if(!P.manual && !P.on)
+			P.set_on(TRUE)
+	run_bilge(GLOB.submarine_bilge)
+	run_bilge(GLOB.submarine_bilge_fore)

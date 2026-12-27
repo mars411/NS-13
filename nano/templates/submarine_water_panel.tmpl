@@ -104,6 +104,12 @@
 	{{/if}}
 	{{if data.hasPumps}}
 	<div class="nsrCard nsrCardT">
+		<div class="nsrCap">{{:data.tr.drainAuto}}</div>
+		<div class="nsrVal nsrV_{{:data.drainAutoClass}}" style="font-size: 15px;">{{:data.drainAutoText}}</div>
+		<div class="nsrSub">{{:helper.link(data.drainAutoBtn, null, {'nsw_drain_auto' : 1}, null, data.drainAuto ? 'selected' : null)}}</div>
+		<div class="nsrSub">{{:data.tr.drainAutoHint}}</div>
+	</div>
+	<div class="nsrCard nsrCardT">
 		<div class="nsrCap">{{:data.tr.bilgeFore}}</div>
 		<div class="nsrVal nsrV_{{:data.foreClass}}" style="font-size: 15px;">{{:data.foreText}}</div>
 		<div class="nsrSub">{{:data.foreNote}}</div>
