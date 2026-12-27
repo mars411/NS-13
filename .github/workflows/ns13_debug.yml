@@ -1,0 +1,37 @@
+name: NS13 debug run
+
+env:
+  BYOND_SOURCE: "https://indm.dev/byond"
+  BYOND_MAJOR: "516"
+  BYOND_MINOR: "1679"
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [ "debug-ns13" ]
+
+jobs:
+  run:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y libcurl4:i386 file unzip
+          chmod +x test/install-byond.sh
+          test/install-byond.sh
+      - name: Build and run
+        run: |
+          cp config/example/* config/
+          source ~/BYOND-${BYOND_MAJOR}.${BYOND_MINOR}/byond/bin/byondsetup
+          scripts/dm.sh -DUNIT_TEST -Mns13 baystation12.dme 2>&1 | tail -20
+          timeout 1200 DreamDaemon baystation12.dmb -invisible -trusted -core > log.txt 2>&1 || true
+      - name: Show
+        if: always()
+        run: |
+          grep -n -A3 "NS13DBG\|runtime error\|Runtime in\|Unit Tests\|Caught" log.txt | head -500
