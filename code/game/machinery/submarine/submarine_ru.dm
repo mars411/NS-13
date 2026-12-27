@@ -153,7 +153,9 @@ var/global/list/nsr_ru_table = list(
 	"boron steel" = "борная сталь",
 	"hafnium" = "гафний",
 	"cadmium" = "кадмий",
-	"unknown fuel" = "неизвестное топливо"
+	"unknown fuel" = "неизвестное топливо",
+	// Датчики электросети
+	"Deck 3 Main Grid" = "Главная сеть 3-й палубы"
 )
 
 /// Выбрать язык по игроку и сделать его текущим. Вызывать в начале каждой точки входа.
@@ -173,6 +175,7 @@ var/global/list/nsr_ru_table = list(
 		return
 	nsr_lang_pref[user.ckey] = (nsr_lang_for(user) == "en") ? "ru" : "en"
 	nsr_lang_for(user)
+	nsr_world_text_apply(user)
 
 /proc/nsr_is_ru()
 	return nsr_lang_cur != "en"

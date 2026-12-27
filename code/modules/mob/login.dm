@@ -94,6 +94,7 @@
 	AddDefaultRenderers()
 
 	refresh_client_images()
+	nsr_world_text_apply(src) // NS-13: надписи на карте на языке игрока
 	reload_fullscreen() // Reload any fullscreen overlays this mob has.
 	add_click_catcher()
 	update_action_buttons()

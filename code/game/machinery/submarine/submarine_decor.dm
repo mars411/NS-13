@@ -9,6 +9,14 @@
 	icon = 'icons/obj/submarine_decor.dmi'
 	icon_state = "reactor_sign"
 
+/obj/structure/sign/submarine_reactor/Initialize(mapload)
+	. = ..()
+	nsr_world_text_add(src)
+
+/obj/structure/sign/submarine_reactor/Destroy()
+	nsr_world_text_remove(src)
+	return ..()
+
 /obj/structure/sign/submarine_reactor/examine(mob/user, distance)
 	. = ..()
 	nsr_examine_ru(user, "Жёлтая табличка со знаком радиации: дальше реакторный отсек.")

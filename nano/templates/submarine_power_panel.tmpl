@@ -1,0 +1,78 @@
+<style>
+	h3 { margin: 14px 0 6px 0; padding: 0 0 3px 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #cfe3ff; border-bottom: 1px solid #40628a; }
+	.nsrHead { clear: both; margin: 0 0 8px 0; padding: 8px 10px; background: #1c2733; border: 1px solid #40628a; border-left: 4px solid #40628a; overflow: hidden; }
+	.nsrHeadTop { float: left; line-height: 28px; }
+	.nsrName { font-size: 14px; font-weight: bold; color: #cfe3ff; letter-spacing: 1px; margin-right: 12px; }
+	.nsrBadge { display: inline-block; padding: 0 12px; line-height: 24px; font-size: 12px; font-weight: bold; border: 1px solid #666666; }
+	.nsrB_good { background: #1d3b1d; color: #8fe08f; border-color: #4f7529; }
+	.nsrB_average { background: #3d2f10; color: #ffcc66; border-color: #cd8500; }
+	.nsrB_bad { background: #3d1515; color: #ff8080; border-color: #ee0000; }
+	.nsrHeadBtn { float: right; line-height: 28px; }
+	.nsrGrid { clear: both; overflow: hidden; padding: 2px 0; }
+	.nsrCard { float: left; width: 32%; margin: 0 1% 8px 0; padding: 6px 8px 8px 8px; box-sizing: border-box; background: #1e1e1e; border: 1px solid #2f4a68; height: 62px; overflow: hidden; }
+	.nsrCap { font-size: 10px; letter-spacing: 1px; color: #8ba5c4; line-height: 14px; height: 14px; overflow: hidden; }
+	.nsrVal { font-size: 20px; font-weight: bold; line-height: 30px; height: 30px; overflow: hidden; }
+	.nsrV_good { color: #7ee787; }
+	.nsrV_average { color: #ffd479; }
+	.nsrV_bad { color: #ff8080; }
+	.nsrV_info { color: #9fd8ff; }
+	.nsrTable { clear: both; width: 100%; border-collapse: collapse; }
+	.nsrTable th { text-align: left; font-size: 10px; letter-spacing: 1px; color: #8ba5c4; border-bottom: 1px solid #40628a; padding: 2px 4px; }
+	.nsrTable td { padding: 3px 4px; border-bottom: 1px solid #26333f; font-size: 11px; }
+</style>
+<div class="nsrHead">
+	<div class="nsrHeadTop">
+		<span class="nsrName">{{:data.tr.title}}</span>
+		<span class="nsrBadge nsrB_{{:data.stateClass}}">{{:data.stateText}}</span>
+	</div>
+	<div class="nsrHeadBtn">
+		{{:helper.link(data.tr.refresh, 'refresh', {'nsp_refresh' : 1})}}
+		{{:helper.link(data.tr.lang, 'globe', {'nsp_lang' : 1})}}
+	</div>
+</div>
+{{for data.grids :grid:gridIndex}}
+	<h3>{{:grid.name}}</h3>
+	{{if grid.error}}
+		<div class="nsrV_bad">{{:grid.error}}</div>
+	{{else}}
+		<div class="nsrGrid">
+			<div class="nsrCard">
+				<div class="nsrCap">{{:data.tr.avail}}</div>
+				<div class="nsrVal nsrV_info">{{:grid.avail}}</div>
+			</div>
+			<div class="nsrCard">
+				<div class="nsrCap">{{:data.tr.used}}</div>
+				<div class="nsrVal nsrV_info">{{:grid.used}}</div>
+			</div>
+			<div class="nsrCard">
+				<div class="nsrCap">{{:data.tr.percent}}</div>
+				<div class="nsrVal nsrV_{{:grid.percentClass}}">{{:grid.percentText}}</div>
+			</div>
+			<div class="nsrCard">
+				<div class="nsrCap">{{:data.tr.usedApc}}</div>
+				<div class="nsrVal nsrV_info">{{:grid.usedApc}}</div>
+			</div>
+			<div class="nsrCard">
+				<div class="nsrCap">{{:data.tr.usedOther}}</div>
+				<div class="nsrVal nsrV_info">{{:grid.usedOther}}</div>
+			</div>
+		</div>
+		<table class="nsrTable">
+			<tr><th>{{:data.tr.room}}</th><th>{{:data.tr.equipment}}</th><th>{{:data.tr.lighting}}</th><th>{{:data.tr.environment}}</th><th>{{:data.tr.cell}}</th><th>{{:data.tr.load}}</th></tr>
+			{{for grid.apcs :apc:apcIndex}}
+				<tr>
+					<td>{{:apc.name}}</td>
+					<td class="nsrV_{{:apc.eqClass}}">{{:apc.eq}}</td>
+					<td class="nsrV_{{:apc.liClass}}">{{:apc.li}}</td>
+					<td class="nsrV_{{:apc.enClass}}">{{:apc.en}}</td>
+					<td class="nsrV_{{:apc.cellClass}}">{{:apc.cell}}</td>
+					<td>{{:apc.load}}</td>
+				</tr>
+			{{empty}}
+				<tr><td colspan="6">{{:data.tr.noApcs}}</td></tr>
+			{{/for}}
+		</table>
+	{{/if}}
+{{empty}}
+	<div class="nsrV_bad">{{:data.tr.noSensors}}</div>
+{{/for}}

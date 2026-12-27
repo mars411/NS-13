@@ -9,8 +9,7 @@
 	name = "deck 3 notes"
 	language = LANGUAGE_HUMAN_EURO
 
-/obj/item/paper/ns13/show_content(mob/user, force, editable)
-	return ..(user, TRUE, FALSE)
+// show_content (читается всеми, на языке игрока) и русские тексты: ns13_guides_ru.dm.
 
 /obj/item/paper/ns13/control_room
 	name = "deck 3: start-up"
