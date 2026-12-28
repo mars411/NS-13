@@ -34,4 +34,4 @@ jobs:
       - name: Show
         if: always()
         run: |
-          grep -n -A3 "NS13DBG\|runtime error\|Runtime in\|Unit Tests\|Caught" log.txt | head -500
+          grep -a -n -i -A12 "NS13DBG\|runtime\|FAILURE\|FAIL \*\*\*\|Unit Tests \|Caught" log.txt | head -900
