@@ -4,6 +4,10 @@
 	загруженной с диска, список оставался пустым. Здесь список обновляется после инициализации и при каждом открытии окна.
 */
 
+/// Без этого у подтипа нет своей платы: игра не клала внутрь ни экран, ни блок питания, и консоль не включалась (ревизия 101).
+/obj/machinery/computer/power_monitor/ns13
+	base_type = /obj/machinery/computer/power_monitor
+
 /obj/machinery/computer/power_monitor/ns13/Initialize(mapload)
 	. = ..()
 	return INITIALIZE_HINT_LATELOAD
@@ -212,24 +216,3 @@ GLOBAL_LIST_EMPTY(nsr_world_text)
 	. = ..()
 	if(nsr_ru_note)
 		nsr_examine_ru(user, "[capitalize(nsr_ru_note)].")
-
-/// Трафарет на полу перед дверью или под шкафчиком (ревизия 97). Клики проходят насквозь. Сдвиг по ширине задаётся на карте (pixel_w).
-/obj/structure/ns13_label
-	name = "floor stencil"
-	icon = 'icons/obj/submarine_labels.dmi'
-	anchored = TRUE
-	density = FALSE
-	mouse_opacity = 0
-	layer = BELOW_OBJ_LAYER
-	pixel_w = -16
-
-/obj/structure/ns13_label/Initialize(mapload)
-	. = ..()
-	nsr_world_text_add(src)
-
-/obj/structure/ns13_label/Destroy()
-	nsr_world_text_remove(src)
-	return ..()
-
-/obj/structure/ns13_label/ex_act(severity)
-	return

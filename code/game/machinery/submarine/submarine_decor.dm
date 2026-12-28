@@ -51,11 +51,18 @@
 	ru_text = "Редуктор вала винта. Пока не работает: коробка передач будет вместе с движением лодки."
 	icon_state = "gearbox"
 
-/obj/structure/submarine_shaft/gears
+/// Запасная шестерня редуктора вала: обычный предмет, его можно взять (ревизия 101).
+/obj/item/ns13_gear
 	name = "spare gears"
 	desc = "Spare gear wheels for the shaft gearbox."
-	ru_text = "Запасные шестерни редуктора."
+	icon = 'icons/obj/submarine_decor.dmi'
 	icon_state = "gears"
+	w_class = ITEM_SIZE_LARGE
+
+/obj/item/ns13_gear/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Запасные шестерни редуктора.")
+
 
 /// Проём на палубу ниже (пока палуба одна, это заглушка): пройти нельзя, ходят по мосткам вокруг.
 /turf/simulated/floor/ns13_void

@@ -1,165 +1,175 @@
 /*
-	NS-13: мебель для носа и отсеков (ревизия 100, просьба автора 27.12: диваны, накрытые столы, ресепшен, свет, наполнить пустые отсеки).
-	Спрайты: icons/obj/submarine_furniture.dmi.
+	NS-13: мебель и настенные приборы носа, комнаты костюмов и тамбуров (ревизия 101).
+	Замечания автора 27.12: всё должно быть рабочим, как принято в SS13, и без гостиничной роскоши. Столы, стулья, посуда и еда берутся из Bay
+	(их можно взять и разобрать), здесь только то, чего там нет. Спрайты: icons/obj/submarine_furniture.dmi.
 */
 
+/// Сколько радиации в секунду смывает дезактивационный душ.
+#define NSR_DECON_PER_SECOND 3
+/// Уровень у настенного дозиметра, с которого он краснеет.
+#define NSR_WALLGEIGER_ALARM 1
+
 // ----------------------------------------------------------------------------
-// ДИВАН
+// ЛАВКА
 // ----------------------------------------------------------------------------
 
-/// Секция дивана. На неё садятся как на стул. part: "a" подлокотник на западном или южном конце, "b" на восточном или северном, "m" середина, "s" кресло-одиночка.
-/obj/structure/bed/chair/ns13_sofa
-	name = "sofa"
-	desc = "A soft sofa bolted to the deck."
+/// Секция лавки для переодевания, на неё садятся как на стул. part: "a" западный или южный конец, "b" восточный или северный.
+/obj/structure/bed/chair/ns13_bench
+	name = "bench"
+	desc = "A plain plank bench on steel legs."
 	icon = 'icons/obj/submarine_furniture.dmi'
-	icon_state = "sofa_s"
+	icon_state = "bench_a"
 	color = null
-	var/part = "s"
+	var/part = "a"
 
-/obj/structure/bed/chair/ns13_sofa/a
-	icon_state = "sofa_a"
-	part = "a"
-
-/obj/structure/bed/chair/ns13_sofa/b
-	icon_state = "sofa_b"
+/obj/structure/bed/chair/ns13_bench/b
+	icon_state = "bench_b"
 	part = "b"
 
-/obj/structure/bed/chair/ns13_sofa/m
-	icon_state = "sofa_m"
-	part = "m"
-
-/obj/structure/bed/chair/ns13_sofa/New(newloc)
-	..(newloc, MATERIAL_STEEL, MATERIAL_CARPET)
-
-/obj/structure/bed/chair/ns13_sofa/Initialize()
+/obj/structure/bed/chair/ns13_bench/Initialize()
 	. = ..()
-	name = "sofa"
-	desc = "A soft sofa bolted to the deck."
+	name = "bench"
+	desc = "A plain plank bench on steel legs."
 	color = null
 	update_icon()
 
-/obj/structure/bed/chair/ns13_sofa/on_update_icon()
+/obj/structure/bed/chair/ns13_bench/on_update_icon()
 	// Родителя не зовём: стоковый стул красит себя материалом и рисует свои спрайты.
 	ClearOverlays()
-	icon_state = "sofa_[part]"
-	// Сидящий лицом на север закрыт спинкой.
-	if(buckled_mob && dir == NORTH)
-		var/image/back = image(icon, "sofa_[part]_back")
-		back.layer = ABOVE_HUMAN_LAYER
-		AddOverlays(back)
+	icon_state = "bench_[part]"
 
-/obj/structure/bed/chair/ns13_sofa/examine(mob/user, distance)
+/obj/structure/bed/chair/ns13_bench/examine(mob/user, distance)
 	. = ..()
-	nsr_examine_ru(user, "Мягкий диван, привинчен к палубе.")
+	nsr_examine_ru(user, "Простая дощатая лавка на стальных ножках.")
 
 // ----------------------------------------------------------------------------
-// СКАТЕРТЬ
+// ДЕЗАКТИВАЦИОННЫЙ ДУШ
 // ----------------------------------------------------------------------------
 
-/// Скатерть с приборами поверх стола. Мышь проходит сквозь неё: щелчок достаётся столу.
-/obj/structure/ns13_tablecloth
-	name = "tablecloth"
+/// Обычный душ Bay, который к тому же смывает радиацию с того, кто под ним стоит.
+/obj/structure/hygiene/shower/ns13_decon
+	name = "decontamination shower"
+	desc = "A shower for washing radioactive dust off. Click it to turn the water on or off, then stand under it."
+
+/obj/structure/hygiene/shower/ns13_decon/Process(wait)
+	. = ..()
+	if(!on)
+		return
+	var/seconds = wait > 0 ? wait / 10 : 2
+	for(var/mob/living/L in loc)
+		if(L.radiation > 0)
+			L.radiation = max(L.radiation - NSR_DECON_PER_SECOND * seconds, 0)
+
+/obj/structure/hygiene/shower/ns13_decon/examine(mob/user)
+	. = ..()
+	nsr_examine_ru(user, "Дезактивационный душ: смывает радиоактивную пыль. Нажмите, чтобы включить или выключить воду, и встаньте под него.")
+
+// ----------------------------------------------------------------------------
+// НАСТЕННЫЙ ДОЗИМЕТР
+// ----------------------------------------------------------------------------
+
+/obj/structure/ns13_wall_geiger
+	name = "wall dosimeter"
+	desc = "A dosimeter bolted to the bulkhead. Click it to check the room and yourself."
 	icon = 'icons/obj/submarine_furniture.dmi'
-	icon_state = "cloth_1"
+	icon_state = "geiger"
 	anchored = TRUE
 	density = FALSE
-	mouse_opacity = 0
-	layer = TABLE_LAYER + 0.005
+	layer = ABOVE_WINDOW_LAYER
 
-/obj/structure/ns13_tablecloth/west
-	icon_state = "cloth_w"
-
-/obj/structure/ns13_tablecloth/east
-	icon_state = "cloth_e"
-
-// ----------------------------------------------------------------------------
-// ТОРШЕР
-// ----------------------------------------------------------------------------
-
-/// Напольный светильник: обычная лампа со своим видом, гаснет вместе со светом отсека.
-/obj/machinery/light/small/ns13_floor
-	name = "floor lamp"
-	desc = "A tall lamp with a warm shade."
-	icon = 'icons/obj/submarine_furniture.dmi'
-	icon_state = "torch1"
-	base_state = "torch"
-	layer = ABOVE_OBJ_LAYER
-
-/obj/machinery/light/small/ns13_floor/examine(mob/user)
+/obj/structure/ns13_wall_geiger/Initialize()
 	. = ..()
-	nsr_examine_ru(user, "Высокий торшер с тёплым абажуром.")
+	START_PROCESSING(SSobj, src)
 
-// ----------------------------------------------------------------------------
-// ЗВОНОК, СТЕЛЛАЖ АККУМУЛЯТОРОВ, БАК ВОДОРОСЛЕЙ
-// ----------------------------------------------------------------------------
+/obj/structure/ns13_wall_geiger/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	return ..()
 
-/obj/structure/ns13_bell
-	name = "reception bell"
-	desc = "A brass desk bell. Click it to ring."
-	icon = 'icons/obj/submarine_furniture.dmi'
-	icon_state = "bell"
-	anchored = TRUE
-	density = FALSE
-	layer = ABOVE_OBJ_LAYER
-	var/next_ring = 0
+/obj/structure/ns13_wall_geiger/Process()
+	icon_state = SSradiation.get_rads_at_turf(get_turf(src)) >= NSR_WALLGEIGER_ALARM ? "geiger_alarm" : "geiger"
 
-/obj/structure/ns13_bell/attack_hand(mob/user)
-	if(world.time < next_ring)
-		return TRUE
-	next_ring = world.time + 10
-	playsound(src, 'sound/machines/ding.ogg', 60, FALSE)
+/obj/structure/ns13_wall_geiger/attack_hand(mob/user)
+	nsr_lang_for(user)
+	var/room = round(SSradiation.get_rads_at_turf(get_turf(src)), 0.1)
+	to_chat(user, SPAN_NOTICE(nsr_tr("Dosimeter. In the room: [room].", "Дозиметр. В отсеке: [room].")))
+	if(isliving(user))
+		var/mob/living/L = user
+		var/dose = round(L.radiation, 0.1)
+		if(dose > 0)
+			to_chat(user, SPAN_WARNING(nsr_tr("On you: [dose]. Use the shower.", "На вас: [dose]. Идите под душ.")))
+		else
+			to_chat(user, SPAN_NOTICE(nsr_tr("You are clean.", "Вы чисты.")))
 	return TRUE
 
-/obj/structure/ns13_bell/examine(mob/user)
+/obj/structure/ns13_wall_geiger/examine(mob/user, distance)
 	. = ..()
-	nsr_examine_ru(user, "Латунный настольный звонок. Нажмите, чтобы позвонить.")
-
-/obj/structure/ns13_battery_rack
-	name = "battery rack"
-	desc = "Shelves of backup cells wired to the battery bay."
-	icon = 'icons/obj/submarine_furniture.dmi'
-	icon_state = "battery_rack"
-	anchored = TRUE
-	density = TRUE
-
-/obj/structure/ns13_battery_rack/examine(mob/user)
-	. = ..()
-	nsr_examine_ru(user, "Полки резервных элементов, подключённых к аккумуляторной.")
-
-/obj/structure/ns13_algae_tank
-	name = "algae culture tank"
-	desc = "A bubbling column of green culture."
-	icon = 'icons/obj/submarine_furniture.dmi'
-	icon_state = "algae_tank"
-	anchored = TRUE
-	density = TRUE
-
-/obj/structure/ns13_algae_tank/examine(mob/user)
-	. = ..()
-	nsr_examine_ru(user, "Колонна с зелёной культурой, в ней поднимаются пузыри.")
+	nsr_examine_ru(user, "Дозиметр на переборке. Нажмите, чтобы проверить отсек и себя.")
 
 // ----------------------------------------------------------------------------
-// КОВЁР (декаль из девяти кусков)
+// ЯЩИК ДЛЯ ЗАРАЖЁННОЙ ОДЕЖДЫ
 // ----------------------------------------------------------------------------
 
-/obj/floor_decal/ns13_rug
-	name = "rug"
-	icon = 'icons/obj/submarine_furniture.dmi'
-	icon_state = "ns13_rug_c"
+/obj/structure/closet/crate/radiation/ns13_dirty
+	name = "contaminated clothing bin"
+	desc = "A lead-lined bin for clothes that picked up radioactive dust."
 
-/obj/floor_decal/ns13_rug/nw
-	icon_state = "ns13_rug_nw"
-/obj/floor_decal/ns13_rug/n
-	icon_state = "ns13_rug_n"
-/obj/floor_decal/ns13_rug/ne
-	icon_state = "ns13_rug_ne"
-/obj/floor_decal/ns13_rug/w
-	icon_state = "ns13_rug_w"
-/obj/floor_decal/ns13_rug/e
-	icon_state = "ns13_rug_e"
-/obj/floor_decal/ns13_rug/sw
-	icon_state = "ns13_rug_sw"
-/obj/floor_decal/ns13_rug/s
-	icon_state = "ns13_rug_s"
-/obj/floor_decal/ns13_rug/se
-	icon_state = "ns13_rug_se"
+/obj/structure/closet/crate/radiation/ns13_dirty/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Освинцованный ящик для одежды, набравшей радиоактивную пыль.")
+
+// ----------------------------------------------------------------------------
+// ТАБЛО СОСТОЯНИЯ
+// ----------------------------------------------------------------------------
+
+/obj/structure/ns13_status_board
+	name = "status board"
+	desc = "A board with the state of the boat. Click it to read."
+	icon = 'icons/obj/submarine_furniture.dmi'
+	icon_state = "board"
+	anchored = TRUE
+	density = FALSE
+	layer = ABOVE_WINDOW_LAYER
+
+/obj/structure/ns13_status_board/proc/report(mob/user)
+	nsr_lang_for(user)
+	var/list/lines = list("<b>[nsr_tr("BOAT STATUS", "СОСТОЯНИЕ ЛОДКИ")]</b>")
+	lines += nsr_tr("Depth: the sensor is not connected yet.", "Глубина: датчик ещё не подключён.")
+	for(var/obj/machinery/power/sensor/S as anything in MACHINES_OF(/obj/machinery/power/sensor))
+		S.check_grid_warning()
+		if(!S.powernet)
+			continue
+		var/avail = nsr_watts(max(S.powernet.avail, 0))
+		var/used = nsr_watts(max(S.powernet.viewload, 0))
+		lines += nsr_tr("Grid: [avail] available, [used] used.", "Сеть: доступно [avail], нагрузка [used].")
+	for(var/obj/machinery/atmospherics/unary/tank/submarine_water_tank/T in GLOB.submarine_water_tanks)
+		var/units = round(T.water_units())
+		lines += nsr_tr("Water tank: [units] units.", "Бак воды: [units] единиц.")
+	var/percent = GLOB.submarine_bilge.percent()
+	lines += nsr_tr("Bilge: [percent]% full.", "Трюм: заполнен на [percent]%.")
+	to_chat(user, SPAN_NOTICE(jointext(lines, "<br>")))
+
+/obj/structure/ns13_status_board/attack_hand(mob/user)
+	report(user)
+	return TRUE
+
+/obj/structure/ns13_status_board/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Табло с состоянием лодки.")
+	report(user)
+
+// ----------------------------------------------------------------------------
+// МЕСТО ПОД ГРУЗОВОЙ ЛИФТ
+// ----------------------------------------------------------------------------
+
+/obj/structure/sign/ns13_lift
+	name = "cargo lift site"
+	desc = "The marked floor is kept clear for a cargo lift between the decks. It is not built yet."
+	icon = 'icons/obj/submarine_furniture.dmi'
+	icon_state = "lift_sign"
+
+/obj/structure/sign/ns13_lift/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Размеченное место держат свободным под грузовой лифт между палубами. Лифта пока нет.")
+
+#undef NSR_DECON_PER_SECOND
+#undef NSR_WALLGEIGER_ALARM
