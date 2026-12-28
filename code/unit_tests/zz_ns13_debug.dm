@@ -18,6 +18,6 @@
 		if(istype(AM))
 			bw = AM.bound_width
 			bh = AM.bound_height
-		log_unit_test("NS13COL|[key]|[A.density]|[border]|[bw]|[bh]")
+		log_unit_test("NS13DBG COL|[key]|[A.density]|[border]|[bw]|[bh]")
 	pass("done")
 	return 1
