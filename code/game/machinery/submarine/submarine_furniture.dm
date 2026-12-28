@@ -16,10 +16,14 @@
 /// Секция лавки для переодевания, на неё садятся как на стул. part: "a" западный или южный конец, "b" восточный или северный.
 /obj/structure/bed/chair/ns13_bench
 	name = "bench"
-	desc = "A plain plank bench on steel legs."
+	desc = "A bench of brushed stainless steel on black legs. It is bolted to the deck."
 	icon = 'icons/obj/submarine_furniture.dmi'
 	icon_state = "bench_a"
 	color = null
+	// Лавка привинчена к палубе: её не крутят и не катают (замечание автора 28.12).
+	obj_flags = 0
+	buckle_movable = FALSE
+	anchored = TRUE
 	var/part = "a"
 
 /obj/structure/bed/chair/ns13_bench/b
@@ -29,7 +33,7 @@
 /obj/structure/bed/chair/ns13_bench/Initialize()
 	. = ..()
 	name = "bench"
-	desc = "A plain plank bench on steel legs."
+	desc = "A bench of brushed stainless steel on black legs. It is bolted to the deck."
 	color = null
 	update_icon()
 
@@ -38,9 +42,15 @@
 	ClearOverlays()
 	icon_state = "bench_[part]"
 
+/obj/structure/bed/chair/ns13_bench/rotate(mob/user)
+	return
+
+/obj/structure/bed/chair/ns13_bench/do_simple_ranged_interaction(mob/user)
+	return FALSE
+
 /obj/structure/bed/chair/ns13_bench/examine(mob/user, distance)
 	. = ..()
-	nsr_examine_ru(user, "Простая дощатая лавка на стальных ножках.")
+	nsr_examine_ru(user, "Лавка из нержавеющей стали на чёрных ножках. Привинчена к палубе.")
 
 // ----------------------------------------------------------------------------
 // ДЕЗАКТИВАЦИОННЫЙ ДУШ
@@ -173,3 +183,89 @@
 
 #undef NSR_DECON_PER_SECOND
 #undef NSR_WALLGEIGER_ALARM
+
+// ----------------------------------------------------------------------------
+// СТОЙКА КИСЛОРОДА И ШКАФЫ ИНЖЕНЕРОВ
+// ----------------------------------------------------------------------------
+
+/// Та же стойка Bay, но только под кислород: в стоковом спрайте сверху нарисован плазменный баллон (замечание автора 28.12).
+/obj/structure/dispenser/oxygen/ns13
+	name = "oxygen tank rack"
+	desc = "A storage rack for oxygen tanks. It holds up to ten of them."
+	icon = 'icons/obj/submarine_dispenser.dmi'
+
+/obj/structure/dispenser/oxygen/ns13/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Стойка под кислородные баллоны, до десяти штук.")
+
+/// Комплект инженера лодки.
+/obj/structure/closet/ns13_engineer
+	name = "engineer's gear locker"
+	desc = "Working kit of a boat engineer."
+
+/obj/structure/closet/ns13_engineer/WillContain()
+	return list(
+		/obj/item/clothing/head/hardhat,
+		/obj/item/clothing/suit/storage/hazardvest,
+		/obj/item/storage/belt/utility/full,
+		/obj/item/clothing/gloves/insulated,
+		/obj/item/clothing/glasses/meson,
+		/obj/item/device/flashlight,
+		/obj/item/device/multitool)
+
+/obj/structure/closet/ns13_engineer/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Рабочий комплект инженера лодки.")
+
+/// Место под инженерные скафандры: пока пустой, скафандр появится позже.
+/obj/structure/closet/ns13_suit_locker
+	name = "engineering suit locker"
+	desc = "A tall locker reserved for an engineer's protective suit. No suit has been issued yet."
+
+/obj/structure/closet/ns13_suit_locker/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Высокий шкаф под инженерный скафандр. Скафандры пока не выданы.")
+
+// ----------------------------------------------------------------------------
+// ТАБЛИЧКИ ТЕХНИЧЕСКИХ КОМНАТ
+// ----------------------------------------------------------------------------
+
+/obj/structure/sign/ns13_room
+	name = "maintenance room sign"
+	desc = "A small plate next to the door."
+	icon = 'icons/obj/submarine_signs.dmi'
+	icon_state = "electric"
+	var/ru_text = "Щитовая."
+
+/obj/structure/sign/ns13_room/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Табличка у двери: [ru_text]")
+
+/obj/structure/sign/ns13_room/electric
+	desc = "ELECTRICAL: cables, cells and insulated gloves."
+	ru_text = "щитовая: кабели, элементы питания, диэлектрические перчатки."
+
+/obj/structure/sign/ns13_room/mechanic
+	desc = "FITTER'S SHOP: hand tools and welding."
+	icon_state = "mechanic"
+	ru_text = "слесарная: инструмент и сварка."
+
+/obj/structure/sign/ns13_room/pumps
+	desc = "PUMP ROOM: water and pipes."
+	icon_state = "pumps"
+	ru_text = "насосная: вода и трубы."
+
+/obj/structure/sign/ns13_room/janitor
+	desc = "CLEANING: mop, bucket and soap."
+	icon_state = "janitor"
+	ru_text = "уборочная: швабра, ведро и мыло."
+
+/obj/structure/sign/ns13_room/air
+	desc = "AIR: canisters and a scrubber."
+	icon_state = "air"
+	ru_text = "воздушная: баллоны и скруббер."
+
+/obj/structure/sign/ns13_room/spares
+	desc = "SPARE PARTS."
+	icon_state = "spares"
+	ru_text = "склад запчастей."
