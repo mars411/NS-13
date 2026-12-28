@@ -27,9 +27,8 @@
 /obj/item/stock_parts/smes_coil/submarine_lead_cell
 	name = "lead-acid cell bank"
 	desc = "A heavy sealed block of lead-acid cells. It stores a lot of energy for its size, but charges and discharges slowly. Cells go into a lead battery array."
-	// Временный спрайт: стоковая катушка, окрашенная в свинцово-серый. Заменить своим.
-	icon_state = "smes_coil_weak"
-	color = "#7d8794"
+	icon = 'icons/obj/submarine_lead_cell.dmi'
+	icon_state = "lead_cell"
 	base_type = /obj/item/stock_parts/smes_coil/submarine_lead_cell
 	ChargeCapacity = NS_BATTERY_CELL_CAPACITY
 	IOCapacity = NS_BATTERY_CELL_IO
