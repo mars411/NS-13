@@ -43,7 +43,7 @@
 				shutter = D
 		var/mob/living/carbon/human/H = new(get_turf(BT))
 		log_unit_test("NS13DBG shutter before density=[shutter?.density] button stat=[BT.stat] door stat=[shutter?.stat]")
-		BT.attack_hand(H)
+		BT.activate(H)
 	for(var/obj/machinery/M in SSmachines.machinery)
 		var/t = "[M.type]"
 		if(findtext(t, "vending") && M.z == 1 && M.x >= 80)
