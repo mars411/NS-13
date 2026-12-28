@@ -3,7 +3,7 @@
 
 /datum/unit_test/zz_ns13_debug/start_test()
 	var/list/seen = list()
-	for(var/turf/T in block(locate(1,1,1), locate(world.maxx, world.maxy, 1)))
+	for(var/turf/T in block(locate(1,1,1), locate(world.maxx, world.maxy, world.maxz)))
 		var/list/here = list(T)
 		for(var/atom/movable/A in T)
 			here += A
