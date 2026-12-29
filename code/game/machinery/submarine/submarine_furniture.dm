@@ -269,3 +269,52 @@
 	desc = "SPARE PARTS."
 	icon_state = "spares"
 	ru_text = "склад запчастей."
+
+// ----------------------------------------------------------------------------
+// ПЕРИЛА ПОДИУМА НА НОСУ (ревизия 103): обычные перила, через них можно перелезть (щёлкнуть, перетащив себя на перила).
+// ----------------------------------------------------------------------------
+
+/obj/structure/railing/ns13_podium
+	name = "podium rail"
+	desc = "A low polished rail at the edge of the podium. You could climb over it."
+	icon = 'icons/obj/submarine_bow_rail.dmi'
+	icon_state = "rail"
+	anchored = TRUE
+	material = MATERIAL_ALUMINIUM
+	obj_flags = 0
+
+/obj/structure/railing/ns13_podium/Initialize()
+	. = ..()
+	name = "podium rail"
+	desc = "A low polished rail at the edge of the podium. You could climb over it."
+	color = null
+
+/obj/structure/railing/ns13_podium/on_update_icon()
+	// Родителя не зовём: стоковые перила красятся материалом и стыкуются своими спрайтами.
+	ClearOverlays()
+	icon_state = "rail"
+
+/obj/structure/railing/ns13_podium/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Низкий поручень на краю подиума. Через него можно перелезть.")
+
+// ----------------------------------------------------------------------------
+// АВАРИЙНЫЙ ШКАФ ЛОДКИ: без лёгкого скафандра, на глубине он не спасает (ревизия 103)
+// ----------------------------------------------------------------------------
+
+/obj/structure/closet/emcloset/ns13
+	desc = "A storage unit for emergency breath masks, oxygen tanks and first aid for suffocation."
+
+/obj/structure/closet/emcloset/ns13/WillContain()
+	return list(
+		/obj/item/tank/oxygen_emergency = 2,
+		/obj/item/clothing/mask/breath = 2,
+		/obj/item/storage/toolbox/emergency,
+		/obj/item/inflatable/wall = 2,
+		/obj/item/device/oxycandle,
+		/obj/item/storage/med_pouch/oxyloss = 2
+	)
+
+/obj/structure/closet/emcloset/ns13/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Аварийный шкаф: дыхательные маски, кислородные баллоны и аптечки от удушья.")

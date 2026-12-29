@@ -4,6 +4,7 @@
 	#include "ns13_guides.dm"
 	#include "ns13_guides_ru.dm"
 	#include "ns13_items.dm"
+	#include "ns13_books.dm"
 
 	#include "ns13-1.dmm"
 

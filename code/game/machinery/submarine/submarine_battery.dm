@@ -58,7 +58,7 @@
 /obj/structure/closet/crate/submarine_battery_parts/WillContain()
 	return list(
 		/obj/item/stock_parts/circuitboard/submarine_battery_array = 1,
-		/obj/item/stock_parts/smes_coil/submarine_lead_cell = 4,
+		/obj/item/stock_parts/smes_coil/submarine_lead_cell = 2,
 		/obj/item/stack/cable_coil = 2
 	)
 
