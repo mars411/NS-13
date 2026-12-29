@@ -100,30 +100,31 @@
 						log_unit_test("NS13DBG unreachable [O.type] at [x],[y]")
 	log_unit_test("NS13DBG walk cut=[cut] unreachable=[bad]")
 
-	// перелезание через перила подиума туда и обратно
+	// перелезание через перила подиума туда и обратно (по несколько попыток: тестовый человек может отключаться сам)
 	for(var/obj/structure/railing/ns13_podium/R in world)
-		if(R.y == 23)
+		if(R.y == 23 || R.y == 22)
 			spawn(0)
-				var/mob/living/carbon/human/H = new(get_turf(R))
-				var/before = "[H.x],[H.y]"
-				R.do_climb(H)
-				log_unit_test("NS13DBG climb out [before] -> [H.x],[H.y]")
-				before = "[H.x],[H.y]"
-				sleep(20)
-				var/list/here = list()
-				for(var/atom/A in get_turf(H))
-					here += "[A.type]([A.dir])"
-				log_unit_test("NS13DBG back check adjacent=[H.Adjacent(R)] can=[R.can_climb(H)] rail_at=[R.x],[R.y] dir=[R.dir] here=[jointext(here, ";")]")
-				R.do_climb(H)
-				log_unit_test("NS13DBG climb back [before] -> [H.x],[H.y]")
-				qdel(H)
+				for(var/back = 0 to 1)
+					var/turf/from = back ? get_step(R, R.dir) : get_turf(R)
+					var/mob/living/carbon/human/H = new(from)
+					var/before = "[H.x],[H.y]"
+					var/state = "stat=[H.stat] incap=[H.incapacitated()] can=[R.can_climb(H)]"
+					var/result = R.do_climb(H)
+					log_unit_test("NS13DBG climb [back ? "back" : "out"] y=[R.y] [before] -> [H.x],[H.y] [state] result=[result] stat_after=[H.stat] incap_after=[H.incapacitated()]")
+					qdel(H)
 	return 1
 
 /datum/unit_test/zz_ns13_debug/check_result()
-	if(world.time < started + 150)
+	if(world.time < started + 250)
 		return 0
 	if(!done_checks)
 		done_checks = 1
+		for(var/y = 31, y >= 14, y--)
+			var/row = ""
+			for(var/x = 90 to 101)
+				var/turf/T = locate(x, y, z)
+				row += istype(T, /turf/simulated/floor) ? "[round(T.get_lumcount() * 9)]" : "-"
+			log_unit_test("NS13DBG bowmap [y] [row]")
 		var/list/spots = list(\
 			"bow_floor" = list(90, 95, 14, 31), "podium" = list(95, 99, 21, 24), "catwalk_front" = list(100, 100, 20, 25),\
 			"corridor" = list(66, 80, 22, 22), "control" = list(54, 59, 18, 26), "tech_north" = list(50, 80, 31, 31))
