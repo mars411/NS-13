@@ -318,3 +318,20 @@
 /obj/structure/closet/emcloset/ns13/examine(mob/user, distance)
 	. = ..()
 	nsr_examine_ru(user, "Аварийный шкаф: дыхательные маски, кислородные баллоны и аптечки от удушья.")
+
+/// Низкий фонарный столбик у края помоста на носу: там нет стен под обычные лампы.
+/obj/structure/ns13_deck_lamp
+	name = "deck lamp post"
+	desc = "A low steel post with a warm lamp on top."
+	icon = 'icons/obj/submarine_bow_rail.dmi'
+	icon_state = "post"
+	anchored = TRUE
+	density = FALSE
+
+/obj/structure/ns13_deck_lamp/Initialize()
+	. = ..()
+	set_light(5, 0.8, "#ffe9c4")
+
+/obj/structure/ns13_deck_lamp/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Низкий стальной столбик с тёплой лампой.")

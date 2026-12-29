@@ -6223,6 +6223,7 @@
 /obj/structure/railing/mapped{
 	dir = 4
 	},
+/obj/structure/ns13_deck_lamp,
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
 "mM" = (
@@ -6345,6 +6346,10 @@
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
 "mY" = (
+/obj/structure/ns13_deck_lamp,
+/turf/simulated/floor/ns13_overlook,
+/area/ns13/deck3/bow)
+"mZ" = (
 /obj/structure/catwalk,
 /obj/structure/ns13_bow/rim{
 	dir = 4
@@ -6354,12 +6359,6 @@
 	},
 /obj/machinery/light{
 	dir = 4
-	},
-/turf/simulated/floor/ns13_overlook,
-/area/ns13/deck3/bow)
-"mZ" = (
-/obj/structure/bed/chair{
-	dir = 2
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
@@ -6594,6 +6593,12 @@
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
 "na" = (
+/obj/structure/bed/chair{
+	dir = 2
+	},
+/turf/simulated/floor/ns13_overlook,
+/area/ns13/deck3/bow)
+"nb" = (
 /obj/structure/table/steel,
 /obj/item/reagent_containers/food/drinks/teapot{
 	pixel_x = -4;
@@ -6605,7 +6610,7 @@
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"nb" = (
+"nc" = (
 /obj/structure/table/steel,
 /obj/item/reagent_containers/food/drinks/glass2/coffeecup{
 	pixel_x = -6;
@@ -6617,19 +6622,19 @@
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"nc" = (
+"nd" = (
 /obj/structure/bed/chair{
 	dir = 1
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"nd" = (
+"ne" = (
 /obj/structure/railing/ns13_podium{
 	dir = 4
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"ne" = (
+"nf" = (
 /obj/structure/catwalk,
 /obj/structure/railing/mapped{
 	dir = 8
@@ -6639,7 +6644,7 @@
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"nf" = (
+"ng" = (
 /obj/structure/catwalk,
 /obj/structure/ns13_bow/rim{
 	dir = 4
@@ -6649,14 +6654,14 @@
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"ng" = (
+"nh" = (
 /obj/structure/catwalk,
 /obj/structure/ns13_bow/rim{
 	dir = 4
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"nh" = (
+"ni" = (
 /obj/landmark/test/space_turf,
 /turf/space,
 /area/space)
@@ -10321,16 +10326,16 @@ mX
 mU
 mP
 mP
+mY
 mQ
 mQ
 mQ
 mQ
-mQ
-mQ
+mY
 mP
 mP
 mV
-mY
+mZ
 me
 me
 OC
@@ -10360,10 +10365,10 @@ mT
 mU
 mP
 mP
-mZ
 na
 nb
 nc
+nd
 mP
 mP
 mV
@@ -10398,13 +10403,13 @@ me
 mX
 mU
 mP
-nd
-nd
-nd
-nd
+ne
+ne
+ne
+ne
 mP
 mV
-mY
+mZ
 me
 me
 OC
@@ -10435,12 +10440,12 @@ OC
 me
 me
 mT
-ne
 nf
 ng
+nh
+nh
 ng
 nf
-ne
 mW
 me
 me
@@ -10876,7 +10881,7 @@ OC
 OC
 OC
 OC
-nh
+ni
 OC
 "}
 (112,1,1) = {"
