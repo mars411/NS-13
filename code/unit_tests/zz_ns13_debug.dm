@@ -109,6 +109,11 @@
 				R.do_climb(H)
 				log_unit_test("NS13DBG climb out [before] -> [H.x],[H.y]")
 				before = "[H.x],[H.y]"
+				sleep(20)
+				var/list/here = list()
+				for(var/atom/A in get_turf(H))
+					here += "[A.type]([A.dir])"
+				log_unit_test("NS13DBG back check adjacent=[H.Adjacent(R)] can=[R.can_climb(H)] rail_at=[R.x],[R.y] dir=[R.dir] here=[jointext(here, ";")]")
 				R.do_climb(H)
 				log_unit_test("NS13DBG climb back [before] -> [H.x],[H.y]")
 				qdel(H)
