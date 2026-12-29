@@ -12,7 +12,7 @@
 	if(!findtext("[T.loc.type]", "/area/ns13/"))
 		return 0
 	for(var/obj/O in T)
-		if(!O.density || istype(O, /obj/machinery/door) || istype(O, /obj/structure/submarine_hatch) || istype(O, /obj/structure/railing))
+		if(!O.density || istype(O, /obj/machinery/door) || istype(O, /obj/structure/railing))
 			continue
 		return 0
 	return 1
@@ -87,7 +87,7 @@
 				if(cut <= 40)
 					log_unit_test("NS13DBG cut [x],[y] [a] [T.type]")
 			for(var/obj/O in T)
-				if(!O.density || istype(O, /obj/machinery/door) || istype(O, /obj/structure/submarine_hatch) || istype(O, /obj/structure/railing) || istype(O, /obj/structure/window) || istype(O, /obj/structure/grille) || istype(O, /obj/structure/wall_frame))
+				if(!O.density || istype(O, /obj/machinery/door) || istype(O, /obj/structure/railing) || istype(O, /obj/structure/window) || istype(O, /obj/structure/grille) || istype(O, /obj/structure/wall_frame))
 					continue
 				var/ok = 0
 				for(var/d in GLOB.cardinal)
