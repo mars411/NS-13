@@ -100,6 +100,11 @@
 						log_unit_test("NS13DBG unreachable [O.type] at [x],[y]")
 	log_unit_test("NS13DBG walk cut=[cut] unreachable=[bad]")
 
+	for(var/px = 96 to 100)
+		var/turf/simulated/PT = locate(px, 22, z)
+		var/datum/gas_mixture/air = PT.return_air()
+		log_unit_test("NS13DBG air [px],22 [PT.type] density=[PT.density] pressure=[air?.return_pressure()] temp=[air?.temperature] zone=[PT.zone ? 1 : 0]")
+
 	// перелезание через перила подиума туда и обратно (по несколько попыток: тестовый человек может отключаться сам)
 	for(var/obj/structure/railing/ns13_podium/R in world)
 		if(R.y == 23 || R.y == 22)
@@ -109,6 +114,8 @@
 					var/mob/living/carbon/human/H = new(from)
 					var/before = "[H.x],[H.y]"
 					var/state = "stat=[H.stat] incap=[H.incapacitated()] can=[R.can_climb(H)]"
+					sleep(back ? 0 : 40)
+					state += " stat_waited=[H.stat] losebreath=[H.losebreath] oxy=[H.getOxyLoss()] paralysis=[H.paralysis] sleeping=[H.sleeping]"
 					var/result = R.do_climb(H)
 					log_unit_test("NS13DBG climb [back ? "back" : "out"] y=[R.y] [before] -> [H.x],[H.y] [state] result=[result] stat_after=[H.stat] incap_after=[H.incapacitated()]")
 					qdel(H)
