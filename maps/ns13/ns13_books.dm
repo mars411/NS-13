@@ -106,7 +106,7 @@
 <ul><li>The stop valve shuts at 11000 rpm and resets below 6000.</li>
 <li>Above 12000 rpm the blade sections take damage.</li>
 <li>Poor vacuum (condenser above 2.5 bar) and wet steam wear the low pressure sections.</li>
-<li>New blades are made from steel in the autolathe of the engineering room.</li></ul>
+<li>New blades are made from steel in the autolathe in the turbine hall; steel and spare blades are on the racks.</li></ul>
 <h3>Where power comes from</h3>
 <p>Turbine generator, three emergency generators and two lead battery arrays share one grid. The reactor start-up chain needs about 28 kW. An emergency generator at output 2 gives 40 kW; above output 4 it overheats. Each array holds three cell banks and can take six.</p>"}
 	text_ru = {"<h2>Турбина и электропитание NS-13</h2>
@@ -118,7 +118,7 @@
 <ul><li>Стопорный клапан закрывается на 11000 об/мин, взводится ниже 6000.</li>
 <li>Выше 12000 об/мин повреждаются ступени лопаток.</li>
 <li>Плохой вакуум (конденсатор выше 2,5 бар) и влажный пар изнашивают ступени низкого давления.</li>
-<li>Новые лопатки делаются из стали в автолате инженерной комнаты.</li></ul>
+<li>Новые лопатки делаются из стали в автолате турбинного зала; сталь и запасные лопатки лежат на стеллажах.</li></ul>
 <h3>Откуда энергия</h3>
 <p>Турбогенератор, три аварийных генератора и две свинцовые батареи работают на одну сеть. Пусковой цепочке реактора нужно около 28 кВт. Аварийный генератор на мощности 2 даёт 40 кВт, выше 4 перегревается. В батарее три банка элементов, можно шесть.</p>"}
 

@@ -6439,14 +6439,8 @@
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
 "mh" = (
-/obj/structure/table/rack,
-/obj/item/clothing/mask/breath,
-/obj/item/clothing/mask/breath,
-/obj/item/device/flashlight{
-	pixel_x = 7
-	},
-/obj/item/device/radio{
-	pixel_x = -7
+/obj/machinery/light{
+	dir = 8
 	},
 /obj/structure/fireaxecabinet{
 	pixel_x = -32
@@ -6468,7 +6462,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
 "ml" = (
-/obj/machinery/light/small{
+/obj/machinery/light{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile,
@@ -6511,7 +6505,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/machinery/light/small{
+/obj/machinery/light{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile,
@@ -6549,6 +6543,9 @@
 	d1 = 1;
 	d2 = 2;
 	icon_state = "1-2"
+	},
+/obj/machinery/light{
+	dir = 8
 	},
 /obj/structure/extinguisher_cabinet{
 	pixel_x = -32
