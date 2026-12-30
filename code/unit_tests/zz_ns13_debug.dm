@@ -1,73 +1,193 @@
 /datum/unit_test/zz_ns13_debug
-	name = "NS13 DEBUG: rev104 overmap"
+	name = "NS13 DEBUG: rev103 b"
 	async = 1
 	var/started = 0
-	var/done = 0
-	var/obj/overmap/visitable/ship/ns13/S
-	var/obj/machinery/computer/ship/ns13_helm/H
-	var/obj/machinery/power/submarine_turbine_generator/G
+	var/z = 0
+	var/done_checks = 0
+	var/list/probes = list()
 
-/datum/unit_test/zz_ns13_debug/proc/report(tag)
-	log_unit_test("NS13DBG [tag] t=[round((world.time - started) / 10)]s cell=[S.x]-[S.y] pos=[S.position[1]],[S.position[2]] way=[S.way] course=[S.course] heading=[S.heading] dir=[S.dir] rpm=[G ? round(G.rpm) : -1] screw_kW=[G ? nsr_screw_load(G.rpm) / 1000 : -1] tele=[S.telegraph]")
+/// Реальная проходимость: волна из коридора по настоящей плотности турфов и объектов карты.
+/datum/unit_test/zz_ns13_debug/proc/open_turf(turf/T)
+	if(!T || T.density)
+		return 0
+	if(!findtext("[T.loc.type]", "/area/ns13/"))
+		return 0
+	for(var/obj/O in T)
+		if(!O.density || istype(O, /obj/machinery/door) || istype(O, /obj/structure/railing))
+			continue
+		return 0
+	return 1
+
+/datum/unit_test/zz_ns13_debug/proc/rail_blocks(turf/A, turf/B, d)
+	for(var/obj/structure/railing/R in A)
+		if(R.density && R.dir == d)
+			return 1
+	for(var/obj/structure/railing/R in B)
+		if(R.density && R.dir == turn(d, 180))
+			return 1
+	return 0
 
 /datum/unit_test/zz_ns13_debug/start_test()
 	started = world.time
-	S = GLOB.ns13_sub
-	log_unit_test("NS13DBG overmap use=[GLOB.using_map.use_overmap] z=[GLOB.using_map.overmap_z] size=[GLOB.using_map.overmap_size] sub=[S ? "[S.x]-[S.y]-[S.z]" : "none"] map_z=[S ? english_list(S.map_z) : ""]")
-	if(!S)
-		done = 1
-		return 1
-	var/turf/T = S.loc
-	log_unit_test("NS13DBG sea turf=[T.type] icon_state=[T.icon_state] edge=[locate(1, 1, GLOB.using_map.overmap_z):type]")
-	for(var/obj/overmap/ns13_mark/M in world)
-		log_unit_test("NS13DBG mark [M.name] [M.x]-[M.y]")
-	H = locate() in world
-	G = S.find_turbine()
-	log_unit_test("NS13DBG helm [H ? "[H.x],[H.y] linked=[H.linked == S] stat=[H.stat]" : "none"] turbine=[G ? "[G.x],[G.y]" : "none"]")
-	if(!H || !G)
-		done = 1
-		return 1
-	var/turf/front = get_step(H, NORTH)
-	var/mob/living/carbon/human/U = new(front)
-	var/list/data = H.build_ui_data(U)
-	for(var/list/row in data["rows"])
-		log_unit_test("NS13DBG row [row["label"]] [row["text"]]")
-	log_unit_test("NS13DBG buttons=[length(data["buttons"])]")
-	log_unit_test("NS13DBG topic telegraph=[H.OnTopic(U, list("action" = "telegraph", "arg" = "3"))] -> [S.telegraph]")
-	log_unit_test("NS13DBG topic course=[H.OnTopic(U, list("action" = "course", "arg" = "-45"))] -> [S.course]")
-	H.OnTopic(U, list("action" = "chart"))
-	log_unit_test("NS13DBG topic chart viewing=[H.viewing_overmap(U)]")
-	H.OnTopic(U, list("action" = "chart"))
-	qdel(U)
-	report("start")
-	spawn(0)	// пара на тесте нет: раскручиваем вал сами
-		while(!done)
-			while(G.shaft_rpm() < 7500)
-				G.shaft_energy += 200000
-			sleep(10)
+	for(var/obj/structure/railing/ns13_podium/R in world)
+		z = R.z
+		break
+	for(var/obj/structure/closet/emcloset/C in world)
+		if(C.z != z)
+			continue
+		var/turf/here = get_turf(C)
+		var/mob/living/carbon/human/H = new(here)
+		C.open(H)
+		var/list/got = list()
+		for(var/obj/item/I in here)
+			got += "[I.type]"
+		log_unit_test("NS13DBG emcloset [C.type] at [C.x],[C.y] has_suit=[locate(/obj/item/clothing/suit/space) in here ? 1 : 0] items=[length(got)]")
+		qdel(H)
+	for(var/obj/structure/bookcase/ns13/B in world)
+		var/turf/at = get_turf(B)
+		log_unit_test("NS13DBG bookcase [B.x],[B.y] books=[length(B.contents)]")
+		var/mob/living/carbon/human/H = new(at)
+		for(var/obj/item/book/ns13/K in B)
+			K.attack_self(H)
+			log_unit_test("NS13DBG book [K.name] dat=[length(K.dat)] ru=[length(K.text_ru)] en=[length(K.text_en)] icon=[K.icon_state]")
+		qdel(H)
+	for(var/obj/machinery/fabricator/F in SSmachines.machinery)
+		if(F.z == z)
+			log_unit_test("NS13DBG fabricator [F.x],[F.y] stat=[F.stat]")
+	for(var/obj/machinery/computer/modular/preset/engineering/M in SSmachines.machinery)
+		log_unit_test("NS13DBG computer [M.x],[M.y] stat=[M.stat] dir=[M.dir]")
+	for(var/obj/machinery/power/port_gen/pacman/G in SSmachines.machinery)
+		log_unit_test("NS13DBG generator [G.x],[G.y] connected=[G.powernet ? 1 : 0]")
+
+	for(var/obj/machinery/disposal/U in SSmachines.machinery)
+		if(U.z != z)
+			continue
+		var/obj/item/crowbar/P = new(U)
+		P.name = "probe [U.x],[U.y]"
+		probes += P
+		U.flush = 1
+		log_unit_test("NS13DBG disposal [U.x],[U.y] type=[U.type] trunk=[U.trunk ? 1 : 0] mode=[U.mode] powered=[U.is_powered()]")
+	for(var/obj/structure/disposaloutlet/OU in world)
+		if(OU.z == z)
+			log_unit_test("NS13DBG outlet [OU.x],[OU.y] dir=[OU.dir]")
+
+	// волна
+	var/turf/start = locate(75, 22, z)
+	var/list/seen = list()
+	seen[start] = 1
+	var/list/todo = list(start)
+	var/i = 0
+	while(i < length(todo))
+		i++
+		var/turf/A = todo[i]
+		for(var/d in GLOB.cardinal)
+			var/turf/B = get_step(A, d)
+			if(!B || seen[B] || !open_turf(B) || rail_blocks(A, B, d))
+				continue
+			seen[B] = 1
+			todo += B
+	log_unit_test("NS13DBG walk reached=[length(todo)]")
+	var/cut = 0
+	var/bad = 0
+	for(var/x = 1 to world.maxx)
+		for(var/y = 1 to world.maxy)
+			var/turf/T = locate(x, y, z)
+			var/a = "[T.loc.type]"
+			if(!findtext(a, "/area/ns13/") || findtext(a, "ballast"))
+				continue
+			if(!seen[T] && open_turf(T) && istype(T, /turf/simulated/floor))
+				cut++
+				if(cut <= 40)
+					log_unit_test("NS13DBG cut [x],[y] [a] [T.type]")
+			for(var/obj/O in T)
+				if(!O.density || istype(O, /obj/machinery/door) || istype(O, /obj/structure/railing) || istype(O, /obj/structure/window) || istype(O, /obj/structure/grille) || istype(O, /obj/structure/wall_frame))
+					continue
+				var/ok = 0
+				for(var/d in GLOB.cardinal)
+					var/turf/N = get_step(T, d)
+					if(seen[N])
+						ok = 1
+				if(!ok)
+					bad++
+					if(bad <= 40)
+						log_unit_test("NS13DBG unreachable [O.type] at [x],[y]")
+	log_unit_test("NS13DBG walk cut=[cut] unreachable=[bad]")
+
+	for(var/px = 96 to 100)
+		var/turf/simulated/PT = locate(px, 22, z)
+		var/datum/gas_mixture/air = PT.return_air()
+		log_unit_test("NS13DBG air [px],22 [PT.type] density=[PT.density] pressure=[air?.return_pressure()] temp=[air?.temperature] zone=[PT.zone ? 1 : 0]")
+
+	// перелезание через перила подиума туда и обратно (по несколько попыток: тестовый человек может отключаться сам)
+	for(var/obj/structure/railing/ns13_podium/R in world)
+		if(R.y == 23 || R.y == 22)
+			spawn(0)
+				for(var/back = 0 to 1)
+					var/turf/from = back ? get_step(R, R.dir) : get_turf(R)
+					var/mob/living/carbon/human/H = new(from)
+					spawn(0)	// тестовый человек без игрока засыпает сам и срывает перелезание
+						while(H && !QDELETED(H))
+							H.sleeping = 0
+							H.set_stat(CONSCIOUS)
+							sleep(1)
+					var/before = "[H.x],[H.y]"
+					var/state = "stat=[H.stat] incap=[H.incapacitated()] can=[R.can_climb(H)]"
+					sleep(0)
+					state += " stat_waited=[H.stat] losebreath=[H.losebreath] oxy=[H.getOxyLoss()] paralysis=[H.paralysis] sleeping=[H.sleeping]"
+					var/result = R.do_climb(H)
+					log_unit_test("NS13DBG climb [back ? "back" : "out"] y=[R.y] [before] -> [H.x],[H.y] [state] result=[result] stat_after=[H.stat] incap_after=[H.incapacitated()]")
+					qdel(H)
+	// поручень мостков перед кончиком носа: перелезть с него обратно на подиум
+	for(var/obj/structure/railing/C in world)
+		if(C.x == 100 && C.z == z && (C.y == 22 || C.y == 23))
+			spawn(200)	// позже остальных: иначе тестовый человек из прошлой пробы стоит на клетке, куда перелезаем
+				var/mob/living/carbon/human/H = new(get_turf(C))
+				var/obj/structure/railing/ns13_podium/R = locate() in locate(99, C.y, C.z)
+				var/before = "[H.x],[H.y]"
+				var/state = "can=[C.can_climb(H)] sees_podium_rail=[H.Adjacent(R)]"
+				var/result = C.do_climb(H)
+				log_unit_test("NS13DBG climb catwalkrail y=[C.y] dir=[C.dir] [before] -> [H.x],[H.y] [state] result=[result]")
+				qdel(H)
 	return 1
 
 /datum/unit_test/zz_ns13_debug/check_result()
-	if(done == 1)
-		pass("done")
-		return 1
-	var/elapsed = world.time - started
-	if(elapsed < 300)
-		if(!(round(elapsed / 10) % 20))
-			report("run")
+	if(world.time < started + 700)
 		return 0
-	report("end")
-	var/area/A = get_area(H)
-	log_unit_test("NS13DBG power helm stat=[H.stat] area=[A.type] equip=[A.power_equip] use_power=[H.use_power] channel=[H.power_channel] inoperable=[H.inoperable()]")
-	for(var/obj/machinery/M in A)
-		if(istype(M, /obj/machinery/power/apc))
-			var/obj/machinery/power/apc/C = M
-			log_unit_test("NS13DBG apc [M.x],[M.y] operating=[C.operating] equipment=[C.equipment] cell=[C.get_cell()?.percent()] stat=[C.stat] shorted=[C.shorted]")
-		else
-			log_unit_test("NS13DBG machine [M.type] [M.x],[M.y] stat=[M.stat]")
-	done = 1
-	var/before = G.shaft_rpm()
-	S.telegraph = 0
-	log_unit_test("NS13DBG stop: screw_kW=[nsr_screw_load(before) / 1000]")
+	if(!done_checks)
+		done_checks = 1
+		for(var/obj/item/P in probes)
+			var/turf/at = get_turf(P)
+			log_unit_test("NS13DBG [P.name] now at [at?.x],[at?.y] in=[P.loc?.type]")
+		for(var/obj/machinery/disposal/U in SSmachines.machinery)
+			if(U.z == z)
+				log_unit_test("NS13DBG disposal after [U.x],[U.y] mode=[U.mode] flush=[U.flush] pressure=[U.air_contents?.return_pressure()]")
+		for(var/obj/structure/bed/chair/ns13_bench/bow/BW in world)
+			log_unit_test("NS13DBG bowbench [BW.x],[BW.y] [BW.icon_state] dir=[BW.dir]")
+		for(var/obj/structure/railing/ns13_podium/R in world)
+			log_unit_test("NS13DBG rail [R.x],[R.y] [R.icon_state] dir=[R.dir]")
+		for(var/y = 31, y >= 14, y--)
+			var/row = ""
+			for(var/x = 90 to 101)
+				var/turf/T = locate(x, y, z)
+				row += istype(T, /turf/simulated/floor) ? "[round(T.get_lumcount() * 9)]" : "-"
+			log_unit_test("NS13DBG bowmap [y] [row]")
+		var/list/spots = list(\
+			"bow_floor" = list(90, 95, 14, 31), "podium" = list(95, 99, 21, 24), "catwalk_front" = list(100, 100, 20, 25),\
+			"corridor" = list(66, 80, 22, 22), "control" = list(54, 59, 18, 26), "tech_north" = list(50, 80, 31, 31))
+		for(var/key in spots)
+			var/list/r = spots[key]
+			var/total = 0
+			var/n = 0
+			var/low = 10
+			for(var/x = r[1] to r[2])
+				for(var/y = r[3] to r[4])
+					var/turf/T = locate(x, y, z)
+					if(!istype(T, /turf/simulated/floor))
+						continue
+					var/l = T.get_lumcount()
+					total += l
+					n++
+					low = min(low, l)
+			log_unit_test("NS13DBG light [key] avg=[n ? total / n : 0] min=[low] n=[n]")
 	pass("done")
 	return 1
