@@ -1,9 +1,10 @@
 /datum/unit_test/zz_ns13_debug
-	name = "NS13 DEBUG: rev103"
+	name = "NS13 DEBUG: rev103 b"
 	async = 1
 	var/started = 0
 	var/z = 0
 	var/done_checks = 0
+	var/list/probes = list()
 
 /// Реальная проходимость: волна из коридора по настоящей плотности турфов и объектов карты.
 /datum/unit_test/zz_ns13_debug/proc/open_turf(turf/T)
@@ -57,6 +58,18 @@
 		log_unit_test("NS13DBG computer [M.x],[M.y] stat=[M.stat] dir=[M.dir]")
 	for(var/obj/machinery/power/port_gen/pacman/G in SSmachines.machinery)
 		log_unit_test("NS13DBG generator [G.x],[G.y] connected=[G.powernet ? 1 : 0]")
+
+	for(var/obj/machinery/disposal/U in SSmachines.machinery)
+		if(U.z != z)
+			continue
+		var/obj/item/crowbar/P = new(U)
+		P.name = "probe [U.x],[U.y]"
+		probes += P
+		U.flush = 1
+		log_unit_test("NS13DBG disposal [U.x],[U.y] type=[U.type] trunk=[U.trunk ? 1 : 0] mode=[U.mode] powered=[U.is_powered()]")
+	for(var/obj/structure/disposaloutlet/OU in world)
+		if(OU.z == z)
+			log_unit_test("NS13DBG outlet [OU.x],[OU.y] dir=[OU.dir]")
 
 	// волна
 	var/turf/start = locate(75, 22, z)
@@ -122,10 +135,20 @@
 	return 1
 
 /datum/unit_test/zz_ns13_debug/check_result()
-	if(world.time < started + 250)
+	if(world.time < started + 700)
 		return 0
 	if(!done_checks)
 		done_checks = 1
+		for(var/obj/item/P in probes)
+			var/turf/at = get_turf(P)
+			log_unit_test("NS13DBG [P.name] now at [at?.x],[at?.y] in=[P.loc?.type]")
+		for(var/obj/machinery/disposal/U in SSmachines.machinery)
+			if(U.z == z)
+				log_unit_test("NS13DBG disposal after [U.x],[U.y] mode=[U.mode] flush=[U.flush] pressure=[U.air_contents?.return_pressure()]")
+		for(var/obj/structure/bed/chair/ns13_bench/bow/BW in world)
+			log_unit_test("NS13DBG bowbench [BW.x],[BW.y] [BW.icon_state] dir=[BW.dir]")
+		for(var/obj/structure/railing/ns13_podium/R in world)
+			log_unit_test("NS13DBG rail [R.x],[R.y] [R.icon_state] dir=[R.dir]")
 		for(var/y = 31, y >= 14, y--)
 			var/row = ""
 			for(var/x = 90 to 101)
