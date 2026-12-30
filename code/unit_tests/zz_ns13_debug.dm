@@ -52,11 +52,19 @@
 		pass("done")
 		return 1
 	var/elapsed = world.time - started
-	if(elapsed < 1500)
+	if(elapsed < 300)
 		if(!(round(elapsed / 10) % 20))
 			report("run")
 		return 0
 	report("end")
+	var/area/A = get_area(H)
+	log_unit_test("NS13DBG power helm stat=[H.stat] area=[A.type] equip=[A.power_equip] use_power=[H.use_power] channel=[H.power_channel] inoperable=[H.inoperable()]")
+	for(var/obj/machinery/M in A)
+		if(istype(M, /obj/machinery/power/apc))
+			var/obj/machinery/power/apc/C = M
+			log_unit_test("NS13DBG apc [M.x],[M.y] operating=[C.operating] equipment=[C.equipment] cell=[C.get_cell()?.percent()] stat=[C.stat] shorted=[C.shorted]")
+		else
+			log_unit_test("NS13DBG machine [M.type] [M.x],[M.y] stat=[M.stat]")
 	done = 1
 	var/before = G.shaft_rpm()
 	S.telegraph = 0
