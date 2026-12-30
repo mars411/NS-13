@@ -125,6 +125,11 @@
 				for(var/back = 0 to 1)
 					var/turf/from = back ? get_step(R, R.dir) : get_turf(R)
 					var/mob/living/carbon/human/H = new(from)
+					spawn(0)	// тестовый человек без игрока засыпает сам и срывает перелезание
+						while(H && !QDELETED(H))
+							H.sleeping = 0
+							H.set_stat(CONSCIOUS)
+							sleep(1)
 					var/before = "[H.x],[H.y]"
 					var/state = "stat=[H.stat] incap=[H.incapacitated()] can=[R.can_climb(H)]"
 					sleep(back ? 0 : 40)
