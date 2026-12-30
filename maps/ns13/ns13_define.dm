@@ -13,6 +13,12 @@
 
 	allowed_spawns = list("Arrivals Shuttle")
 
+	// Этап B: вокруг лодки океан на овермапе (submarine_overmap.dm).
+	use_overmap = TRUE
+	overmap_size = 30
+	overmap_turf = /turf/unsimulated/map/ns13_sea
+	overmap_edge_turf = /turf/unsimulated/map/edge/ns13
+
 	shuttle_docked_message = "The shuttle has docked."
 	shuttle_leaving_dock = "The shuttle has departed from home dock."
 	shuttle_called_message = "A scheduled transfer shuttle has been sent."

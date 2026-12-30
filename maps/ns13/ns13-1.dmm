@@ -3,6 +3,9 @@
 /turf/space/ns13_sea,
 /area/space)
 "aA" = (
+/turf/simulated/floor/reinforced,
+/area/ns13/deck3/shaft_room)
+"aB" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
@@ -12,21 +15,21 @@
 /obj/machinery/submarine_drain_pump,
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"aB" = (
+"aC" = (
 /obj/machinery/atmospherics/pipe/cap/visible/supply{
 	dir = 4
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"aC" = (
+"aD" = (
 /obj/machinery/light/small/ns13_tech{
 	dir = 2
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"aD" = (
+"aE" = (
 /obj/machinery/light{
 	dir = 1
 	},
@@ -35,7 +38,7 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"aE" = (
+"aF" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -43,11 +46,11 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"aF" = (
+"aG" = (
 /obj/structure/submarine_shaft/gearbox,
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"aG" = (
+"aH" = (
 /obj/machinery/light{
 	dir = 2
 	},
@@ -56,72 +59,72 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"aH" = (
+"aI" = (
 /obj/machinery/atmospherics/pipe/cap/visible/scrubbers{
 	dir = 4
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"aI" = (
+"aJ" = (
 /obj/machinery/atmospherics/pipe/simple/visible/supply{
 	dir = 8
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"aJ" = (
+"aK" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"aK" = (
+"aL" = (
 /obj/structure/submarine_shaft,
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"aL" = (
+"aM" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"aM" = (
+"aN" = (
 /obj/machinery/atmospherics/pipe/simple/visible/scrubbers{
 	dir = 8
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"aN" = (
+"aO" = (
 /obj/decal/cleanable/cobweb2,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"aO" = (
+"aP" = (
 /obj/structure/submarine_shaft/bearing,
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"aP" = (
+"aQ" = (
 /turf/simulated/wall/prepainted{
 	color = "#5f5a50";
 	paint_color = "#5f5a50";
 	stripe_color = "#b08a3a"
 	},
 /area/ns13/deck3/tech)
-"aQ" = (
+"aR" = (
 /turf/simulated/wall/r_wall/prepainted{
 	color = "#5f5a50";
 	paint_color = "#5f5a50";
 	stripe_color = "#b08a3a"
 	},
 /area/ns13/deck3/tech)
-"aR" = (
+"aS" = (
 /obj/decal/cleanable/cobweb,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"aS" = (
+"aT" = (
 /obj/structure/table/rack,
 /obj/item/wrench,
 /obj/item/crowbar,
@@ -130,12 +133,12 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"aT" = (
+"aU" = (
 /obj/structure/closet/toolcloset,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"aU" = (
+"aV" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
@@ -144,7 +147,7 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"aV" = (
+"aW" = (
 /obj/machinery/power/apc/high{
 	dir = 4;
 	locked = 0;
@@ -159,7 +162,7 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"aW" = (
+"aX" = (
 /obj/floor_decal/industrial/warning{
 	dir = 4
 	},
@@ -169,7 +172,7 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"aX" = (
+"aY" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
@@ -178,7 +181,7 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"aY" = (
+"aZ" = (
 /obj/machinery/atmospherics/pipe/simple/visible/scrubbers{
 	dir = 8
 	},
@@ -187,21 +190,11 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"aZ" = (
-/obj/machinery/light/small/ns13_tech{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/tech)
 "aa" = (
-/turf/simulated/wall/r_wall/prepainted{
-	color = "#55585c";
-	paint_color = "#55585c";
-	stripe_color = "#8a8f94"
-	},
-/area/ns13/deck3/tech)
+/obj/overmap/visitable/ship/ns13,
+/turf/space/ns13_sea,
+/area/space)
 "ab" = (
-/obj/structure/submarine_shaft,
 /turf/simulated/wall/r_wall/prepainted{
 	color = "#55585c";
 	paint_color = "#55585c";
@@ -209,47 +202,55 @@
 	},
 /area/ns13/deck3/tech)
 "ac" = (
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
+/obj/structure/submarine_shaft,
+/turf/simulated/wall/r_wall/prepainted{
+	color = "#55585c";
+	paint_color = "#55585c";
+	stripe_color = "#8a8f94"
+	},
 /area/ns13/deck3/tech)
 "ad" = (
-/obj/structure/submarine_shaft,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
 "ae" = (
-/obj/decal/cleanable/dirt,
+/obj/structure/submarine_shaft,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
 "af" = (
-/obj/structure/reagent_dispensers/watertank,
+/obj/decal/cleanable/dirt,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
 "ag" = (
-/obj/item/ns13_gear,
+/obj/structure/reagent_dispensers/watertank,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
 "ah" = (
-/obj/structure/submarine_shaft/bearing,
+/obj/item/ns13_gear,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
 "ai" = (
-/obj/structure/reagent_dispensers/fueltank,
+/obj/structure/submarine_shaft/bearing,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
 "aj" = (
+/obj/structure/reagent_dispensers/fueltank,
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/tech)
+"ak" = (
 /obj/machinery/light/small/ns13_tech{
 	dir = 1
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"ak" = (
+"al" = (
 /obj/structure/cable{
 	d1 = 2;
 	d2 = 4;
@@ -258,7 +259,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"al" = (
+"am" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -267,7 +268,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"am" = (
+"an" = (
 /obj/structure/cable{
 	d2 = 1;
 	icon_state = "0-1"
@@ -283,7 +284,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"an" = (
+"ao" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -293,7 +294,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"ao" = (
+"ap" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -303,7 +304,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"ap" = (
+"aq" = (
 /obj/machinery/light/small/ns13_tech{
 	dir = 2
 	},
@@ -315,33 +316,21 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"aq" = (
+"ar" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
 	icon_state = "4-8"
 	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/tech)
-"ar" = (
-/obj/structure/closet/crate,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
 "as" = (
-/turf/simulated/wall/prepainted{
-	color = "#5a5f66";
-	paint_color = "#5a5f66";
-	stripe_color = "#c8472b"
-	},
-/area/ns13/deck3/shaft_room)
+/obj/structure/closet/crate,
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/tech)
 "at" = (
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
 /turf/simulated/wall/prepainted{
 	color = "#5a5f66";
 	paint_color = "#5a5f66";
@@ -349,7 +338,11 @@
 	},
 /area/ns13/deck3/shaft_room)
 "au" = (
-/obj/structure/submarine_shaft,
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
 /turf/simulated/wall/prepainted{
 	color = "#5a5f66";
 	paint_color = "#5a5f66";
@@ -357,13 +350,21 @@
 	},
 /area/ns13/deck3/shaft_room)
 "av" = (
+/obj/structure/submarine_shaft,
+/turf/simulated/wall/prepainted{
+	color = "#5a5f66";
+	paint_color = "#5a5f66";
+	stripe_color = "#c8472b"
+	},
+/area/ns13/deck3/shaft_room)
+"aw" = (
 /obj/machinery/door/submarine_hatch{
 	name = "hatch: shaft / tech bay";
 	nsr_ru_note = "люк: вал / техотсек"
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/shaft_room)
-"aw" = (
+"ax" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
@@ -373,7 +374,7 @@
 /obj/structure/flora/pottedplant/overgrown,
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"ax" = (
+"ay" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -384,48 +385,54 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"ay" = (
+"az" = (
 /obj/floor_decal/industrial/warning{
 	dir = 8
 	},
 /obj/structure/submarine_shaft,
 /turf/simulated/floor/reinforced,
 /area/ns13/deck3/shaft_room)
-"az" = (
-/turf/simulated/floor/reinforced,
-/area/ns13/deck3/shaft_room)
 "bA" = (
+/obj/machinery/light/spot{
+	dir = 2
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 2
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/turbine_hall)
+"bB" = (
 /obj/machinery/atmospherics/pipe/cap/visible/scrubbers{
 	dir = 8
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"bB" = (
+"bC" = (
 /obj/structure/table/rack,
 /obj/random/material,
 /obj/random/tool,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"bC" = (
+"bD" = (
 /obj/structure/table/rack,
 /obj/random/material,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"bD" = (
+"bE" = (
 /obj/structure/table/rack,
 /obj/item/tank/oxygen,
 /obj/random/maintenance,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"bE" = (
+"bF" = (
 /obj/machinery/door/airlock/maintenance{
 	name = "maintenance: air";
 	nsr_ru_note = "техкомната: воздушная"
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"bF" = (
+"bG" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
@@ -436,25 +443,25 @@
 /obj/item/clothing/head/welding,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bG" = (
+"bH" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
 /obj/structure/closet/toolcloset,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bH" = (
+"bI" = (
 /obj/structure/table/rack,
 /obj/item/tank/oxygen,
 /obj/random/tank,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"bI" = (
+"bJ" = (
 /obj/random/tool,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"bJ" = (
+"bK" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -464,7 +471,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"bK" = (
+"bL" = (
 /obj/machinery/rotating_alarm/submarine/turbine{
 	dir = 2
 	},
@@ -473,26 +480,26 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bL" = (
+"bM" = (
 /obj/structure/submarine_cooling_part{
 	dir = 6
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bM" = (
+"bN" = (
 /obj/structure/submarine_cooling_part{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bN" = (
+"bO" = (
 /obj/machinery/submarine_cooling_pump,
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bO" = (
+"bP" = (
 /obj/structure/submarine_cooling_part{
 	dir = 1
 	},
@@ -502,19 +509,12 @@
 	stripe_color = "#4aa3c7"
 	},
 /area/ns13/deck3/turbine_hall)
-"bP" = (
+"bQ" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
 	icon_state = "4-8"
 	},
-/obj/structure/submarine_cooling_part{
-	dir = 1
-	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/tech)
-"bQ" = (
 /obj/structure/submarine_cooling_part{
 	dir = 1
 	},
@@ -525,85 +525,92 @@
 /obj/structure/submarine_cooling_part{
 	dir = 1
 	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/tech)
+"bS" = (
+/obj/structure/submarine_cooling_part{
+	dir = 1
+	},
 /turf/simulated/wall/r_wall/prepainted{
 	color = "#55585c";
 	paint_color = "#55585c";
 	stripe_color = "#8a8f94"
 	},
 /area/ns13/deck3/tech)
-"bS" = (
+"bT" = (
 /obj/structure/submarine_cooling_part/radiator{
 	dir = 1
 	rank = 1
 	},
 /turf/space/ns13_sea,
 /area/space)
-"bT" = (
+"bU" = (
 /obj/structure/submarine_cooling_part/radiator{
 	dir = 5
 	rank = 0.75
 	},
 /turf/space/ns13_sea,
 /area/space)
-"bU" = (
+"bV" = (
 /obj/random/tech_supply,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"bV" = (
+"bW" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 6
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bW" = (
+"bX" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bX" = (
+"bY" = (
 /obj/machinery/atmospherics/pipe/manifold/visible{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bY" = (
+"bZ" = (
 /obj/machinery/atmospherics/binary/submarine_condenser{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bZ" = (
-/obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
-	dir = 5
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/turbine_hall)
 "ba" = (
+/obj/machinery/light/small/ns13_tech{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
 "bb" = (
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/tech)
+"bc" = (
 /obj/machinery/light/small/ns13_tech{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"bc" = (
+"bd" = (
 /turf/simulated/wall/prepainted{
 	color = "#5f6d78";
 	paint_color = "#5f6d78";
 	stripe_color = "#4aa3c7"
 	},
 /area/ns13/deck3/turbine_hall)
-"bd" = (
+"be" = (
 /obj/machinery/door/submarine_hatch{
 	name = "hatch: shaft / turbines";
 	nsr_ru_note = "люк: вал / турбины"
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/turbine_hall)
-"be" = (
+"bf" = (
 /obj/structure/sign/ns13_room/spares,
 /turf/simulated/wall/prepainted{
 	color = "#5f5a50";
@@ -611,32 +618,26 @@
 	stripe_color = "#b08a3a"
 	},
 /area/ns13/deck3/tech)
-"bf" = (
+"bg" = (
 /obj/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"bg" = (
+"bh" = (
 /obj/structure/closet/crate,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"bh" = (
+"bi" = (
 /obj/machinery/portable_atmospherics/canister/air,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"bi" = (
+"bj" = (
 /obj/machinery/submarine_drain_pump,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"bj" = (
+"bk" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
-/obj/floor_decal/industrial/warning{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/turbine_hall)
-"bk" = (
 /obj/floor_decal/industrial/warning{
 	dir = 8
 	},
@@ -646,23 +647,29 @@
 /obj/floor_decal/industrial/warning{
 	dir = 8
 	},
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/turbine_hall)
+"bm" = (
+/obj/floor_decal/industrial/warning{
+	dir = 8
+	},
 /obj/item/device/radio/intercom{
 	dir = 4;
 	pixel_x = -21
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bm" = (
+"bn" = (
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bn" = (
+"bo" = (
 /obj/machinery/fabricator,
 /obj/floor_decal/industrial/warning{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bo" = (
+"bp" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
@@ -672,14 +679,14 @@
 /obj/structure/flora/pottedplant/bamboo,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bp" = (
+"bq" = (
 /obj/machinery/door/airlock/maintenance{
 	name = "maintenance: spares";
 	nsr_ru_note = "техкомната: запчасти"
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"bq" = (
+"br" = (
 /obj/machinery/atmospherics/pipe/simple/visible/supply{
 	dir = 8
 	},
@@ -687,34 +694,34 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"br" = (
+"bs" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
 /obj/structure/closet/crate,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bs" = (
+"bt" = (
 /obj/machinery/computer/submarine_turbine_console,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bt" = (
+"bu" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"bu" = (
+"bv" = (
 /obj/structure/table/rack,
 /obj/random/tech_supply,
 /obj/random/maintenance,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"bv" = (
+"bw" = (
 /obj/machinery/portable_atmospherics/powered/scrubber,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"bw" = (
+"bx" = (
 /obj/structure/sign/ns13_room/air,
 /turf/simulated/wall/prepainted{
 	color = "#5f5a50";
@@ -722,32 +729,33 @@
 	stripe_color = "#b08a3a"
 	},
 /area/ns13/deck3/tech)
-"bx" = (
+"by" = (
 /obj/machinery/atmospherics/pipe/cap/visible/supply{
 	dir = 8
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"by" = (
-/obj/machinery/light/spot{
-	dir = 1
-	},
-/obj/floor_decal/industrial/warning{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/turbine_hall)
 "bz" = (
 /obj/machinery/light/spot{
-	dir = 2
+	dir = 1
 	},
 /obj/floor_decal/industrial/warning{
-	dir = 2
+	dir = 1
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
 "cA" = (
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/structure/reagent_dispensers/watertank,
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/tech)
+"cB" = (
 /obj/machinery/light/spot{
 	dir = 1
 	},
@@ -761,7 +769,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cB" = (
+"cC" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -769,7 +777,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cC" = (
+"cD" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -782,7 +790,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"cD" = (
+"cE" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -792,7 +800,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"cE" = (
+"cF" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -803,13 +811,13 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cF" = (
+"cG" = (
 /obj/machinery/atmospherics/binary/submarine_turbine_section/lp1{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cG" = (
+"cH" = (
 /obj/structure/cable{
 	d2 = 8;
 	icon_state = "0-8"
@@ -817,7 +825,7 @@
 /obj/machinery/power/submarine_turbine_generator,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cH" = (
+"cI" = (
 /obj/machinery/light/small/ns13_tech{
 	dir = 2
 	},
@@ -829,7 +837,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"cI" = (
+"cJ" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -843,18 +851,18 @@
 /obj/item/submarine_turbine_blade/large,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cJ" = (
+"cK" = (
 /obj/structure/hygiene/drain/bath/submarine,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cK" = (
+"cL" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
 /obj/machinery/submarine_drain_pump,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cL" = (
+"cM" = (
 /obj/machinery/light/small/ns13_tech{
 	dir = 1
 	},
@@ -866,31 +874,31 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"cM" = (
+"cN" = (
 /obj/machinery/atmospherics/binary/submarine_turbine_section/hp{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cN" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/turbine_hall)
 "cO" = (
-/obj/machinery/atmospherics/binary/submarine_relief_valve{
+/obj/machinery/atmospherics/pipe/manifold/visible{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
 "cP" = (
+/obj/machinery/atmospherics/binary/submarine_relief_valve{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/turbine_hall)
+"cQ" = (
 /obj/machinery/atmospherics/pipe/manifold/visible{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cQ" = (
+"cR" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
@@ -900,7 +908,7 @@
 /obj/item/device/multitool,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cR" = (
+"cS" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -914,7 +922,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"cS" = (
+"cT" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 8;
@@ -923,7 +931,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"cT" = (
+"cU" = (
 /obj/structure/cable{
 	d1 = 2;
 	d2 = 8;
@@ -937,7 +945,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cU" = (
+"cV" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -951,7 +959,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cV" = (
+"cW" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -965,7 +973,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cW" = (
+"cX" = (
 /obj/machinery/atmospherics/pipe/manifold/visible{
 	dir = 2
 	},
@@ -982,7 +990,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cX" = (
+"cY" = (
 /obj/machinery/power/apc/high{
 	dir = 4;
 	locked = 0;
@@ -997,7 +1005,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cY" = (
+"cZ" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 8
 	},
@@ -1010,32 +1018,32 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cZ" = (
-/obj/floor_decal/industrial/warning{
-	dir = 4
+"ca" = (
+/obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
+	dir = 5
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"ca" = (
+"cb" = (
 /obj/structure/submarine_cooling_part/radiator{
 	dir = 4
 	rank = 0.5
 	},
 /turf/space/ns13_sea,
 /area/space)
-"cb" = (
+"cc" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cc" = (
+"cd" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cd" = (
+"ce" = (
 /obj/structure/cable{
 	d2 = 4;
 	icon_state = "0-4"
@@ -1043,22 +1051,16 @@
 /obj/machinery/power/submarine_load_bank,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"ce" = (
+"cf" = (
 /obj/structure/submarine_cooling_part/hot{
 	dir = 10
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cf" = (
+"cg" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 8
 	},
-/obj/structure/submarine_cooling_part/hot{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/turbine_hall)
-"cg" = (
 /obj/structure/submarine_cooling_part/hot{
 	dir = 1
 	},
@@ -1068,12 +1070,18 @@
 /obj/structure/submarine_cooling_part/hot{
 	dir = 1
 	},
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/turbine_hall)
+"ci" = (
+/obj/structure/submarine_cooling_part/hot{
+	dir = 1
+	},
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"ci" = (
+"cj" = (
 /obj/structure/submarine_cooling_part/hot{
 	dir = 1
 	},
@@ -1083,7 +1091,7 @@
 	stripe_color = "#4aa3c7"
 	},
 /area/ns13/deck3/turbine_hall)
-"cj" = (
+"ck" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -1095,14 +1103,14 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"ck" = (
+"cl" = (
 /obj/structure/submarine_cooling_part/hot{
 	dir = 1
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"cl" = (
+"cm" = (
 /obj/structure/submarine_cooling_part/hot{
 	dir = 1
 	},
@@ -1110,7 +1118,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"cm" = (
+"cn" = (
 /obj/structure/submarine_cooling_part/hot{
 	dir = 1
 	},
@@ -1120,28 +1128,28 @@
 	stripe_color = "#8a8f94"
 	},
 /area/ns13/deck3/tech)
-"cn" = (
+"co" = (
 /obj/structure/submarine_cooling_part/radiator{
 	dir = 1
 	rank = 0
 	},
 /turf/space/ns13_sea,
 /area/space)
-"co" = (
+"cp" = (
 /obj/structure/submarine_cooling_part/radiator{
 	dir = 9
 	rank = 0.25
 	},
 /turf/space/ns13_sea,
 /area/space)
-"cp" = (
+"cq" = (
 /obj/structure/table/rack,
 /obj/item/stack/material/steel/fifty,
 /obj/item/stack/material/glass/fifty,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"cq" = (
+"cr" = (
 /obj/structure/cable{
 	d2 = 2;
 	icon_state = "0-2"
@@ -1157,7 +1165,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"cr" = (
+"cs" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -1169,7 +1177,7 @@
 	stripe_color = "#4aa3c7"
 	},
 /area/ns13/deck3/turbine_hall)
-"cs" = (
+"ct" = (
 /obj/structure/cable{
 	d2 = 1;
 	icon_state = "0-1"
@@ -1188,7 +1196,7 @@
 /obj/structure/closet/toolcloset,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"ct" = (
+"cu" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 8
 	},
@@ -1199,7 +1207,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cu" = (
+"cv" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -1207,7 +1215,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cv" = (
+"cw" = (
 /obj/machinery/atmospherics/binary/submarine_turbine_section/lp2{
 	dir = 8
 	},
@@ -1218,7 +1226,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cw" = (
+"cx" = (
 /obj/structure/cable{
 	d2 = 8;
 	icon_state = "0-8"
@@ -1233,30 +1241,29 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cx" = (
+"cy" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cy" = (
+"cz" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
 /obj/structure/closet/crate,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cz" = (
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/structure/reagent_dispensers/watertank,
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/tech)
 "dA" = (
+/obj/machinery/light/small/ns13_tech{
+	dir = 2
+	},
+/obj/machinery/atmospherics/pipe/cap/visible/supply{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/tech)
+"dB" = (
 /obj/machinery/light{
 	dir = 1
 	},
@@ -1265,24 +1272,24 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dB" = (
-/turf/simulated/floor/tiled/steel_grid,
-/area/ns13/deck3/reactor_hall)
 "dC" = (
-/obj/structure/hygiene/drain/bath/submarine,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
 "dD" = (
+/obj/structure/hygiene/drain/bath/submarine,
+/turf/simulated/floor/tiled/steel_grid,
+/area/ns13/deck3/reactor_hall)
+"dE" = (
 /obj/machinery/atmospherics/unary/tank/submarine_reactor_steam_port{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dE" = (
+"dF" = (
 /obj/machinery/submarine_blowdown_valve,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dF" = (
+"dG" = (
 /obj/machinery/light{
 	dir = 2
 	},
@@ -1291,7 +1298,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dG" = (
+"dH" = (
 /obj/floor_decal/industrial/warning{
 	dir = 8
 	},
@@ -1304,7 +1311,7 @@
 	stripe_color = "#e0a020"
 	},
 /area/ns13/deck3/reactor_hall)
-"dH" = (
+"dI" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
@@ -1316,13 +1323,13 @@
 /obj/structure/curtain/open/shower/engineering,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dI" = (
+"dJ" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dJ" = (
+"dK" = (
 /obj/structure/submarine_tank_glass{
 	tank_pos = "t"
 	},
@@ -1331,13 +1338,13 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dK" = (
+"dL" = (
 /obj/structure/submarine_tank_glass{
 	tank_pos = "m"
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dL" = (
+"dM" = (
 /obj/structure/submarine_tank_glass{
 	tank_pos = "b"
 	},
@@ -1346,7 +1353,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dM" = (
+"dN" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -1358,7 +1365,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"dN" = (
+"dO" = (
 /obj/structure/sign/ns13_room/pumps,
 /turf/simulated/wall/prepainted{
 	color = "#5f5a50";
@@ -1366,43 +1373,43 @@
 	stripe_color = "#b08a3a"
 	},
 /area/ns13/deck3/tech)
-"dO" = (
+"dP" = (
 /obj/machinery/atmospherics/pipe/simple/visible/supply{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"dP" = (
+"dQ" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dQ" = (
+"dR" = (
 /obj/machinery/submarine_steam_generator,
 /obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dR" = (
+"dS" = (
 /obj/machinery/atmospherics/unary/tank/submarine_feed_inlet{
 	dir = 4
 	},
 /obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dS" = (
+"dT" = (
 /obj/machinery/submarine_deaerator,
 /obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dT" = (
+"dU" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
 /obj/machinery/submarine_drain_pump,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dU" = (
+"dV" = (
 /obj/floor_decal/industrial/warning{
 	dir = 8
 	},
@@ -1416,7 +1423,7 @@
 	stripe_color = "#e0a020"
 	},
 /area/ns13/deck3/reactor_hall)
-"dV" = (
+"dW" = (
 /obj/machinery/light{
 	dir = 1
 	},
@@ -1428,7 +1435,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dW" = (
+"dX" = (
 /obj/structure/submarine_tank_glass{
 	tank_pos = "tr"
 	},
@@ -1437,13 +1444,13 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dX" = (
+"dY" = (
 /obj/machinery/atmospherics/unary/tank/submarine_water_tank{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dY" = (
+"dZ" = (
 /obj/structure/submarine_tank_glass{
 	tank_pos = "br"
 	},
@@ -1452,19 +1459,13 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dZ" = (
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/machinery/atmospherics/pipe/simple/visible/scrubbers{
-	dir = 8
-	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/tech)
 "da" = (
+/obj/floor_decal/industrial/warning{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/turbine_hall)
+"db" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
@@ -1473,7 +1474,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"db" = (
+"dc" = (
 /obj/structure/cable{
 	d1 = 2;
 	d2 = 8;
@@ -1483,7 +1484,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"dc" = (
+"dd" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 4;
@@ -1492,14 +1493,14 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"dd" = (
+"de" = (
 /turf/simulated/wall/prepainted{
 	color = "#55585c";
 	paint_color = "#55585c";
 	stripe_color = "#8a8f94"
 	},
 /area/ns13/deck3/tech)
-"de" = (
+"df" = (
 /obj/machinery/door/submarine_hatch,
 /obj/structure/cable{
 	d1 = 4;
@@ -1508,14 +1509,14 @@
 	},
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"df" = (
+"dg" = (
 /turf/simulated/wall/r_wall/prepainted{
 	color = "#6c6f73";
 	paint_color = "#6c6f73";
 	stripe_color = "#e0a020"
 	},
 /area/ns13/deck3/reactor_hall)
-"dg" = (
+"dh" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 8
 	},
@@ -1525,14 +1526,14 @@
 	stripe_color = "#e0a020"
 	},
 /area/ns13/deck3/reactor_hall)
-"dh" = (
+"di" = (
 /obj/machinery/door/submarine_hatch{
 	name = "airlock hatch: turbines";
 	nsr_ru_note = "люк тамбура: турбины"
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/reactor_hall)
-"di" = (
+"dj" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 8
 	},
@@ -1542,7 +1543,7 @@
 	stripe_color = "#e0a020"
 	},
 /area/ns13/deck3/reactor_hall)
-"dj" = (
+"dk" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
@@ -1551,7 +1552,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dk" = (
+"dl" = (
 /obj/machinery/light{
 	dir = 8
 	},
@@ -1560,13 +1561,13 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dl" = (
+"dm" = (
 /obj/floor_decal/industrial/warning{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dm" = (
+"dn" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 6
 	},
@@ -1575,7 +1576,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dn" = (
+"do" = (
 /obj/machinery/atmospherics/pipe/manifold/visible{
 	dir = 8
 	},
@@ -1587,7 +1588,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"do" = (
+"dp" = (
 /obj/machinery/atmospherics/valve/open{
 	dir = 1
 	},
@@ -1599,7 +1600,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dp" = (
+"dq" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 1
 	},
@@ -1609,7 +1610,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dq" = (
+"dr" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 1
 	},
@@ -1621,7 +1622,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dr" = (
+"ds" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 9
 	},
@@ -1637,7 +1638,7 @@
 	stripe_color = "#e0a020"
 	},
 /area/ns13/deck3/reactor_hall)
-"ds" = (
+"dt" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
@@ -1651,7 +1652,7 @@
 /obj/structure/closet/radiation,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dt" = (
+"du" = (
 /obj/floor_decal/industrial/warning{
 	dir = 8
 	},
@@ -1660,7 +1661,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"du" = (
+"dv" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 4
 	},
@@ -1676,7 +1677,7 @@
 	stripe_color = "#e0a020"
 	},
 /area/ns13/deck3/reactor_hall)
-"dv" = (
+"dw" = (
 /obj/structure/submarine_tank_glass{
 	tank_pos = "tl"
 	},
@@ -1688,7 +1689,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dw" = (
+"dx" = (
 /obj/structure/submarine_tank_glass{
 	tank_pos = "ml"
 	},
@@ -1697,7 +1698,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dx" = (
+"dy" = (
 /obj/structure/submarine_tank_glass{
 	tank_pos = "bl"
 	},
@@ -1709,23 +1710,24 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"dy" = (
+"dz" = (
 /obj/structure/table/rack,
 /obj/item/wrench,
 /obj/item/reagent_containers/glass/bucket,
 /obj/random/toolbox,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"dz" = (
-/obj/machinery/light/small/ns13_tech{
-	dir = 2
-	},
-/obj/machinery/atmospherics/pipe/cap/visible/supply{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/tech)
 "eA" = (
+/obj/floor_decal/industrial/warning{
+	dir = 1
+	},
+/turf/simulated/wall/prepainted{
+	color = "#6c6f73";
+	paint_color = "#6c6f73";
+	stripe_color = "#e0a020"
+	},
+/area/ns13/deck3/reactor_hall)
+"eB" = (
 /obj/machinery/door/submarine_hatch{
 	name = "airlock hatch: reactor";
 	nsr_ru_note = "люк тамбура: реактор"
@@ -1738,7 +1740,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"eB" = (
+"eC" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 4
 	},
@@ -1754,7 +1756,7 @@
 	stripe_color = "#e0a020"
 	},
 /area/ns13/deck3/reactor_hall)
-"eC" = (
+"eD" = (
 /obj/machinery/door/airlock{
 	name = "door: water tank";
 	nsr_ru_note = "дверь: бак воды"
@@ -1770,7 +1772,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"eD" = (
+"eE" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
@@ -1780,7 +1782,7 @@
 	stripe_color = "#e0a020"
 	},
 /area/ns13/deck3/reactor_hall)
-"eE" = (
+"eF" = (
 /obj/structure/railing/mapped{
 	dir = 8
 	},
@@ -1790,11 +1792,11 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/reactor_hall)
-"eF" = (
+"eG" = (
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/reactor_hall)
-"eG" = (
+"eH" = (
 /obj/structure/submarine_primary_pipe/hot{
 	dir = 4
 	},
@@ -1804,7 +1806,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/reactor_hall)
-"eH" = (
+"eI" = (
 /obj/structure/submarine_primary_pipe/cold{
 	dir = 4
 	},
@@ -1814,28 +1816,28 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/reactor_hall)
-"eI" = (
-/obj/structure/railing/mapped{
-	dir = 8
-	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/reactor_hall)
 "eJ" = (
-/obj/floor_decal/industrial/warning{
+/obj/structure/railing/mapped{
 	dir = 8
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/reactor_hall)
 "eK" = (
+/obj/floor_decal/industrial/warning{
+	dir = 8
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/reactor_hall)
+"eL" = (
 /obj/structure/railing/mapped{
 	dir = 2
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/reactor_hall)
-"eL" = (
+"eM" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 10
 	},
@@ -1847,7 +1849,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"eM" = (
+"eN" = (
 /obj/machinery/atmospherics/valve/submarine_water{
 	dir = 1
 	},
@@ -1859,13 +1861,13 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"eN" = (
+"eO" = (
 /obj/machinery/atmospherics/pipe/manifold/visible/submarine_water{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"eO" = (
+"eP" = (
 /obj/structure/closet/crate/submarine_filters,
 /obj/floor_decal/industrial/outline/yellow,
 /obj/floor_decal/industrial/warning{
@@ -1876,25 +1878,25 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"eP" = (
+"eQ" = (
 /obj/structure/reagent_dispensers/fueltank,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"eQ" = (
+"eR" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/reactor_hall)
-"eR" = (
+"eS" = (
 /obj/structure/railing/mapped{
 	dir = 4
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/reactor_hall)
-"eS" = (
+"eT" = (
 /obj/structure/submarine_primary_pipe/hot{
 	dir = 4
 	},
@@ -1904,7 +1906,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/reactor_hall)
-"eT" = (
+"eU" = (
 /obj/structure/submarine_primary_pipe/cold{
 	dir = 4
 	},
@@ -1914,19 +1916,19 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/reactor_hall)
-"eU" = (
+"eV" = (
 /obj/structure/submarine_ledge{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"eV" = (
+"eW" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"eW" = (
+"eX" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -1939,7 +1941,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"eX" = (
+"eY" = (
 /obj/structure/sign/ns13_room/mechanic,
 /turf/simulated/wall/prepainted{
 	color = "#5f5a50";
@@ -1947,75 +1949,77 @@
 	stripe_color = "#b08a3a"
 	},
 /area/ns13/deck3/tech)
-"eY" = (
+"eZ" = (
 /obj/structure/table/rack,
 /obj/random/material,
 /obj/item/stack/material/rods/fifty,
 /obj/item/pipe,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"eZ" = (
-/obj/machinery/light{
-	dir = 1
+"ea" = (
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
 	},
-/obj/floor_decal/industrial/warning{
-	dir = 1
+/obj/machinery/atmospherics/pipe/simple/visible/scrubbers{
+	dir = 8
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
-/area/ns13/deck3/reactor_hall)
-"ea" = (
+/area/ns13/deck3/tech)
+"eb" = (
 /obj/machinery/door/airlock/maintenance{
 	name = "maintenance: pumps";
 	nsr_ru_note = "техкомната: насосная"
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"eb" = (
+"ec" = (
 /obj/machinery/atmospherics/pipe/cap/visible/supply{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"ec" = (
+"ed" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
 /obj/machinery/submarine_drain_pump,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"ed" = (
+"ee" = (
 /obj/floor_decal/industrial/warning{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"ee" = (
+"ef" = (
 /obj/structure/submarine_primary_pipe/hot{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"ef" = (
+"eg" = (
 /obj/structure/submarine_primary_pipe/cold{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"eg" = (
+"eh" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 10
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"eh" = (
+"ei" = (
 /obj/machinery/atmospherics/binary/submarine_feed_pump{
 	dir = 1
 	},
 /obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"ei" = (
+"ej" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 1
 	},
@@ -2025,7 +2029,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"ej" = (
+"ek" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 1
 	},
@@ -2041,7 +2045,7 @@
 	stripe_color = "#e0a020"
 	},
 /area/ns13/deck3/reactor_hall)
-"ek" = (
+"el" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 1
 	},
@@ -2056,7 +2060,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"el" = (
+"em" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 1
 	},
@@ -2068,7 +2072,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"em" = (
+"en" = (
 /obj/machinery/atmospherics/pipe/manifold/visible/submarine_water{
 	dir = 2
 	},
@@ -2084,7 +2088,7 @@
 	stripe_color = "#e0a020"
 	},
 /area/ns13/deck3/reactor_hall)
-"en" = (
+"eo" = (
 /obj/machinery/computer/submarine_water_console,
 /obj/machinery/light{
 	dir = 1
@@ -2097,14 +2101,14 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"eo" = (
+"ep" = (
 /obj/machinery/atmospherics/pipe/manifold/visible/submarine_water{
 	dir = 1
 	},
 /obj/structure/hygiene/drain/bath/submarine,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"ep" = (
+"eq" = (
 /obj/machinery/submarine_sea_intake,
 /obj/machinery/atmospherics/unary/tank/submarine_water_port{
 	dir = 1
@@ -2120,15 +2124,15 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"eq" = (
+"er" = (
 /obj/decal/cleanable/blood/oil,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"er" = (
+"es" = (
 /obj/structure/reagent_dispensers/watertank,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"es" = (
+"et" = (
 /obj/structure/submarine_ledge{
 	dir = 4
 	},
@@ -2137,13 +2141,13 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"et" = (
+"eu" = (
 /obj/structure/submarine_stairs{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"eu" = (
+"ev" = (
 /obj/structure/submarine_primary_pipe/hot{
 	dir = 4
 	},
@@ -2152,16 +2156,10 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"ev" = (
+"ew" = (
 /obj/structure/submarine_primary_pipe/cold{
 	dir = 4
 	},
-/obj/structure/submarine_ledge{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/steel_grid,
-/area/ns13/deck3/reactor_hall)
-"ew" = (
 /obj/structure/submarine_ledge{
 	dir = 4
 	},
@@ -2171,12 +2169,18 @@
 /obj/structure/submarine_ledge{
 	dir = 4
 	},
+/turf/simulated/floor/tiled/steel_grid,
+/area/ns13/deck3/reactor_hall)
+"ey" = (
+/obj/structure/submarine_ledge{
+	dir = 4
+	},
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"ey" = (
+"ez" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
@@ -2189,17 +2193,14 @@
 	stripe_color = "#e0a020"
 	},
 /area/ns13/deck3/reactor_hall)
-"ez" = (
-/obj/floor_decal/industrial/warning{
+"fA" = (
+/obj/machinery/submarine_pressurizer,
+/obj/structure/submarine_ledge{
 	dir = 1
 	},
-/turf/simulated/wall/prepainted{
-	color = "#6c6f73";
-	paint_color = "#6c6f73";
-	stripe_color = "#e0a020"
-	},
+/turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fA" = (
+"fB" = (
 /obj/structure/submarine_primary_pipe/hot{
 	dir = 9
 	},
@@ -2208,21 +2209,21 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fB" = (
+"fC" = (
 /obj/machinery/submarine_reactor_section/left_end,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fC" = (
+"fD" = (
 /obj/machinery/submarine_reactor_section/middle,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fD" = (
+"fE" = (
 /obj/structure/submarine_stairs{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fE" = (
+"fF" = (
 /obj/structure/closet/crate/submarine_repair,
 /obj/floor_decal/industrial/outline/yellow,
 /obj/floor_decal/industrial/warning{
@@ -2230,7 +2231,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fF" = (
+"fG" = (
 /obj/machinery/light/small/ns13_tech{
 	dir = 1
 	},
@@ -2248,7 +2249,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"fG" = (
+"fH" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -2258,7 +2259,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"fH" = (
+"fI" = (
 /obj/machinery/rotating_alarm/submarine/reactor{
 	dir = 2
 	},
@@ -2268,26 +2269,26 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/reactor_hall)
-"fI" = (
+"fJ" = (
 /obj/floor_decal/industrial/radiation/corner{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fJ" = (
-/obj/floor_decal/industrial/radiation{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/steel_grid,
-/area/ns13/deck3/reactor_hall)
 "fK" = (
-/obj/machinery/submarine_primary_pump,
 /obj/floor_decal/industrial/radiation{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
 "fL" = (
+/obj/machinery/submarine_primary_pump,
+/obj/floor_decal/industrial/radiation{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/steel_grid,
+/area/ns13/deck3/reactor_hall)
+"fM" = (
 /obj/structure/submarine_primary_pipe/cold{
 	dir = 9
 	},
@@ -2299,27 +2300,15 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fM" = (
+"fN" = (
 /obj/structure/submarine_primary_pipe/makeup{
 	dir = 10
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fN" = (
+"fO" = (
 /obj/machinery/submarine_makeup_pump,
 /obj/machinery/atmospherics/unary/tank/submarine_water_port{
-	dir = 2
-	},
-/turf/simulated/floor/tiled/steel_grid,
-/area/ns13/deck3/reactor_hall)
-"fO" = (
-/obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
-	dir = 1
-	},
-/obj/structure/submarine_ledge{
-	dir = 2
-	},
-/obj/machinery/light{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/steel_grid,
@@ -2328,18 +2317,20 @@
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 1
 	},
-/obj/structure/railing/mapped{
-	dir = 1
+/obj/structure/submarine_ledge{
+	dir = 2
 	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
+/obj/machinery/light{
+	dir = 2
+	},
+/turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
 "fQ" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 1
 	},
 /obj/structure/railing/mapped{
-	dir = 2
+	dir = 1
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
@@ -2348,6 +2339,16 @@
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 1
 	},
+/obj/structure/railing/mapped{
+	dir = 2
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/reactor_hall)
+"fS" = (
+/obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
+	dir = 1
+	},
 /obj/structure/submarine_ledge{
 	dir = 1
 	},
@@ -2356,19 +2357,19 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fS" = (
+"fT" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fT" = (
+"fU" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 9
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fU" = (
+"fV" = (
 /obj/structure/sign/ns13_room/electric,
 /turf/simulated/wall/prepainted{
 	color = "#5f5a50";
@@ -2376,14 +2377,14 @@
 	stripe_color = "#b08a3a"
 	},
 /area/ns13/deck3/tech)
-"fV" = (
+"fW" = (
 /obj/structure/table/standard,
 /obj/item/storage/toolbox/electrical,
 /obj/item/clothing/gloves/insulated,
 /obj/random/tech_supply,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"fW" = (
+"fX" = (
 /obj/structure/submarine_ledge{
 	dir = 4
 	},
@@ -2392,7 +2393,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fX" = (
+"fY" = (
 /obj/structure/submarine_ledge{
 	dir = 4
 	},
@@ -2401,7 +2402,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fY" = (
+"fZ" = (
 /obj/structure/submarine_ledge{
 	dir = 2
 	},
@@ -2410,14 +2411,17 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fZ" = (
-/obj/machinery/door/airlock/maintenance{
-	name = "maintenance: electrical";
-	nsr_ru_note = "техкомната: щитовая"
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/tech)
 "fa" = (
+/obj/machinery/light{
+	dir = 1
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 1
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/reactor_hall)
+"fb" = (
 /obj/structure/submarine_ledge{
 	dir = 8
 	},
@@ -2426,7 +2430,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fb" = (
+"fc" = (
 /obj/structure/submarine_primary_pipe/hot{
 	dir = 4
 	},
@@ -2438,7 +2442,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fc" = (
+"fd" = (
 /obj/structure/submarine_primary_pipe/cold{
 	dir = 4
 	},
@@ -2447,23 +2451,23 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fd" = (
-/obj/structure/submarine_stairs{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/steel_grid,
-/area/ns13/deck3/reactor_hall)
 "fe" = (
-/obj/structure/submarine_ledge{
-	dir = 8
-	},
-/obj/machinery/light{
+/obj/structure/submarine_stairs{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
 "ff" = (
 /obj/structure/submarine_ledge{
+	dir = 8
+	},
+/obj/machinery/light{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/steel_grid,
+/area/ns13/deck3/reactor_hall)
+"fg" = (
+/obj/structure/submarine_ledge{
 	dir = 2
 	},
 /obj/structure/submarine_ledge{
@@ -2474,14 +2478,14 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fg" = (
+"fh" = (
 /obj/structure/railing/mapped{
 	dir = 1
 	},
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/reactor_hall)
-"fh" = (
+"fi" = (
 /obj/structure/submarine_ledge{
 	dir = 1
 	},
@@ -2490,20 +2494,20 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fi" = (
+"fj" = (
 /obj/machinery/door/airlock/maintenance{
 	name = "maintenance: fitter";
 	nsr_ru_note = "техкомната: слесарная"
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"fj" = (
+"fk" = (
 /obj/structure/table/standard,
 /obj/item/weldingtool,
 /obj/random/tool,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"fk" = (
+"fl" = (
 /obj/structure/submarine_primary_pipe/hot{
 	dir = 4
 	},
@@ -2512,7 +2516,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fl" = (
+"fm" = (
 /obj/structure/submarine_primary_pipe/cold{
 	dir = 10
 	},
@@ -2521,7 +2525,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fm" = (
+"fn" = (
 /obj/structure/submarine_primary_pipe/cold{
 	dir = 1
 	},
@@ -2533,7 +2537,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fn" = (
+"fo" = (
 /obj/structure/submarine_primary_pipe/cold{
 	dir = 5
 	},
@@ -2545,23 +2549,23 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fo" = (
+"fp" = (
 /obj/structure/submarine_ledge{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fp" = (
+"fq" = (
 /obj/item/stool,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"fq" = (
+"fr" = (
 /obj/structure/table/standard,
 /obj/item/storage/toolbox/mechanical,
 /obj/random/tool,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"fr" = (
+"fs" = (
 /obj/structure/submarine_primary_pipe/hot{
 	dir = 10
 	},
@@ -2573,15 +2577,15 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fs" = (
+"ft" = (
 /obj/machinery/submarine_reactor_core,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"ft" = (
+"fu" = (
 /obj/machinery/submarine_reactor_section/right_end,
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fu" = (
+"fv" = (
 /obj/structure/submarine_primary_pipe/cold{
 	dir = 4
 	},
@@ -2590,13 +2594,13 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fv" = (
+"fw" = (
 /obj/structure/submarine_stairs{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fw" = (
+"fx" = (
 /obj/structure/closet/crate/submarine_fuel,
 /obj/floor_decal/industrial/outline/yellow,
 /obj/floor_decal/industrial/warning{
@@ -2604,7 +2608,7 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/ns13/deck3/reactor_hall)
-"fx" = (
+"fy" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -2614,7 +2618,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"fy" = (
+"fz" = (
 /obj/structure/sign/warning/radioactive,
 /turf/simulated/wall/r_wall/prepainted{
 	color = "#6c6f73";
@@ -2622,31 +2626,31 @@
 	stripe_color = "#e0a020"
 	},
 /area/ns13/deck3/reactor_hall)
-"fz" = (
-/obj/machinery/submarine_pressurizer,
-/obj/structure/submarine_ledge{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/steel_grid,
-/area/ns13/deck3/reactor_hall)
 "gA" = (
+/turf/simulated/wall/r_wall/prepainted{
+	color = "#4c5a66";
+	paint_color = "#4c5a66";
+	stripe_color = "#3f7fa8"
+	},
+/area/ns13/deck3/ballast)
+"gB" = (
 /obj/random/maintenance,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"gB" = (
+"gC" = (
 /obj/structure/largecrate,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"gC" = (
+"gD" = (
 /turf/simulated/wall/prepainted{
 	color = "#566a82";
 	paint_color = "#566a82";
 	stripe_color = "#9bc2ff"
 	},
 /area/ns13/deck3/control_room)
-"gD" = (
+"gE" = (
 /obj/machinery/light/small{
 	dir = 1
 	},
@@ -2659,7 +2663,7 @@
 /obj/structure/closet/radiation,
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gE" = (
+"gF" = (
 /obj/machinery/light/small{
 	dir = 2
 	},
@@ -2674,17 +2678,17 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gF" = (
+"gG" = (
 /turf/simulated/floor/beach/water/ocean/ns13_ballast,
 /area/ns13/deck3/ballast)
-"gG" = (
+"gH" = (
 /obj/machinery/door/submarine_hatch{
 	name = "airlock hatch: control room";
 	nsr_ru_note = "люк тамбура: БЩУ"
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/control_room)
-"gH" = (
+"gI" = (
 /obj/structure/reactor_part/lamp/alarm/tile{
 	tile_id = "temp";
 	label_text = "TMP";
@@ -2715,7 +2719,7 @@
 	stripe_color = "#9bc2ff"
 	},
 /area/ns13/deck3/control_room)
-"gI" = (
+"gJ" = (
 /obj/structure/turbine_desk{
 	dir = 9;
 	pixel_x = -2;
@@ -2733,13 +2737,13 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gJ" = (
+"gK" = (
 /obj/floor_decal/corner/blue/border{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gK" = (
+"gL" = (
 /obj/machinery/light/spot{
 	dir = 8
 	},
@@ -2749,7 +2753,7 @@
 /obj/structure/bookcase/ns13,
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gL" = (
+"gM" = (
 /obj/structure/turbine_desk{
 	dir = 9;
 	pixel_x = -2;
@@ -2764,14 +2768,14 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gM" = (
+"gN" = (
 /obj/floor_decal/corner/blue/border{
 	dir = 8
 	},
 /obj/structure/reagent_dispensers/water_cooler,
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gN" = (
+"gO" = (
 /obj/machinery/rotating_alarm/submarine/turbine{
 	dir = 4
 	},
@@ -2780,7 +2784,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gO" = (
+"gP" = (
 /obj/floor_decal/corner/blue/border{
 	dir = 8
 	},
@@ -2790,7 +2794,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gP" = (
+"gQ" = (
 /obj/machinery/light/spot{
 	dir = 8
 	},
@@ -2799,7 +2803,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gQ" = (
+"gR" = (
 /obj/floor_decal/corner/blue/border{
 	dir = 2
 	},
@@ -2808,7 +2812,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gR" = (
+"gS" = (
 /obj/structure/reactor_part/lamp/alarm/tile{
 	tile_id = "ppress_hi";
 	label_text = "PR+";
@@ -2839,7 +2843,7 @@
 	stripe_color = "#9bc2ff"
 	},
 /area/ns13/deck3/control_room)
-"gS" = (
+"gT" = (
 /obj/structure/turbine_desk{
 	dir = 2;
 	pixel_y = 6
@@ -2883,7 +2887,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gT" = (
+"gU" = (
 /obj/structure/turbine_desk{
 	dir = 2;
 	pixel_y = 6
@@ -2918,7 +2922,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gU" = (
+"gV" = (
 /obj/structure/turbine_desk{
 	dir = 6;
 	pixel_x = -2;
@@ -2942,7 +2946,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gV" = (
+"gW" = (
 /obj/structure/turbine_desk{
 	dir = 4;
 	pixel_x = 8;
@@ -2954,13 +2958,13 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gW" = (
+"gX" = (
 /obj/floor_decal/corner/blue/border{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"gX" = (
+"gY" = (
 /obj/structure/sign/warning/caution,
 /turf/simulated/wall/r_wall/prepainted{
 	color = "#4c5a66";
@@ -2968,7 +2972,7 @@
 	stripe_color = "#3f7fa8"
 	},
 /area/ns13/deck3/ballast)
-"gY" = (
+"gZ" = (
 /obj/structure/reactor_part/lamp/alarm/tile{
 	tile_id = "leak";
 	label_text = "LK";
@@ -2999,7 +3003,529 @@
 	stripe_color = "#9bc2ff"
 	},
 /area/ns13/deck3/control_room)
-"gZ" = (
+"ga" = (
+/obj/machinery/door/airlock/maintenance{
+	name = "maintenance: electrical";
+	nsr_ru_note = "техкомната: щитовая"
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/tech)
+"gb" = (
+/obj/structure/table/rack,
+/obj/item/frame/apc,
+/obj/item/device/multitool,
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/tech)
+"gc" = (
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/machinery/atmospherics/pipe/cap/visible/scrubbers{
+	dir = 8
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/tech)
+"gd" = (
+/obj/structure/table/rack,
+/obj/item/stack/cable_coil,
+/obj/item/stack/cable_coil,
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/tech)
+"ge" = (
+/obj/floor_decal/industrial/warning{
+	dir = 1
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/reactor_hall)
+"gf" = (
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/reactor_hall)
+"gg" = (
+/obj/floor_decal/industrial/warning{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/reactor_hall)
+"gh" = (
+/obj/machinery/power/apc/high{
+	dir = 4;
+	locked = 0;
+	pixel_x = 24
+	},
+/obj/structure/cable{
+	d2 = 2;
+	icon_state = "0-2"
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/reactor_hall)
+"gi" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/reactor_hall)
+"gj" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/reactor_hall)
+"gk" = (
+/obj/structure/railing/mapped{
+	dir = 2
+	},
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 4
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/reactor_hall)
+"gl" = (
+/obj/structure/submarine_ledge{
+	dir = 1
+	},
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 4
+	},
+/obj/machinery/light_switch{
+	on = 1;
+	pixel_x = 24
+	},
+/turf/simulated/floor/tiled/steel_grid,
+/area/ns13/deck3/reactor_hall)
+"gm" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 4
+	},
+/obj/structure/extinguisher_cabinet{
+	pixel_x = 32
+	},
+/turf/simulated/floor/tiled/steel_grid,
+/area/ns13/deck3/reactor_hall)
+"gn" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 4
+	},
+/obj/machinery/submarine_drain_pump,
+/turf/simulated/floor/tiled/steel_grid,
+/area/ns13/deck3/reactor_hall)
+"go" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 2
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/steel_grid,
+/area/ns13/deck3/reactor_hall)
+"gp" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/turf/simulated/wall/r_wall/prepainted{
+	color = "#6c6f73";
+	paint_color = "#6c6f73";
+	stripe_color = "#e0a020"
+	},
+/area/ns13/deck3/reactor_hall)
+"gq" = (
+/obj/structure/cable{
+	d2 = 1;
+	icon_state = "0-1"
+	},
+/obj/structure/cable{
+	d2 = 8;
+	icon_state = "0-8"
+	},
+/obj/structure/cable{
+	d2 = 4;
+	icon_state = "0-4"
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/tech)
+"gr" = (
+/obj/structure/table/rack,
+/obj/random/powercell,
+/obj/random/powercell,
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/tech)
+"gs" = (
+/turf/simulated/wall/r_wall/prepainted{
+	color = "#566a82";
+	paint_color = "#566a82";
+	stripe_color = "#9bc2ff"
+	},
+/area/ns13/deck3/control_room)
+"gt" = (
+/obj/wingrille_spawn/reinforced/full,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/control_room)
+"gu" = (
+/obj/machinery/door/submarine_hatch{
+	name = "airlock hatch: reactor";
+	nsr_ru_note = "люк тамбура: реактор"
+	},
+/turf/simulated/floor/tiled,
+/area/ns13/deck3/control_room)
+"gv" = (
+/obj/structure/cable{
+	d1 = 2;
+	d2 = 8;
+	icon_state = "2-8"
+	},
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/tech)
+"gw" = (
+/obj/structure/sign/warning/radioactive,
+/turf/simulated/wall/prepainted{
+	color = "#566a82";
+	paint_color = "#566a82";
+	stripe_color = "#9bc2ff"
+	},
+/area/ns13/deck3/control_room)
+"gx" = (
+/obj/floor_decal/corner/blue/border{
+	dir = 1
+	},
+/obj/floor_decal/corner/blue/border{
+	dir = 8
+	},
+/obj/structure/hygiene/shower/ns13_decon{
+	dir = 2;
+	pixel_y = 24
+	},
+/obj/structure/hygiene/drain/bath/submarine,
+/obj/structure/curtain/open/shower/engineering,
+/turf/simulated/floor/tiled/dark,
+/area/ns13/deck3/control_room)
+"gy" = (
+/turf/simulated/floor/tiled/dark,
+/area/ns13/deck3/control_room)
+"gz" = (
+/obj/floor_decal/corner/blue/border{
+	dir = 2
+	},
+/obj/floor_decal/corner/blue/border{
+	dir = 8
+	},
+/obj/structure/bed/chair/ns13_bench{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark,
+/area/ns13/deck3/control_room)
+"hA" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/floor_decal/corner/blue/border{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark,
+/area/ns13/deck3/control_room)
+"hB" = (
+/obj/machinery/light/spot{
+	dir = 4
+	},
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/floor_decal/corner/blue/border{
+	dir = 4
+	},
+/obj/machinery/vending/coffee,
+/turf/simulated/floor/tiled/dark,
+/area/ns13/deck3/control_room)
+"hC" = (
+/obj/machinery/power/apc/high{
+	dir = 4;
+	locked = 0;
+	pixel_x = 24
+	},
+/obj/machinery/power/sensor{
+	long_range = 1;
+	name_tag = "Deck 3 Main Grid"
+	},
+/obj/structure/cable{
+	d2 = 1;
+	icon_state = "0-1"
+	},
+/obj/floor_decal/corner/blue/border{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark,
+/area/ns13/deck3/control_room)
+"hD" = (
+/obj/floor_decal/corner/blue/border{
+	dir = 4
+	},
+/obj/machinery/submarine_drain_pump{
+	fore = 1
+	},
+/turf/simulated/floor/tiled/dark,
+/area/ns13/deck3/control_room)
+"hE" = (
+/obj/machinery/rotating_alarm/submarine/reactor{
+	dir = 8
+	},
+/obj/floor_decal/corner/blue/border{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark,
+/area/ns13/deck3/control_room)
+"hF" = (
+/obj/floor_decal/corner/blue/border{
+	dir = 4
+	},
+/obj/machinery/light_switch{
+	on = 1;
+	pixel_x = 24
+	},
+/turf/simulated/floor/tiled/dark,
+/area/ns13/deck3/control_room)
+"hG" = (
+/obj/floor_decal/corner/blue/border{
+	dir = 4
+	},
+/obj/structure/extinguisher_cabinet{
+	pixel_x = 32
+	},
+/turf/simulated/floor/tiled/dark,
+/area/ns13/deck3/control_room)
+"hH" = (
+/obj/machinery/light/spot{
+	dir = 4
+	},
+/obj/floor_decal/corner/blue/border{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark,
+/area/ns13/deck3/control_room)
+"hI" = (
+/obj/floor_decal/corner/blue/border{
+	dir = 2
+	},
+/obj/floor_decal/corner/blue/border{
+	dir = 4
+	},
+/obj/structure/closet/walllocker/ns13_lights{
+	pixel_y = -32
+	},
+/obj/item/device/flashlight,
+/obj/item/device/flashlight,
+/obj/item/device/flashlight,
+/obj/item/device/flashlight,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark,
+/area/ns13/deck3/control_room)
+"hJ" = (
+/turf/simulated/wall/prepainted{
+	color = "#6a6f78";
+	paint_color = "#6a6f78";
+	stripe_color = "#c9c9c9"
+	},
+/area/ns13/deck3/radiation_lockers)
+"hK" = (
+/turf/simulated/wall/prepainted{
+	color = "#7a8591";
+	paint_color = "#7a8591";
+	stripe_color = "#d2b24a"
+	},
+/area/ns13/deck3/control_room)
+"hL" = (
+/obj/structure/sign/warning/engineering_access,
+/turf/simulated/wall/prepainted{
+	color = "#7a8591";
+	paint_color = "#7a8591";
+	stripe_color = "#d2b24a"
+	},
+/area/ns13/deck3/control_room)
+"hM" = (
+/obj/machinery/door/airlock{
+	name = "door: control room / corridor";
+	nsr_ru_note = "дверь: БЩУ / коридор"
+	},
+/turf/simulated/floor/tiled,
+/area/ns13/deck3/control_room)
+"hN" = (
+/obj/structure/sign/submarine_reactor,
+/turf/simulated/wall/prepainted{
+	color = "#7a8591";
+	paint_color = "#7a8591";
+	stripe_color = "#d2b24a"
+	},
+/area/ns13/deck3/control_room)
+"hO" = (
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/wall/prepainted{
+	color = "#566a82";
+	paint_color = "#566a82";
+	stripe_color = "#9bc2ff"
+	},
+/area/ns13/deck3/control_room)
+"hP" = (
+/turf/simulated/wall/prepainted{
+	color = "#6a665c";
+	paint_color = "#6a665c";
+	stripe_color = "#c9a23a"
+	},
+/area/ns13/deck3/storage)
+"hQ" = (
+/obj/floor_decal/corner/red/border{
+	dir = 1
+	},
+/obj/floor_decal/corner/red/border{
+	dir = 8
+	},
+/obj/structure/closet/ns13_suit_locker,
+/turf/simulated/floor/tiled/monotile,
+/area/ns13/deck3/radiation_lockers)
+"hR" = (
+/obj/floor_decal/corner/red/border{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/ns13/deck3/radiation_lockers)
+"hS" = (
+/obj/floor_decal/corner/red/border{
+	dir = 8
+	},
+/obj/structure/closet,
+/obj/item/storage/firstaid/radiation,
+/obj/item/storage/firstaid/radiation,
+/obj/item/storage/firstaid/regular,
+/turf/simulated/floor/tiled/monotile,
+/area/ns13/deck3/radiation_lockers)
+"hT" = (
+/obj/floor_decal/corner/red/border{
+	dir = 8
+	},
+/obj/structure/table/rack,
+/obj/item/clothing/suit/radiation,
+/obj/item/clothing/head/radiation,
+/obj/item/device/geiger,
+/obj/item/clothing/suit/radiation{
+	pixel_x = 6
+	},
+/obj/item/clothing/head/radiation{
+	pixel_x = 6
+	},
+/obj/item/device/geiger{
+	pixel_x = 6
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/ns13/deck3/radiation_lockers)
+"hU" = (
+/obj/floor_decal/corner/red/border{
+	dir = 2
+	},
+/obj/floor_decal/corner/red/border{
+	dir = 8
+	},
+/obj/structure/closet/crate/radiation_gear/ns13,
+/turf/simulated/floor/tiled/monotile,
+/area/ns13/deck3/radiation_lockers)
+"hV" = (
+/turf/simulated/wall/prepainted{
+	color = "#7a8591";
+	paint_color = "#7a8591";
+	stripe_color = "#d2b24a"
+	},
+/area/ns13/deck3/corridor)
+"hW" = (
+/obj/structure/closet/medical_wall/ns13{
+	pixel_y = 32
+	},
+/obj/item/storage/firstaid/regular,
+/turf/simulated/floor/tiled/monotile,
+/area/ns13/deck3/corridor)
+"hX" = (
+/obj/floor_decal/corner/blue/border{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/ns13/deck3/corridor)
+"hY" = (
+/obj/structure/closet/emcloset/ns13,
+/obj/floor_decal/industrial/outline/grey,
+/turf/simulated/floor/tiled/monotile,
+/area/ns13/deck3/corridor)
+"hZ" = (
+/obj/structure/submarine_waste_container,
+/obj/floor_decal/industrial/outline/yellow,
+/obj/floor_decal/corner/yellow/border{
+	dir = 1
+	},
+/obj/floor_decal/corner/yellow/border{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/storage)
+"ha" = (
 /obj/structure/turbine_desk{
 	dir = 2;
 	pixel_y = 6
@@ -3037,532 +3563,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"ga" = (
-/obj/structure/table/rack,
-/obj/item/frame/apc,
-/obj/item/device/multitool,
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/tech)
-"gb" = (
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/machinery/atmospherics/pipe/cap/visible/scrubbers{
-	dir = 8
-	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/tech)
-"gc" = (
-/obj/structure/table/rack,
-/obj/item/stack/cable_coil,
-/obj/item/stack/cable_coil,
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/tech)
-"gd" = (
-/obj/floor_decal/industrial/warning{
-	dir = 1
-	},
-/obj/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/reactor_hall)
-"ge" = (
-/obj/machinery/light{
-	dir = 4
-	},
-/obj/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/reactor_hall)
-"gf" = (
-/obj/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/reactor_hall)
-"gg" = (
-/obj/machinery/power/apc/high{
-	dir = 4;
-	locked = 0;
-	pixel_x = 24
-	},
-/obj/structure/cable{
-	d2 = 2;
-	icon_state = "0-2"
-	},
-/obj/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/reactor_hall)
-"gh" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/reactor_hall)
-"gi" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/reactor_hall)
-"gj" = (
-/obj/structure/railing/mapped{
-	dir = 2
-	},
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/reactor_hall)
-"gk" = (
-/obj/structure/submarine_ledge{
-	dir = 1
-	},
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/machinery/light_switch{
-	on = 1;
-	pixel_x = 24
-	},
-/turf/simulated/floor/tiled/steel_grid,
-/area/ns13/deck3/reactor_hall)
-"gl" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/structure/extinguisher_cabinet{
-	pixel_x = 32
-	},
-/turf/simulated/floor/tiled/steel_grid,
-/area/ns13/deck3/reactor_hall)
-"gm" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/machinery/submarine_drain_pump,
-/turf/simulated/floor/tiled/steel_grid,
-/area/ns13/deck3/reactor_hall)
-"gn" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/floor_decal/industrial/warning{
-	dir = 2
-	},
-/obj/floor_decal/industrial/warning{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/steel_grid,
-/area/ns13/deck3/reactor_hall)
-"go" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/turf/simulated/wall/r_wall/prepainted{
-	color = "#6c6f73";
-	paint_color = "#6c6f73";
-	stripe_color = "#e0a020"
-	},
-/area/ns13/deck3/reactor_hall)
-"gp" = (
-/obj/structure/cable{
-	d2 = 1;
-	icon_state = "0-1"
-	},
-/obj/structure/cable{
-	d2 = 8;
-	icon_state = "0-8"
-	},
-/obj/structure/cable{
-	d2 = 4;
-	icon_state = "0-4"
-	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/tech)
-"gq" = (
-/obj/structure/table/rack,
-/obj/random/powercell,
-/obj/random/powercell,
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/tech)
-"gr" = (
-/turf/simulated/wall/r_wall/prepainted{
-	color = "#566a82";
-	paint_color = "#566a82";
-	stripe_color = "#9bc2ff"
-	},
-/area/ns13/deck3/control_room)
-"gs" = (
-/obj/wingrille_spawn/reinforced/full,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/control_room)
-"gt" = (
-/obj/machinery/door/submarine_hatch{
-	name = "airlock hatch: reactor";
-	nsr_ru_note = "люк тамбура: реактор"
-	},
-/turf/simulated/floor/tiled,
-/area/ns13/deck3/control_room)
-"gu" = (
-/obj/structure/cable{
-	d1 = 2;
-	d2 = 8;
-	icon_state = "2-8"
-	},
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/tech)
-"gv" = (
-/obj/structure/sign/warning/radioactive,
-/turf/simulated/wall/prepainted{
-	color = "#566a82";
-	paint_color = "#566a82";
-	stripe_color = "#9bc2ff"
-	},
-/area/ns13/deck3/control_room)
-"gw" = (
-/obj/floor_decal/corner/blue/border{
-	dir = 1
-	},
-/obj/floor_decal/corner/blue/border{
-	dir = 8
-	},
-/obj/structure/hygiene/shower/ns13_decon{
-	dir = 2;
-	pixel_y = 24
-	},
-/obj/structure/hygiene/drain/bath/submarine,
-/obj/structure/curtain/open/shower/engineering,
-/turf/simulated/floor/tiled/dark,
-/area/ns13/deck3/control_room)
-"gx" = (
-/turf/simulated/floor/tiled/dark,
-/area/ns13/deck3/control_room)
-"gy" = (
-/obj/floor_decal/corner/blue/border{
-	dir = 2
-	},
-/obj/floor_decal/corner/blue/border{
-	dir = 8
-	},
-/obj/structure/bed/chair/ns13_bench{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/dark,
-/area/ns13/deck3/control_room)
-"gz" = (
-/turf/simulated/wall/r_wall/prepainted{
-	color = "#4c5a66";
-	paint_color = "#4c5a66";
-	stripe_color = "#3f7fa8"
-	},
-/area/ns13/deck3/ballast)
-"hA" = (
-/obj/machinery/power/apc/high{
-	dir = 4;
-	locked = 0;
-	pixel_x = 24
-	},
-/obj/machinery/power/sensor{
-	long_range = 1;
-	name_tag = "Deck 3 Main Grid"
-	},
-/obj/structure/cable{
-	d2 = 1;
-	icon_state = "0-1"
-	},
-/obj/floor_decal/corner/blue/border{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/dark,
-/area/ns13/deck3/control_room)
-"hB" = (
-/obj/floor_decal/corner/blue/border{
-	dir = 4
-	},
-/obj/machinery/submarine_drain_pump{
-	fore = 1
-	},
-/turf/simulated/floor/tiled/dark,
-/area/ns13/deck3/control_room)
-"hC" = (
-/obj/machinery/rotating_alarm/submarine/reactor{
-	dir = 8
-	},
-/obj/floor_decal/corner/blue/border{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/dark,
-/area/ns13/deck3/control_room)
-"hD" = (
-/obj/floor_decal/corner/blue/border{
-	dir = 4
-	},
-/obj/machinery/light_switch{
-	on = 1;
-	pixel_x = 24
-	},
-/turf/simulated/floor/tiled/dark,
-/area/ns13/deck3/control_room)
-"hE" = (
-/obj/floor_decal/corner/blue/border{
-	dir = 4
-	},
-/obj/structure/extinguisher_cabinet{
-	pixel_x = 32
-	},
-/turf/simulated/floor/tiled/dark,
-/area/ns13/deck3/control_room)
-"hF" = (
-/obj/machinery/light/spot{
-	dir = 4
-	},
-/obj/floor_decal/corner/blue/border{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/dark,
-/area/ns13/deck3/control_room)
-"hG" = (
-/obj/floor_decal/corner/blue/border{
-	dir = 2
-	},
-/obj/floor_decal/corner/blue/border{
-	dir = 4
-	},
-/obj/structure/closet/walllocker/ns13_lights{
-	pixel_y = -32
-	},
-/obj/item/device/flashlight,
-/obj/item/device/flashlight,
-/obj/item/device/flashlight,
-/obj/item/device/flashlight,
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/dark,
-/area/ns13/deck3/control_room)
-"hH" = (
-/turf/simulated/wall/prepainted{
-	color = "#6a6f78";
-	paint_color = "#6a6f78";
-	stripe_color = "#c9c9c9"
-	},
-/area/ns13/deck3/radiation_lockers)
-"hI" = (
-/turf/simulated/wall/prepainted{
-	color = "#7a8591";
-	paint_color = "#7a8591";
-	stripe_color = "#d2b24a"
-	},
-/area/ns13/deck3/control_room)
-"hJ" = (
-/obj/structure/sign/warning/engineering_access,
-/turf/simulated/wall/prepainted{
-	color = "#7a8591";
-	paint_color = "#7a8591";
-	stripe_color = "#d2b24a"
-	},
-/area/ns13/deck3/control_room)
-"hK" = (
-/obj/machinery/door/airlock{
-	name = "door: control room / corridor";
-	nsr_ru_note = "дверь: БЩУ / коридор"
-	},
-/turf/simulated/floor/tiled,
-/area/ns13/deck3/control_room)
-"hL" = (
-/obj/structure/sign/submarine_reactor,
-/turf/simulated/wall/prepainted{
-	color = "#7a8591";
-	paint_color = "#7a8591";
-	stripe_color = "#d2b24a"
-	},
-/area/ns13/deck3/control_room)
-"hM" = (
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/wall/prepainted{
-	color = "#566a82";
-	paint_color = "#566a82";
-	stripe_color = "#9bc2ff"
-	},
-/area/ns13/deck3/control_room)
-"hN" = (
-/turf/simulated/wall/prepainted{
-	color = "#6a665c";
-	paint_color = "#6a665c";
-	stripe_color = "#c9a23a"
-	},
-/area/ns13/deck3/storage)
-"hO" = (
-/obj/floor_decal/corner/red/border{
-	dir = 1
-	},
-/obj/floor_decal/corner/red/border{
-	dir = 8
-	},
-/obj/structure/closet/ns13_suit_locker,
-/turf/simulated/floor/tiled/monotile,
-/area/ns13/deck3/radiation_lockers)
-"hP" = (
-/obj/floor_decal/corner/red/border{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/ns13/deck3/radiation_lockers)
-"hQ" = (
-/obj/floor_decal/corner/red/border{
-	dir = 8
-	},
-/obj/structure/closet,
-/obj/item/storage/firstaid/radiation,
-/obj/item/storage/firstaid/radiation,
-/obj/item/storage/firstaid/regular,
-/turf/simulated/floor/tiled/monotile,
-/area/ns13/deck3/radiation_lockers)
-"hR" = (
-/obj/floor_decal/corner/red/border{
-	dir = 8
-	},
-/obj/structure/table/rack,
-/obj/item/clothing/suit/radiation,
-/obj/item/clothing/head/radiation,
-/obj/item/device/geiger,
-/obj/item/clothing/suit/radiation{
-	pixel_x = 6
-	},
-/obj/item/clothing/head/radiation{
-	pixel_x = 6
-	},
-/obj/item/device/geiger{
-	pixel_x = 6
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/ns13/deck3/radiation_lockers)
-"hS" = (
-/obj/floor_decal/corner/red/border{
-	dir = 2
-	},
-/obj/floor_decal/corner/red/border{
-	dir = 8
-	},
-/obj/structure/closet/crate/radiation_gear/ns13,
-/turf/simulated/floor/tiled/monotile,
-/area/ns13/deck3/radiation_lockers)
-"hT" = (
-/turf/simulated/wall/prepainted{
-	color = "#7a8591";
-	paint_color = "#7a8591";
-	stripe_color = "#d2b24a"
-	},
-/area/ns13/deck3/corridor)
-"hU" = (
-/obj/structure/closet/medical_wall/ns13{
-	pixel_y = 32
-	},
-/obj/item/storage/firstaid/regular,
-/turf/simulated/floor/tiled/monotile,
-/area/ns13/deck3/corridor)
-"hV" = (
-/obj/floor_decal/corner/blue/border{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/ns13/deck3/corridor)
-"hW" = (
-/obj/structure/closet/emcloset/ns13,
-/obj/floor_decal/industrial/outline/grey,
-/turf/simulated/floor/tiled/monotile,
-/area/ns13/deck3/corridor)
-"hX" = (
-/obj/structure/submarine_waste_container,
-/obj/floor_decal/industrial/outline/yellow,
-/obj/floor_decal/corner/yellow/border{
-	dir = 1
-	},
-/obj/floor_decal/corner/yellow/border{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/storage)
-"hY" = (
-/obj/machinery/light{
-	dir = 8
-	},
-/obj/floor_decal/corner/yellow/border{
-	dir = 8
-	},
-/obj/structure/disposaloutlet{
-	dir = 4
-	},
-/obj/structure/disposalpipe/trunk{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/storage)
-"hZ" = (
-/obj/structure/table/rack,
-/obj/item/wrench,
-/obj/item/crowbar,
-/obj/item/screwdriver,
-/obj/item/wirecutters,
-/obj/floor_decal/corner/yellow/border{
-	dir = 8
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/storage)
-"ha" = (
+"hb" = (
 /obj/structure/turbine_desk{
 	dir = 2;
 	pixel_y = 6
@@ -3585,7 +3586,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"hb" = (
+"hc" = (
 /obj/structure/turbine_desk{
 	dir = 2;
 	pixel_y = 6
@@ -3612,7 +3613,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"hc" = (
+"hd" = (
 /obj/structure/reactor_part/lamp/alarm/tile{
 	tile_id = "steam";
 	label_text = "P2+";
@@ -3643,7 +3644,7 @@
 	stripe_color = "#9bc2ff"
 	},
 /area/ns13/deck3/control_room)
-"hd" = (
+"he" = (
 /obj/structure/turbine_desk{
 	dir = 2;
 	pixel_y = 6
@@ -3677,13 +3678,13 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"he" = (
+"hf" = (
 /obj/structure/bed/chair/office/dark{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"hf" = (
+"hg" = (
 /obj/structure/turbine_desk{
 	dir = 2;
 	pixel_y = 6
@@ -3701,7 +3702,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"hg" = (
+"hh" = (
 /obj/structure/turbine_desk{
 	dir = 2;
 	pixel_y = 6
@@ -3740,7 +3741,16 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"hh" = (
+"hi" = (
+/obj/floor_decal/corner/blue/border{
+	dir = 2
+	},
+/obj/machinery/computer/ship/ns13_helm{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark,
+/area/ns13/deck3/control_room)
+"hj" = (
 /obj/structure/reactor_part/lamp/alarm/tile{
 	tile_id = "fuel";
 	label_text = "FUL";
@@ -3753,7 +3763,7 @@
 	stripe_color = "#9bc2ff"
 	},
 /area/ns13/deck3/control_room)
-"hi" = (
+"hk" = (
 /obj/structure/turbine_desk{
 	dir = 2;
 	pixel_y = 6
@@ -3791,7 +3801,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"hj" = (
+"hl" = (
 /obj/structure/turbine_desk{
 	dir = 2;
 	pixel_y = 6
@@ -3817,7 +3827,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"hk" = (
+"hm" = (
 /obj/structure/turbine_desk{
 	dir = 2;
 	pixel_y = 6
@@ -3842,7 +3852,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"hl" = (
+"hn" = (
 /obj/structure/turbine_part/lamp/alarm/tile{
 	tile_id = "overspeed";
 	label_text = "OVS";
@@ -3873,7 +3883,7 @@
 	stripe_color = "#9bc2ff"
 	},
 /area/ns13/deck3/control_room)
-"hm" = (
+"ho" = (
 /obj/structure/turbine_desk{
 	dir = 2;
 	pixel_y = 6
@@ -3907,14 +3917,14 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"hn" = (
+"hp" = (
 /obj/structure/turbine_desk{
 	dir = 5;
 	pixel_y = 5
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"ho" = (
+"hq" = (
 /obj/structure/turbine_desk{
 	dir = 2;
 	pixel_y = 6
@@ -3940,7 +3950,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"hp" = (
+"hr" = (
 /obj/floor_decal/corner/blue/border{
 	dir = 2
 	},
@@ -3951,7 +3961,7 @@
 /obj/item/storage/firstaid/regular,
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"hq" = (
+"hs" = (
 /obj/structure/turbine_part/lamp/alarm/tile{
 	tile_id = "governor";
 	label_text = "GOV";
@@ -3982,7 +3992,7 @@
 	stripe_color = "#9bc2ff"
 	},
 /area/ns13/deck3/control_room)
-"hr" = (
+"ht" = (
 /obj/structure/turbine_desk{
 	dir = 2;
 	pixel_y = 6
@@ -4016,7 +4026,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"hs" = (
+"hu" = (
 /obj/structure/turbine_desk{
 	dir = 10;
 	pixel_y = 5
@@ -4039,7 +4049,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"ht" = (
+"hv" = (
 /obj/structure/turbine_desk{
 	dir = 8;
 	pixel_y = 5
@@ -4050,7 +4060,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"hu" = (
+"hw" = (
 /obj/floor_decal/corner/blue/border{
 	dir = 2
 	},
@@ -4060,7 +4070,7 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"hv" = (
+"hx" = (
 /obj/structure/cable{
 	d2 = 1;
 	icon_state = "0-1"
@@ -4076,7 +4086,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"hw" = (
+"hy" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -4106,7 +4116,7 @@
 	stripe_color = "#9bc2ff"
 	},
 /area/ns13/deck3/control_room)
-"hx" = (
+"hz" = (
 /obj/structure/turbine_desk{
 	dir = 5;
 	pixel_y = 5
@@ -4124,42 +4134,39 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/ns13/deck3/control_room)
-"hy" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/floor_decal/corner/blue/border{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/dark,
-/area/ns13/deck3/control_room)
-"hz" = (
-/obj/machinery/light/spot{
-	dir = 4
-	},
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/floor_decal/corner/blue/border{
-	dir = 4
-	},
-/obj/machinery/vending/coffee,
-/turf/simulated/floor/tiled/dark,
-/area/ns13/deck3/control_room)
 "iA" = (
+/obj/machinery/power/apc/high{
+	dir = 2;
+	locked = 0;
+	pixel_y = -24
+	},
+/obj/structure/cable{
+	d2 = 1;
+	icon_state = "0-1"
+	},
+/obj/floor_decal/corner/red/border{
+	dir = 2
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/ns13/deck3/radiation_lockers)
+"iB" = (
+/obj/structure/sign/warning/radioactive,
+/turf/simulated/wall/prepainted{
+	color = "#7a8591";
+	paint_color = "#7a8591";
+	stripe_color = "#d2b24a"
+	},
+/area/ns13/deck3/corridor)
+"iC" = (
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"iB" = (
+"iD" = (
 /obj/structure/disposalpipe/segment{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/corridor)
-"iC" = (
+"iE" = (
 /obj/structure/closet/crate/submarine_rebuild_stock,
 /obj/floor_decal/industrial/outline/yellow,
 /obj/floor_decal/corner/yellow/border{
@@ -4167,82 +4174,82 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"iD" = (
+"iF" = (
 /obj/structure/closet/crate/submarine_rebuild_kit,
 /obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"iE" = (
+"iG" = (
 /obj/structure/closet/crate/submarine_cleanup,
 /obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"iF" = (
+"iH" = (
 /obj/structure/closet/crate/submarine_fuel,
 /obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"iG" = (
+"iI" = (
 /obj/machinery/door/airlock/maintenance,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"iH" = (
+"iJ" = (
 /obj/floor_decal/corner/red/border{
 	dir = 1
 	},
 /obj/structure/closet/ns13_engineer,
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"iI" = (
+"iK" = (
 /obj/machinery/door/airlock{
 	name = "door: protective suits";
 	nsr_ru_note = "дверь: защитные костюмы"
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/corridor)
-"iJ" = (
+"iL" = (
 /obj/floor_decal/corner/red/border{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"iK" = (
+"iM" = (
 /obj/floor_decal/corner/brown/border{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"iL" = (
+"iN" = (
 /obj/machinery/door/airlock{
 	name = "door: storage";
 	nsr_ru_note = "дверь: склад"
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/corridor)
-"iM" = (
+"iO" = (
 /obj/floor_decal/industrial/hatch/yellow,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"iN" = (
+"iP" = (
 /obj/structure/bed/chair{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"iO" = (
+"iQ" = (
 /obj/structure/closet/crate/radiation_gear/ns13,
 /obj/floor_decal/corner/red/border{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"iP" = (
+"iR" = (
 /obj/structure/bed/chair/ns13_bench/b{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"iQ" = (
+"iS" = (
 /obj/floor_decal/corner/red/border{
 	dir = 2
 	},
@@ -4251,13 +4258,13 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"iR" = (
+"iT" = (
 /obj/structure/bed/chair{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"iS" = (
+"iU" = (
 /obj/machinery/power/apc/high{
 	dir = 4;
 	locked = 0;
@@ -4275,7 +4282,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"iT" = (
+"iV" = (
 /obj/machinery/light{
 	dir = 4
 	},
@@ -4293,7 +4300,7 @@
 /obj/item/clothing/head/welding,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"iU" = (
+"iW" = (
 /obj/structure/table/rack,
 /obj/item/stack/material/glass/fifty,
 /obj/structure/cable{
@@ -4306,7 +4313,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"iV" = (
+"iX" = (
 /obj/structure/table/rack,
 /obj/item/submarine_filter,
 /obj/item/submarine_filter,
@@ -4320,7 +4327,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"iW" = (
+"iY" = (
 /obj/machinery/light{
 	dir = 4
 	},
@@ -4334,7 +4341,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"iX" = (
+"iZ" = (
 /obj/structure/submarine_waste_container,
 /obj/floor_decal/industrial/outline/yellow,
 /obj/structure/cable{
@@ -4350,27 +4357,36 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"iY" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/turf/simulated/wall/prepainted{
-	color = "#6a665c";
-	paint_color = "#6a665c";
-	stripe_color = "#c9a23a"
-	},
-/area/ns13/deck3/storage)
-"iZ" = (
-/obj/structure/table/standard,
-/obj/item/reagent_containers/food/drinks/bottle/small/beer,
-/obj/item/deck/cards,
-/obj/random/smokes,
-/obj/random/snack,
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/tech)
 "ia" = (
+/obj/machinery/light{
+	dir = 8
+	},
+/obj/floor_decal/corner/yellow/border{
+	dir = 8
+	},
+/obj/structure/disposaloutlet{
+	dir = 4
+	},
+/obj/structure/disposalpipe/trunk{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/storage)
+"ib" = (
+/obj/structure/table/rack,
+/obj/item/wrench,
+/obj/item/crowbar,
+/obj/item/screwdriver,
+/obj/item/wirecutters,
+/obj/floor_decal/corner/yellow/border{
+	dir = 8
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/storage)
+"ic" = (
 /obj/structure/table/rack,
 /obj/item/stack/material/plasteel/fifty,
 /obj/floor_decal/corner/yellow/border{
@@ -4378,7 +4394,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"ib" = (
+"id" = (
 /obj/machinery/light{
 	dir = 8
 	},
@@ -4390,7 +4406,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"ic" = (
+"ie" = (
 /obj/structure/submarine_waste_container,
 /obj/floor_decal/industrial/outline/yellow,
 /obj/floor_decal/corner/yellow/border{
@@ -4401,7 +4417,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"id" = (
+"if" = (
 /obj/machinery/light/small/ns13_tech{
 	dir = 1
 	},
@@ -4419,7 +4435,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"ie" = (
+"ig" = (
 /obj/machinery/light{
 	dir = 1
 	},
@@ -4429,16 +4445,16 @@
 /obj/structure/closet/ns13_suit_locker,
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"if" = (
+"ih" = (
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"ig" = (
+"ii" = (
 /obj/structure/bed/chair/ns13_bench{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"ih" = (
+"ij" = (
 /obj/machinery/light{
 	dir = 2
 	},
@@ -4447,19 +4463,19 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"ii" = (
+"ik" = (
 /obj/machinery/light{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"ij" = (
+"il" = (
 /obj/structure/disposalpipe/segment/bent{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/corridor)
-"ik" = (
+"im" = (
 /obj/machinery/light{
 	dir = 2
 	},
@@ -4468,7 +4484,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"il" = (
+"in" = (
 /obj/structure/disposalpipe/segment{
 	dir = 1
 	},
@@ -4478,7 +4494,7 @@
 	stripe_color = "#d2b24a"
 	},
 /area/ns13/deck3/corridor)
-"im" = (
+"io" = (
 /obj/floor_decal/corner/yellow/border{
 	dir = 1
 	},
@@ -4491,22 +4507,22 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"in" = (
+"ip" = (
 /obj/structure/disposalpipe/junction/yjunction{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"io" = (
+"iq" = (
 /obj/structure/disposalpipe/segment/bent{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"ip" = (
+"ir" = (
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"iq" = (
+"is" = (
 /obj/structure/submarine_waste_container,
 /obj/floor_decal/industrial/outline/yellow,
 /obj/floor_decal/corner/yellow/border{
@@ -4514,17 +4530,17 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
-"ir" = (
+"it" = (
 /obj/item/bedsheet/brown,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"is" = (
+"iu" = (
 /obj/machinery/submarine_drain_pump{
 	fore = 1
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"it" = (
+"iv" = (
 /obj/structure/cable{
 	d2 = 2;
 	icon_state = "0-2"
@@ -4543,7 +4559,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"iu" = (
+"iw" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -4555,7 +4571,7 @@
 	stripe_color = "#c9c9c9"
 	},
 /area/ns13/deck3/radiation_lockers)
-"iv" = (
+"ix" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -4567,7 +4583,7 @@
 /obj/structure/closet/ns13_engineer,
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"iw" = (
+"iy" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -4575,7 +4591,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"ix" = (
+"iz" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -4586,30 +4602,30 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"iy" = (
-/obj/machinery/power/apc/high{
-	dir = 2;
-	locked = 0;
-	pixel_y = -24
-	},
-/obj/structure/cable{
-	d2 = 1;
-	icon_state = "0-1"
-	},
-/obj/floor_decal/corner/red/border{
-	dir = 2
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/ns13/deck3/radiation_lockers)
-"iz" = (
-/obj/structure/sign/warning/radioactive,
-/turf/simulated/wall/prepainted{
-	color = "#7a8591";
-	paint_color = "#7a8591";
-	stripe_color = "#d2b24a"
-	},
-/area/ns13/deck3/corridor)
 "jA" = (
+/obj/floor_decal/corner/green/border{
+	dir = 8
+	},
+/obj/structure/table/rack,
+/obj/item/reagent_containers/glass/bucket,
+/obj/item/seeds/algaeseed,
+/obj/item/seeds/algaeseed{
+	pixel_x = 8;
+	pixel_y = 6
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/ns13/deck3/algae_bay)
+"jB" = (
+/obj/floor_decal/corner/green/border{
+	dir = 8
+	},
+/obj/machinery/light_switch{
+	on = 1;
+	pixel_x = -24
+	},
+/turf/simulated/floor/tiled/white,
+/area/ns13/deck3/algae_bay)
+"jC" = (
 /obj/floor_decal/corner/green/border{
 	dir = 2
 	},
@@ -4619,26 +4635,26 @@
 /obj/structure/reagent_dispensers/watertank,
 /turf/simulated/floor/tiled/white/monotile,
 /area/ns13/deck3/algae_bay)
-"jB" = (
+"jD" = (
 /obj/structure/extinguisher_cabinet{
 	pixel_y = 32
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"jC" = (
+"jE" = (
 /obj/floor_decal/corner/orange/border{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"jD" = (
+"jF" = (
 /obj/machinery/door/airlock{
 	name = "door: workshop";
 	nsr_ru_note = "дверь: мастерская"
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/corridor)
-"jE" = (
+"jG" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -4646,14 +4662,14 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"jF" = (
+"jH" = (
 /obj/machinery/submarine_dredge,
 /obj/floor_decal/corner/orange/border{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"jG" = (
+"jI" = (
 /obj/machinery/light{
 	dir = 1
 	},
@@ -4663,13 +4679,13 @@
 /obj/machinery/portable_atmospherics/hydroponics,
 /turf/simulated/floor/tiled/white,
 /area/ns13/deck3/algae_bay)
-"jH" = (
+"jJ" = (
 /turf/simulated/floor/tiled/white/monotile,
 /area/ns13/deck3/algae_bay)
-"jI" = (
+"jK" = (
 /turf/simulated/floor/tiled/white,
 /area/ns13/deck3/algae_bay)
-"jJ" = (
+"jL" = (
 /obj/machinery/light{
 	dir = 2
 	},
@@ -4678,7 +4694,7 @@
 	},
 /turf/simulated/floor/tiled/white,
 /area/ns13/deck3/algae_bay)
-"jK" = (
+"jM" = (
 /obj/machinery/power/apc/high{
 	dir = 1;
 	locked = 0;
@@ -4690,7 +4706,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"jL" = (
+"jN" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -4701,7 +4717,7 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/corridor)
-"jM" = (
+"jO" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -4713,7 +4729,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"jN" = (
+"jP" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -4726,7 +4742,7 @@
 	stripe_color = "#d2b24a"
 	},
 /area/ns13/deck3/corridor)
-"jO" = (
+"jQ" = (
 /obj/structure/cable{
 	d2 = 1;
 	icon_state = "0-1"
@@ -4744,7 +4760,7 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"jP" = (
+"jR" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -4752,7 +4768,7 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"jQ" = (
+"jS" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -4763,7 +4779,7 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"jR" = (
+"jT" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -4774,7 +4790,7 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"jS" = (
+"jU" = (
 /obj/item/submarine_ore_sack/test,
 /obj/structure/cable{
 	d1 = 1;
@@ -4786,7 +4802,7 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"jT" = (
+"jV" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -4798,13 +4814,13 @@
 	stripe_color = "#e07a2b"
 	},
 /area/ns13/deck3/workshop)
-"jU" = (
+"jW" = (
 /obj/structure/table/rack,
 /obj/random/soap,
 /obj/item/soap,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"jV" = (
+"jX" = (
 /obj/structure/sign/ns13_room/janitor,
 /turf/simulated/wall/prepainted{
 	color = "#5f5a50";
@@ -4812,43 +4828,48 @@
 	stripe_color = "#b08a3a"
 	},
 /area/ns13/deck3/tech)
-"jW" = (
+"jY" = (
 /obj/floor_decal/corner/green/border{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/hydroponics,
 /turf/simulated/floor/tiled/white/monotile,
 /area/ns13/deck3/algae_bay)
-"jX" = (
+"jZ" = (
 /obj/floor_decal/corner/green/border{
 	dir = 2
 	},
 /obj/machinery/portable_atmospherics/hydroponics,
 /turf/simulated/floor/tiled/white/monotile,
 /area/ns13/deck3/algae_bay)
-"jY" = (
-/obj/item/device/radio/intercom{
-	pixel_y = 23
-	},
-/obj/structure/bed/chair{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/ns13/deck3/corridor)
-"jZ" = (
-/obj/machinery/submarine_drain_pump{
-	fore = 1
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/ns13/deck3/corridor)
 "ja" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/turf/simulated/wall/prepainted{
+	color = "#6a665c";
+	paint_color = "#6a665c";
+	stripe_color = "#c9a23a"
+	},
+/area/ns13/deck3/storage)
+"jb" = (
+/obj/structure/table/standard,
+/obj/item/reagent_containers/food/drinks/bottle/small/beer,
+/obj/item/deck/cards,
+/obj/random/smokes,
+/obj/random/snack,
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/tech)
+"jc" = (
 /obj/structure/bed/chair{
 	dir = 1
 	},
 /obj/item/trash/cigbutt,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"jb" = (
+"jd" = (
 /obj/machinery/light{
 	dir = 1
 	},
@@ -4858,7 +4879,7 @@
 /obj/structure/closet/crate/radiation/ns13_dirty,
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"jc" = (
+"je" = (
 /obj/structure/closet/walllocker/ns13_lights{
 	pixel_y = 32
 	},
@@ -4866,14 +4887,14 @@
 /obj/item/device/flashlight,
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"jd" = (
+"jf" = (
 /turf/simulated/wall/prepainted{
 	color = "#6b6256";
 	paint_color = "#6b6256";
 	stripe_color = "#e07a2b"
 	},
 /area/ns13/deck3/workshop)
-"je" = (
+"jg" = (
 /obj/machinery/submarine_cargo_pad,
 /obj/structure/closet/crate,
 /obj/floor_decal/corner/red/border{
@@ -4888,7 +4909,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"jf" = (
+"jh" = (
 /obj/floor_decal/corner/red/border{
 	dir = 4
 	},
@@ -4899,7 +4920,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"jg" = (
+"ji" = (
 /obj/floor_decal/corner/red/border{
 	dir = 4
 	},
@@ -4910,7 +4931,7 @@
 /obj/structure/curtain/open/shower/engineering,
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"jh" = (
+"jj" = (
 /obj/floor_decal/corner/red/border{
 	dir = 2
 	},
@@ -4922,7 +4943,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
-"ji" = (
+"jk" = (
 /obj/machinery/light{
 	dir = 2
 	},
@@ -4931,7 +4952,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"jj" = (
+"jl" = (
 /obj/machinery/computer/power_monitor/ns13{
 	dir = 4
 	},
@@ -4943,7 +4964,7 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"jk" = (
+"jm" = (
 /obj/machinery/light{
 	dir = 8
 	},
@@ -4953,21 +4974,21 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"jl" = (
+"jn" = (
 /obj/machinery/vending/tool,
 /obj/floor_decal/corner/orange/border{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"jm" = (
+"jo" = (
 /obj/structure/closet/toolcloset,
 /obj/floor_decal/corner/orange/border{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"jn" = (
+"jp" = (
 /obj/machinery/light{
 	dir = 8
 	},
@@ -4976,7 +4997,7 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"jo" = (
+"jq" = (
 /obj/floor_decal/corner/orange/border{
 	dir = 2
 	},
@@ -4986,7 +5007,7 @@
 /obj/machinery/fabricator,
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"jp" = (
+"jr" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -4999,14 +5020,14 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"jq" = (
+"js" = (
 /turf/simulated/wall/prepainted{
 	color = "#5a7a62";
 	paint_color = "#5a7a62";
 	stripe_color = "#9ad07a"
 	},
 /area/ns13/deck3/algae_bay)
-"jr" = (
+"jt" = (
 /obj/structure/sign/warning/caution,
 /turf/simulated/wall/prepainted{
 	color = "#7a8591";
@@ -5014,7 +5035,7 @@
 	stripe_color = "#d2b24a"
 	},
 /area/ns13/deck3/corridor)
-"js" = (
+"ju" = (
 /obj/machinery/power/apc/high{
 	dir = 1;
 	locked = 0;
@@ -5029,10 +5050,10 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"jt" = (
+"jv" = (
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"ju" = (
+"jw" = (
 /obj/machinery/submarine_centrifuge{
 	dir = 1
 	},
@@ -5041,7 +5062,7 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"jv" = (
+"jx" = (
 /obj/machinery/light/small/ns13_tech{
 	dir = 2
 	},
@@ -5051,7 +5072,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"jw" = (
+"jy" = (
 /obj/floor_decal/corner/green/border{
 	dir = 1
 	},
@@ -5061,49 +5082,48 @@
 /obj/machinery/vending/hydronutrients,
 /turf/simulated/floor/tiled/white/monotile,
 /area/ns13/deck3/algae_bay)
-"jx" = (
-/obj/floor_decal/corner/green/border{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/white,
-/area/ns13/deck3/algae_bay)
-"jy" = (
-/obj/floor_decal/corner/green/border{
-	dir = 8
-	},
-/obj/structure/table/rack,
-/obj/item/reagent_containers/glass/bucket,
-/obj/item/seeds/algaeseed,
-/obj/item/seeds/algaeseed{
-	pixel_x = 8;
-	pixel_y = 6
-	},
-/turf/simulated/floor/tiled/white/monotile,
-/area/ns13/deck3/algae_bay)
 "jz" = (
 /obj/floor_decal/corner/green/border{
 	dir = 8
 	},
-/obj/machinery/light_switch{
-	on = 1;
-	pixel_x = -24
-	},
 /turf/simulated/floor/tiled/white,
 /area/ns13/deck3/algae_bay)
 "kA" = (
+/obj/machinery/light{
+	dir = 2
+	},
+/obj/floor_decal/corner/yellow/border{
+	dir = 2
+	},
+/obj/floor_decal/corner/yellow/border{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/emergency_power)
+"kB" = (
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/random/toolbox,
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/ns13/deck3/tech)
+"kC" = (
 /obj/structure/janitorialcart,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"kB" = (
+"kD" = (
 /obj/floor_decal/corner/yellow/border{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"kC" = (
+"kE" = (
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"kD" = (
+"kF" = (
 /obj/structure/cable{
 	d1 = 2;
 	d2 = 4;
@@ -5111,7 +5131,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"kE" = (
+"kG" = (
 /obj/machinery/power/port_gen/pacman{
 	anchored = 1
 	},
@@ -5125,7 +5145,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"kF" = (
+"kH" = (
 /obj/machinery/power/apc/high{
 	dir = 2;
 	locked = 0;
@@ -5145,13 +5165,13 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"kG" = (
+"kI" = (
 /obj/floor_decal/corner/green/border{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/ns13/deck3/algae_bay)
-"kH" = (
+"kJ" = (
 /obj/structure/sign/hydro,
 /turf/simulated/wall/prepainted{
 	color = "#7a8591";
@@ -5159,7 +5179,7 @@
 	stripe_color = "#d2b24a"
 	},
 /area/ns13/deck3/corridor)
-"kI" = (
+"kK" = (
 /obj/structure/sign/warning/high_voltage,
 /turf/simulated/wall/prepainted{
 	color = "#7a8591";
@@ -5167,7 +5187,7 @@
 	stripe_color = "#d2b24a"
 	},
 /area/ns13/deck3/corridor)
-"kJ" = (
+"kL" = (
 /obj/machinery/power/apc/high{
 	dir = 1;
 	locked = 0;
@@ -5182,7 +5202,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"kK" = (
+"kM" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -5190,7 +5210,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"kL" = (
+"kN" = (
 /obj/structure/cable{
 	d2 = 1;
 	icon_state = "0-1"
@@ -5209,7 +5229,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"kM" = (
+"kO" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -5220,7 +5240,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"kN" = (
+"kP" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -5232,7 +5252,7 @@
 	stripe_color = "#7bbf5a"
 	},
 /area/ns13/deck3/emergency_power)
-"kO" = (
+"kQ" = (
 /obj/structure/cable{
 	d2 = 1;
 	icon_state = "0-1"
@@ -5249,40 +5269,40 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"kP" = (
+"kR" = (
 /obj/machinery/door/submarine_hatch{
 	name = "hatch: algae bay / tech bay";
 	nsr_ru_note = "люк: водоросли / техотсек"
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/algae_bay)
-"kQ" = (
+"kS" = (
 /obj/machinery/door/airlock{
 	name = "door: algae bay";
 	nsr_ru_note = "дверь: водоросли"
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/corridor)
-"kR" = (
+"kT" = (
 /obj/floor_decal/corner/green/border{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"kS" = (
+"kU" = (
 /obj/floor_decal/corner/yellow/border{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"kT" = (
+"kV" = (
 /obj/machinery/door/airlock{
 	name = "door: emergency power";
 	nsr_ru_note = "дверь: аварийное питание"
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/corridor)
-"kU" = (
+"kW" = (
 /obj/structure/cable{
 	d2 = 2;
 	icon_state = "0-2"
@@ -5297,7 +5317,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"kV" = (
+"kX" = (
 /obj/structure/sign/botany,
 /turf/simulated/wall/prepainted{
 	color = "#7a8591";
@@ -5305,7 +5325,7 @@
 	stripe_color = "#d2b24a"
 	},
 /area/ns13/deck3/corridor)
-"kW" = (
+"kY" = (
 /obj/landmark{
 	name = "JoinLate"
 	},
@@ -5314,7 +5334,7 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/corridor)
-"kX" = (
+"kZ" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -5322,20 +5342,22 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"kY" = (
-/obj/floor_decal/corner/yellow/border{
-	dir = 2
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/emergency_power)
-"kZ" = (
-/obj/landmark/start,
-/obj/structure/disposalpipe/segment{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/ns13/deck3/corridor)
 "ka" = (
+/obj/item/device/radio/intercom{
+	pixel_y = 23
+	},
+/obj/structure/bed/chair{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/ns13/deck3/corridor)
+"kb" = (
+/obj/machinery/submarine_drain_pump{
+	fore = 1
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/ns13/deck3/corridor)
+"kc" = (
 /obj/floor_decal/corner/orange/border{
 	dir = 1
 	},
@@ -5362,7 +5384,7 @@
 /obj/item/paper/ns13/bow,
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"kb" = (
+"kd" = (
 /obj/machinery/light{
 	dir = 4
 	},
@@ -5379,7 +5401,7 @@
 /obj/item/stack/material/steel/fifty,
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"kc" = (
+"ke" = (
 /obj/structure/table/rack,
 /obj/item/device/scanner/gas,
 /obj/item/device/scanner/gas,
@@ -5399,7 +5421,7 @@
 /obj/item/wirecutters,
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"kd" = (
+"kf" = (
 /obj/floor_decal/corner/orange/border{
 	dir = 4
 	},
@@ -5408,7 +5430,7 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"ke" = (
+"kg" = (
 /obj/machinery/light{
 	dir = 4
 	},
@@ -5434,7 +5456,7 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"kf" = (
+"kh" = (
 /obj/floor_decal/corner/orange/border{
 	dir = 4
 	},
@@ -5443,35 +5465,35 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
-"kg" = (
+"ki" = (
 /obj/machinery/door/submarine_hatch{
 	name = "hatch: workshop / tech bay";
 	nsr_ru_note = "люк: мастерская / техотсек"
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/workshop)
-"kh" = (
+"kj" = (
 /obj/machinery/door/airlock/maintenance{
 	name = "maintenance: cleaning";
 	nsr_ru_note = "техкомната: уборочная"
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"ki" = (
+"kk" = (
 /obj/floor_decal/corner/green/border{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/hydroponics,
 /turf/simulated/floor/tiled/white,
 /area/ns13/deck3/algae_bay)
-"kj" = (
+"kl" = (
 /obj/floor_decal/corner/green/border{
 	dir = 2
 	},
 /obj/machinery/portable_atmospherics/hydroponics,
 /turf/simulated/floor/tiled/white,
 /area/ns13/deck3/algae_bay)
-"kk" = (
+"km" = (
 /obj/structure/table/steel,
 /obj/item/reagent_containers/food/drinks/glass2/coffeecup{
 	pixel_x = -9;
@@ -5491,19 +5513,19 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"kl" = (
+"kn" = (
 /turf/simulated/wall/prepainted{
 	color = "#5e665a";
 	paint_color = "#5e665a";
 	stripe_color = "#7bbf5a"
 	},
 /area/ns13/deck3/emergency_power)
-"km" = (
+"ko" = (
 /obj/structure/mopbucket,
 /obj/item/mop,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/tech)
-"kn" = (
+"kp" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -5515,7 +5537,7 @@
 	stripe_color = "#9ad07a"
 	},
 /area/ns13/deck3/algae_bay)
-"ko" = (
+"kq" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -5527,7 +5549,7 @@
 /obj/machinery/portable_atmospherics/hydroponics,
 /turf/simulated/floor/tiled/white/monotile,
 /area/ns13/deck3/algae_bay)
-"kp" = (
+"kr" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -5535,7 +5557,7 @@
 	},
 /turf/simulated/floor/tiled/white,
 /area/ns13/deck3/algae_bay)
-"kq" = (
+"ks" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -5543,7 +5565,7 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/ns13/deck3/algae_bay)
-"kr" = (
+"kt" = (
 /obj/machinery/power/apc/high{
 	dir = 2;
 	locked = 0;
@@ -5558,7 +5580,7 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/ns13/deck3/algae_bay)
-"ks" = (
+"ku" = (
 /obj/machinery/light{
 	dir = 1
 	},
@@ -5567,7 +5589,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"kt" = (
+"kv" = (
 /obj/machinery/light{
 	dir = 1
 	},
@@ -5579,7 +5601,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"ku" = (
+"kw" = (
 /obj/floor_decal/corner/yellow/border{
 	dir = 8
 	},
@@ -5589,7 +5611,7 @@
 /obj/item/clothing/head/welding,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"kv" = (
+"kx" = (
 /obj/floor_decal/corner/yellow/border{
 	dir = 8
 	},
@@ -5600,42 +5622,42 @@
 /obj/item/storage/toolbox/mechanical,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"kw" = (
+"ky" = (
 /obj/floor_decal/corner/yellow/border{
 	dir = 8
 	},
 /obj/structure/reagent_dispensers/fueltank,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"kx" = (
-/obj/floor_decal/corner/yellow/border{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/emergency_power)
-"ky" = (
-/obj/machinery/light{
-	dir = 2
-	},
-/obj/floor_decal/corner/yellow/border{
-	dir = 2
-	},
-/obj/floor_decal/corner/yellow/border{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/emergency_power)
 "kz" = (
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
+/obj/floor_decal/corner/yellow/border{
+	dir = 8
 	},
-/obj/random/toolbox,
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/ns13/deck3/tech)
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/emergency_power)
 "lA" = (
+/obj/floor_decal/industrial/warning{
+	dir = 1
+	},
+/obj/floor_decal/industrial/warning{
+	dir = 8
+	},
+/obj/machinery/light_switch{
+	on = 1;
+	pixel_y = 26
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/ns13/deck3/battery_bay)
+"lB" = (
+/obj/floor_decal/industrial/warning{
+	dir = 8
+	},
+/obj/structure/table/rack,
+/obj/item/clothing/gloves/insulated,
+/obj/item/device/multitool,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/ns13/deck3/battery_bay)
+"lC" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
@@ -5645,43 +5667,24 @@
 /obj/structure/flora/pottedplant/thinbush,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lB" = (
-/obj/machinery/light{
-	dir = 1
-	},
-/obj/floor_decal/industrial/warning{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/ns13/deck3/battery_bay)
-"lC" = (
-/turf/simulated/floor/tiled/dark/monotile,
-/area/ns13/deck3/battery_bay)
 "lD" = (
 /obj/machinery/light{
-	dir = 2
+	dir = 1
 	},
 /obj/floor_decal/industrial/warning{
-	dir = 2
+	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
 "lE" = (
-/obj/floor_decal/industrial/warning{
-	dir = 1
-	},
-/obj/structure/closet/crate/submarine_battery_parts,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
 "lF" = (
-/obj/floor_decal/industrial/warning{
+/obj/machinery/light{
 	dir = 2
 	},
-/obj/structure/table/steel,
-/obj/machinery/cell_charger,
-/obj/item/cell/high{
-	pixel_x = 8;
-	pixel_y = 8
+/obj/floor_decal/industrial/warning{
+	dir = 2
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
@@ -5689,6 +5692,13 @@
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
+/obj/structure/closet/crate/submarine_battery_parts,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/ns13/deck3/battery_bay)
+"lH" = (
+/obj/floor_decal/industrial/warning{
+	dir = 2
+	},
 /obj/structure/table/steel,
 /obj/machinery/cell_charger,
 /obj/item/cell/high{
@@ -5697,13 +5707,25 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lH" = (
+"lI" = (
+/obj/floor_decal/industrial/warning{
+	dir = 1
+	},
+/obj/structure/table/steel,
+/obj/machinery/cell_charger,
+/obj/item/cell/high{
+	pixel_x = 8;
+	pixel_y = 8
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/ns13/deck3/battery_bay)
+"lJ" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lI" = (
+"lK" = (
 /obj/machinery/power/smes/buildable/submarine_battery_array/mapped,
 /obj/structure/cable{
 	d2 = 1;
@@ -5718,7 +5740,7 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lJ" = (
+"lL" = (
 /obj/structure/cable{
 	d2 = 1;
 	icon_state = "0-1"
@@ -5728,20 +5750,20 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lK" = (
+"lM" = (
 /obj/machinery/door/airlock{
 	name = "door: battery bay";
 	nsr_ru_note = "дверь: аккумуляторная"
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/corridor)
-"lL" = (
+"lN" = (
 /obj/floor_decal/corner/yellow/border{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"lM" = (
+"lO" = (
 /obj/structure/cable{
 	d2 = 2;
 	icon_state = "0-2"
@@ -5751,7 +5773,7 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lN" = (
+"lP" = (
 /obj/machinery/power/smes/buildable/submarine_battery_array/mapped,
 /obj/structure/cable{
 	d2 = 1;
@@ -5766,13 +5788,13 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lO" = (
+"lQ" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lP" = (
+"lR" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
@@ -5783,7 +5805,7 @@
 /obj/item/cell/high,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lQ" = (
+"lS" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
@@ -5794,7 +5816,7 @@
 /obj/item/cell/high,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lR" = (
+"lT" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -5807,7 +5829,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"lS" = (
+"lU" = (
 /obj/machinery/light{
 	dir = 1
 	},
@@ -5816,7 +5838,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"lT" = (
+"lV" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
@@ -5828,7 +5850,7 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lU" = (
+"lW" = (
 /obj/floor_decal/industrial/warning{
 	dir = 4
 	},
@@ -5837,13 +5859,13 @@
 /obj/item/stack/cable_coil,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lV" = (
+"lX" = (
 /obj/floor_decal/industrial/warning{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lW" = (
+"lY" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
@@ -5853,7 +5875,7 @@
 /obj/structure/flora/pottedplant/fern,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lX" = (
+"lZ" = (
 /obj/structure/bed/chair{
 	dir = 4
 	},
@@ -5864,30 +5886,26 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"lY" = (
-/obj/machinery/light_switch{
-	on = 1;
-	pixel_x = 24
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/ns13/deck3/corridor)
-"lZ" = (
-/obj/floor_decal/industrial/warning{
-	dir = 1
-	},
-/obj/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/structure/flora/pottedplant/fern,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/ns13/deck3/battery_bay)
 "la" = (
+/obj/floor_decal/corner/yellow/border{
+	dir = 2
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/emergency_power)
+"lb" = (
+/obj/landmark/start,
+/obj/structure/disposalpipe/segment{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/ns13/deck3/corridor)
+"lc" = (
 /obj/machinery/light{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
-"lb" = (
+"ld" = (
 /obj/structure/cable{
 	d1 = 2;
 	d2 = 8;
@@ -5895,7 +5913,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"lc" = (
+"le" = (
 /obj/machinery/power/port_gen/pacman{
 	anchored = 1;
 	sheets = 50
@@ -5910,12 +5928,12 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"ld" = (
+"lf" = (
 /obj/random/closet,
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"le" = (
+"lg" = (
 /obj/floor_decal/corner/green/border{
 	dir = 1
 	},
@@ -5925,13 +5943,13 @@
 /obj/machinery/vending/hydroseeds,
 /turf/simulated/floor/tiled/white/monotile,
 /area/ns13/deck3/algae_bay)
-"lf" = (
+"lh" = (
 /obj/floor_decal/corner/green/border{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/white,
 /area/ns13/deck3/algae_bay)
-"lg" = (
+"li" = (
 /obj/floor_decal/corner/green/border{
 	dir = 4
 	},
@@ -5944,14 +5962,14 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/ns13/deck3/algae_bay)
-"lh" = (
+"lj" = (
 /obj/floor_decal/corner/green/border{
 	dir = 4
 	},
 /obj/structure/reagent_dispensers/watertank,
 /turf/simulated/floor/tiled/white,
 /area/ns13/deck3/algae_bay)
-"li" = (
+"lk" = (
 /obj/floor_decal/corner/green/border{
 	dir = 2
 	},
@@ -5963,14 +5981,14 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/ns13/deck3/algae_bay)
-"lj" = (
+"ll" = (
 /obj/landmark/test/safe_turf,
 /obj/structure/disposalpipe/segment{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/corridor)
-"lk" = (
+"lm" = (
 /obj/machinery/light{
 	dir = 1
 	},
@@ -5982,7 +6000,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"ll" = (
+"ln" = (
 /obj/floor_decal/corner/yellow/border{
 	dir = 4
 	},
@@ -5995,7 +6013,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"lm" = (
+"lo" = (
 /obj/floor_decal/corner/yellow/border{
 	dir = 4
 	},
@@ -6004,7 +6022,7 @@
 /obj/item/device/flashlight,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"ln" = (
+"lp" = (
 /obj/floor_decal/corner/yellow/border{
 	dir = 4
 	},
@@ -6013,7 +6031,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"lo" = (
+"lq" = (
 /obj/floor_decal/corner/yellow/border{
 	dir = 4
 	},
@@ -6022,7 +6040,7 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"lp" = (
+"lr" = (
 /obj/machinery/light{
 	dir = 2
 	},
@@ -6034,14 +6052,14 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/emergency_power)
-"lq" = (
+"ls" = (
 /turf/simulated/wall/prepainted{
 	color = "#6e6a58";
 	paint_color = "#6e6a58";
 	stripe_color = "#d2d53d"
 	},
 /area/ns13/deck3/battery_bay)
-"lr" = (
+"lt" = (
 /obj/structure/cable{
 	d2 = 2;
 	icon_state = "0-2"
@@ -6064,7 +6082,7 @@
 /obj/structure/catwalk,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
-"ls" = (
+"lu" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -6076,7 +6094,7 @@
 	stripe_color = "#d2d53d"
 	},
 /area/ns13/deck3/battery_bay)
-"lt" = (
+"lv" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -6091,7 +6109,7 @@
 /obj/structure/flora/pottedplant/thinbush,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lu" = (
+"lw" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -6105,7 +6123,7 @@
 /obj/item/device/multitool,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lv" = (
+"lx" = (
 /obj/machinery/power/apc/high{
 	dir = 8;
 	locked = 0;
@@ -6120,13 +6138,13 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lw" = (
+"ly" = (
 /obj/floor_decal/industrial/warning{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"lx" = (
+"lz" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
@@ -6139,29 +6157,27 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"ly" = (
-/obj/floor_decal/industrial/warning{
-	dir = 1
-	},
-/obj/floor_decal/industrial/warning{
-	dir = 8
-	},
-/obj/machinery/light_switch{
-	on = 1;
-	pixel_y = 26
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/ns13/deck3/battery_bay)
-"lz" = (
-/obj/floor_decal/industrial/warning{
-	dir = 8
-	},
-/obj/structure/table/rack,
-/obj/item/clothing/gloves/insulated,
-/obj/item/device/multitool,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/ns13/deck3/battery_bay)
 "mA" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/vending/cigarette,
+/turf/simulated/floor/tiled/monotile,
+/area/ns13/deck3/bow)
+"mB" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/structure/extinguisher_cabinet{
+	pixel_x = -32
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/ns13/deck3/bow)
+"mC" = (
 /obj/structure/cable{
 	d2 = 1;
 	icon_state = "0-1"
@@ -6176,7 +6192,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mB" = (
+"mD" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 8;
@@ -6187,14 +6203,14 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mC" = (
+"mE" = (
 /obj/structure/ns13_bow/rim{
 	dir = 1
 	},
 /obj/machinery/vending/snack,
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mD" = (
+"mF" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -6202,14 +6218,14 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mE" = (
+"mG" = (
 /obj/structure/ns13_bow/rim{
 	dir = 2
 	},
 /obj/machinery/vending/coffee,
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mF" = (
+"mH" = (
 /obj/structure/ns13_bow/rim{
 	dir = 4
 	},
@@ -6219,19 +6235,19 @@
 /obj/machinery/vending/tool,
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mG" = (
+"mI" = (
 /obj/structure/bed/chair/ns13_bench/bow/b{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mH" = (
+"mJ" = (
 /obj/structure/bed/chair/ns13_bench/bow{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mI" = (
+"mK" = (
 /obj/structure/ns13_bow/rim{
 	dir = 4
 	},
@@ -6241,7 +6257,7 @@
 /obj/machinery/vending/cola,
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mJ" = (
+"mL" = (
 /obj/structure/ns13_bow/rim{
 	dir = 1
 	},
@@ -6250,7 +6266,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mK" = (
+"mM" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -6264,7 +6280,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mL" = (
+"mN" = (
 /obj/structure/ns13_bow/rim{
 	dir = 4
 	},
@@ -6273,7 +6289,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mM" = (
+"mO" = (
 /obj/structure/railing/mapped{
 	dir = 4
 	},
@@ -6282,7 +6298,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mN" = (
+"mP" = (
 /obj/structure/railing/mapped{
 	dir = 4
 	},
@@ -6301,7 +6317,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mO" = (
+"mQ" = (
 /obj/structure/railing/mapped{
 	dir = 4
 	},
@@ -6310,14 +6326,14 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mP" = (
+"mR" = (
 /obj/structure/railing/mapped{
 	dir = 4
 	},
 /obj/structure/ns13_deck_lamp,
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mQ" = (
+"mS" = (
 /obj/structure/railing/mapped{
 	dir = 4
 	},
@@ -6340,7 +6356,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mR" = (
+"mT" = (
 /obj/structure/cable{
 	d2 = 8;
 	icon_state = "0-8"
@@ -6353,7 +6369,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mS" = (
+"mU" = (
 /obj/structure/catwalk,
 /obj/structure/railing/mapped{
 	dir = 2
@@ -6361,19 +6377,19 @@
 /obj/structure/ns13_bow/rim{
 	dir = 1
 	},
-/turf/simulated/floor/ns13_overlook,
-/area/ns13/deck3/bow)
-"mT" = (
-/turf/simulated/floor/ns13_void,
-/area/ns13/deck3/bow)
-"mU" = (
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
 "mV" = (
+/turf/simulated/floor/ns13_void,
+/area/ns13/deck3/bow)
+"mW" = (
+/turf/simulated/floor/ns13_overlook,
+/area/ns13/deck3/bow)
+"mX" = (
 /obj/structure/ns13_bow/platform,
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"mW" = (
+"mY" = (
 /obj/structure/catwalk,
 /obj/structure/railing/mapped{
 	dir = 1
@@ -6383,7 +6399,7 @@
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"mX" = (
+"mZ" = (
 /obj/structure/catwalk,
 /obj/structure/ns13_bow/rim{
 	dir = 4
@@ -6393,27 +6409,24 @@
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"mY" = (
-/obj/structure/catwalk,
-/obj/structure/railing/mapped{
-	dir = 8
+"ma" = (
+/obj/machinery/light_switch{
+	on = 1;
+	pixel_x = 24
 	},
-/obj/structure/railing/mapped{
-	dir = 2
-	},
-/turf/simulated/floor/ns13_overlook,
-/area/ns13/deck3/bow)
-"mZ" = (
-/obj/structure/catwalk,
-/obj/structure/railing/mapped{
-	dir = 8
-	},
-/obj/structure/railing/mapped{
+/turf/simulated/floor/tiled/monotile,
+/area/ns13/deck3/corridor)
+"mb" = (
+/obj/floor_decal/industrial/warning{
 	dir = 1
 	},
-/turf/simulated/floor/ns13_overlook,
-/area/ns13/deck3/bow)
-"ma" = (
+/obj/floor_decal/industrial/warning{
+	dir = 4
+	},
+/obj/structure/flora/pottedplant/fern,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/ns13/deck3/battery_bay)
+"mc" = (
 /obj/floor_decal/industrial/warning{
 	dir = 2
 	},
@@ -6425,21 +6438,21 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/battery_bay)
-"mb" = (
+"md" = (
 /turf/simulated/wall/r_wall/prepainted{
 	color = "#c9d1d9";
 	paint_color = "#c9d1d9";
 	stripe_color = "#2f5f8f"
 	},
 /area/ns13/deck3/bow)
-"mc" = (
+"me" = (
 /obj/machinery/door/submarine_hatch{
 	name = "hatch: bow / tech bay";
 	nsr_ru_note = "люк: нос / техотсек"
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/bow)
-"md" = (
+"mf" = (
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -6451,7 +6464,7 @@
 	stripe_color = "#2f5f8f"
 	},
 /area/ns13/deck3/bow)
-"me" = (
+"mg" = (
 /obj/structure/table/steel_reinforced,
 /obj/machinery/door/window{
 	dir = 4;
@@ -6475,7 +6488,7 @@
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/corridor)
-"mf" = (
+"mh" = (
 /obj/machinery/door/submarine_hatch{
 	name = "hatch: bow";
 	nsr_ru_note = "люк: нос"
@@ -6485,7 +6498,7 @@
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/corridor)
-"mg" = (
+"mi" = (
 /obj/machinery/door/submarine_hatch{
 	name = "hatch: bow / tech bay";
 	nsr_ru_note = "люк: нос / техотсек"
@@ -6497,17 +6510,17 @@
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/bow)
-"mh" = (
+"mj" = (
 /obj/wingrille_spawn/reinforced/full,
 /turf/simulated/floor/plating,
 /area/ns13/deck3/bow)
-"mi" = (
+"mk" = (
 /obj/structure/ns13_bow/rim{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mj" = (
+"ml" = (
 /obj/structure/cable{
 	d2 = 8;
 	icon_state = "0-8"
@@ -6517,7 +6530,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mk" = (
+"mm" = (
 /obj/structure/table/rack,
 /obj/item/clothing/mask/breath,
 /obj/item/clothing/mask/breath,
@@ -6532,15 +6545,15 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"ml" = (
+"mn" = (
 /obj/structure/dispenser/oxygen/ns13,
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mm" = (
+"mo" = (
 /obj/structure/closet/emcloset/ns13,
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mn" = (
+"mp" = (
 /obj/machinery/submarine_drain_pump{
 	fore = 1
 	},
@@ -6549,33 +6562,33 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mo" = (
+"mq" = (
 /obj/machinery/light{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mp" = (
+"mr" = (
 /obj/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mq" = (
+"ms" = (
 /obj/floor_decal/industrial/outline/yellow,
 /obj/structure/sign/ns13_lift{
 	pixel_x = -32
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mr" = (
+"mt" = (
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"ms" = (
+"mu" = (
 /obj/structure/disposalpipe/segment/bent{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mt" = (
+"mv" = (
 /obj/structure/ns13_status_board{
 	pixel_x = -32
 	},
@@ -6584,7 +6597,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mu" = (
+"mw" = (
 /obj/machinery/power/apc/high{
 	dir = 8;
 	locked = 0;
@@ -6599,7 +6612,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mv" = (
+"mx" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -6613,7 +6626,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mw" = (
+"my" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -6627,7 +6640,7 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"mx" = (
+"mz" = (
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -6639,27 +6652,27 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
-"my" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/machinery/vending/cigarette,
-/turf/simulated/floor/tiled/monotile,
-/area/ns13/deck3/bow)
-"mz" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/structure/extinguisher_cabinet{
-	pixel_x = -32
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/ns13/deck3/bow)
 "na" = (
+/obj/structure/catwalk,
+/obj/structure/railing/mapped{
+	dir = 8
+	},
+/obj/structure/railing/mapped{
+	dir = 2
+	},
+/turf/simulated/floor/ns13_overlook,
+/area/ns13/deck3/bow)
+"nb" = (
+/obj/structure/catwalk,
+/obj/structure/railing/mapped{
+	dir = 8
+	},
+/obj/structure/railing/mapped{
+	dir = 1
+	},
+/turf/simulated/floor/ns13_overlook,
+/area/ns13/deck3/bow)
+"nc" = (
 /obj/structure/catwalk,
 /obj/structure/ns13_bow/rim{
 	dir = 4
@@ -6669,7 +6682,7 @@
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"nb" = (
+"nd" = (
 /obj/structure/catwalk,
 /obj/structure/ns13_bow/rim{
 	dir = 4
@@ -6682,11 +6695,11 @@
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"nc" = (
+"ne" = (
 /obj/structure/ns13_deck_lamp,
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"nd" = (
+"nf" = (
 /obj/structure/catwalk,
 /obj/structure/ns13_bow/rim{
 	dir = 4
@@ -6699,13 +6712,13 @@
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"ne" = (
+"ng" = (
 /obj/structure/bed/chair{
 	dir = 2
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"nf" = (
+"nh" = (
 /obj/structure/table/steel,
 /obj/item/reagent_containers/food/drinks/teapot{
 	pixel_x = -4;
@@ -6717,7 +6730,7 @@
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"ng" = (
+"ni" = (
 /obj/structure/table/steel,
 /obj/item/reagent_containers/food/drinks/glass2/coffeecup{
 	pixel_x = -6;
@@ -6729,37 +6742,37 @@
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"nh" = (
+"nj" = (
 /obj/structure/bed/chair{
 	dir = 1
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"ni" = (
+"nk" = (
 /obj/structure/railing/ns13_podium/curve24{
 	dir = 4
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"nj" = (
+"nl" = (
 /obj/structure/railing/ns13_podium/curve23{
 	dir = 4
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"nk" = (
+"nm" = (
 /obj/structure/railing/ns13_podium/curve22{
 	dir = 4
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"nl" = (
+"nn" = (
 /obj/structure/railing/ns13_podium/curve21{
 	dir = 4
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"nm" = (
+"no" = (
 /obj/structure/catwalk,
 /obj/structure/railing/mapped{
 	dir = 8
@@ -6769,7 +6782,7 @@
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"nn" = (
+"np" = (
 /obj/structure/catwalk,
 /obj/structure/ns13_bow/rim{
 	dir = 4
@@ -6782,7 +6795,7 @@
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"no" = (
+"nq" = (
 /obj/structure/catwalk,
 /obj/structure/ns13_bow/rim{
 	dir = 4
@@ -6792,7 +6805,7 @@
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
-"np" = (
+"nr" = (
 /obj/landmark/test/space_turf,
 /turf/space,
 /area/space)
@@ -6870,7 +6883,7 @@ OC
 OC
 OC
 OC
-OC
+aa
 OC
 "}
 (3,1,1) = {"
@@ -6995,20 +7008,20 @@ OC
 OC
 OC
 OC
-aa
-aa
-aa
-aa
-aa
-aa
-aa
 ab
-aa
-aa
-aa
-aa
-aa
-aa
+ab
+ab
+ab
+ab
+ab
+ab
+ac
+ab
+ab
+ab
+ab
+ab
+ab
 OC
 OC
 OC
@@ -7033,20 +7046,20 @@ OC
 OC
 OC
 OC
-aa
-ac
-ac
-ac
-ac
-ac
-ac
+ab
 ad
-ac
-ac
+ad
+ad
+ad
+ad
+ad
 ae
-ac
-ac
-aa
+ad
+ad
+af
+ad
+ad
+ab
 OC
 OC
 OC
@@ -7070,22 +7083,22 @@ OC
 OC
 OC
 OC
-aa
-aa
-af
-ac
-ac
-ac
+ab
+ab
 ag
-ac
+ad
+ad
+ad
 ah
-ac
-ag
-ac
-ac
+ad
 ai
-aa
-aa
+ad
+ah
+ad
+ad
+aj
+ab
+ab
 OC
 OC
 OC
@@ -7107,24 +7120,24 @@ OC
 OC
 OC
 OC
-aa
-aa
-aj
+ab
+ab
 ak
 al
-al
-al
-al
+am
+am
+am
 am
 an
-al
-al
-al
-al
 ao
+am
+am
+am
+am
 ap
-aa
-aa
+aq
+ab
+ab
 OC
 OC
 OC
@@ -7144,26 +7157,26 @@ OC
 OC
 OC
 OC
-aa
-aa
-ac
-ac
-aq
-ac
+ab
+ab
+ad
+ad
 ar
+ad
 as
-as
+at
 at
 au
 av
-as
-as
-ai
-ac
-aq
-ac
-aa
-aa
+aw
+at
+at
+aj
+ad
+ar
+ad
+ab
+ab
 OC
 OC
 OC
@@ -7182,26 +7195,26 @@ OC
 OC
 OC
 OC
-aa
-ac
-ae
-ac
-aq
-ac
-ac
-as
-aw
+ab
+ad
+af
+ad
+ar
+ad
+ad
+at
 ax
 ay
 az
 aA
-as
-ac
-ac
-aq
-ac
+aB
+at
+ad
+ad
 ar
-aa
+ad
+as
+ab
 OC
 OC
 OC
@@ -7219,28 +7232,28 @@ OC
 OC
 OC
 OC
-aa
-aa
-aj
-ac
-aB
-aq
-ae
+ab
+ab
+ak
+ad
 aC
-as
+ar
+af
 aD
+at
 aE
 aF
-az
 aG
-as
-aj
-ac
-aq
+aA
 aH
-aC
-aa
-aa
+at
+ak
+ad
+ar
+aI
+aD
+ab
+ab
 OC
 OC
 OC
@@ -7256,30 +7269,30 @@ OC
 (13,1,1) = {"
 OC
 OC
-aa
-aa
-ac
-ac
-ac
-aI
-aq
-ac
-ac
-as
+ab
+ab
+ad
+ad
+ad
 aJ
-aE
-aK
-az
-aL
-as
 ar
-ac
-aq
+ad
+ad
+at
+aK
+aF
+aL
+aA
 aM
-ac
-ac
-aa
-aa
+at
+as
+ad
+ar
+aN
+ad
+ad
+ab
+ab
 OC
 OC
 OC
@@ -7293,31 +7306,31 @@ OC
 "}
 (14,1,1) = {"
 OC
-aa
-aa
-aN
-ac
-ac
-ac
-aI
-aq
-ac
-ac
-as
+ab
+ab
+aO
+ad
+ad
+ad
 aJ
-aE
+ar
+ad
+ad
+at
 aK
-az
+aF
 aL
-as
-ac
-ac
-aq
+aA
 aM
-ac
-ac
-ac
-aa
+at
+ad
+ad
+ar
+aN
+ad
+ad
+ad
+ab
 OC
 OC
 OC
@@ -7331,32 +7344,32 @@ OC
 "}
 (15,1,1) = {"
 OC
-aa
-ac
-ac
-ac
-ac
-ac
-aI
-aq
-ac
-ac
-as
-aD
+ab
+ad
+ad
+ad
+ad
+ad
+aJ
+ar
+ad
+ad
+at
 aE
-aO
-az
-aG
-as
-ae
-ac
-aq
-aM
+aF
 aP
-aP
-aP
+aA
+aH
+at
+af
+ad
+ar
+aN
 aQ
 aQ
+aQ
+aR
+aR
 OC
 OC
 OC
@@ -7369,32 +7382,32 @@ OC
 "}
 (16,1,1) = {"
 OC
-aa
-aR
-ac
+ab
 aS
-ac
-ac
-aI
-aq
+ad
 aT
-ac
-as
+ad
+ad
+aJ
+ar
 aU
+ad
+at
 aV
-aK
 aW
+aL
 aX
-as
-ac
-ac
-aq
 aY
-aP
+at
+ad
+ad
+ar
 aZ
+aQ
 ba
 bb
-aQ
+bc
+aR
 OC
 OC
 OC
@@ -7407,32 +7420,32 @@ OC
 "}
 (17,1,1) = {"
 OC
+aR
 aQ
-aP
-aP
-aP
-aP
-aP
-aI
-aq
-bc
-bc
-bc
-bc
-bc
+aQ
+aQ
+aQ
+aQ
+aJ
+ar
 bd
-bc
-bc
-bc
-bc
-bc
-aq
-aM
+bd
+bd
+bd
+bd
 be
-ba
+bd
+bd
+bd
+bd
+bd
+ar
+aN
 bf
+bb
 bg
-aQ
+bh
+aR
 OC
 OC
 OC
@@ -7445,32 +7458,32 @@ OC
 "}
 (18,1,1) = {"
 OC
-aQ
-bh
-bh
-bh
+aR
 bi
-aP
-aI
-aq
-bc
+bi
+bi
 bj
+aQ
+aJ
+ar
+bd
 bk
 bl
-bk
 bm
-bk
-bk
+bl
 bn
+bl
+bl
 bo
-bc
-aq
-aM
 bp
-ba
-ba
-bi
-aQ
+bd
+ar
+aN
+bq
+bb
+bb
+bj
+aR
 OC
 OC
 OC
@@ -7483,32 +7496,32 @@ OC
 "}
 (19,1,1) = {"
 OC
+aR
+bb
+bb
+bb
+bb
 aQ
-ba
-ba
-ba
-ba
-aP
-bq
-aq
-bc
 br
+ar
+bd
 bs
-bm
-bm
-bm
-bm
-bm
-bm
 bt
-bc
-aq
-aM
-aP
-ba
-ba
+bn
+bn
+bn
+bn
+bn
+bn
 bu
+bd
+ar
+aN
 aQ
+bb
+bb
+bv
+aR
 OC
 OC
 OC
@@ -7521,32 +7534,32 @@ OC
 "}
 (20,1,1) = {"
 OC
-aQ
-bv
-ba
-ba
-ba
+aR
 bw
+bb
+bb
+bb
 bx
-aq
-bc
 by
-bm
-bm
-bm
-bm
-bm
-bm
-bm
+ar
+bd
 bz
-bc
-aq
+bn
+bn
+bn
+bn
+bn
+bn
+bn
 bA
-aP
+bd
+ar
 bB
-bi
-bC
 aQ
+bC
+bj
+bD
+aR
 OC
 OC
 OC
@@ -7559,32 +7572,32 @@ OC
 "}
 (21,1,1) = {"
 OC
-aQ
-bD
-ba
-ba
-ba
+aR
 bE
-ac
-aq
-bc
+bb
+bb
+bb
 bF
-bm
-bm
-bm
-bm
-bm
-bm
-bm
+ad
+ar
+bd
 bG
-bc
-aq
-ac
-aP
-aP
-aP
-aP
+bn
+bn
+bn
+bn
+bn
+bn
+bn
+bH
+bd
+ar
+ad
 aQ
+aQ
+aQ
+aQ
+aR
 OC
 OC
 OC
@@ -7597,34 +7610,34 @@ OC
 "}
 (22,1,1) = {"
 OC
-aQ
-bH
-ba
-ba
-ba
-aP
+aR
 bI
+bb
+bb
+bb
+aQ
 bJ
-bc
 bK
-bm
-bm
-bm
-bm
+bd
 bL
+bn
+bn
+bn
+bn
 bM
-bM
+bN
 bN
 bO
 bP
 bQ
-bQ
-bQ
-bQ
-bQ
+bR
+bR
+bR
+bR
 bR
 bS
 bT
+bU
 OC
 OC
 OC
@@ -7635,34 +7648,34 @@ OC
 "}
 (23,1,1) = {"
 OC
-aQ
-aZ
+aR
 ba
-bi
 bb
-aP
-bU
-bJ
+bj
 bc
-by
+aQ
 bV
+bK
+bd
+bz
 bW
 bX
-bW
 bY
+bX
 bZ
-bm
-bz
-bc
-aq
-ac
-ac
-ac
-ac
-ac
-aa
-OC
 ca
+bn
+bA
+bd
+ar
+ad
+ad
+ad
+ad
+ad
+ab
+OC
+cb
 OC
 OC
 OC
@@ -7673,19 +7686,18 @@ OC
 "}
 (24,1,1) = {"
 OC
+aR
 aQ
-aP
-aP
-aP
-aP
-aP
-ac
-aq
-bc
-cb
+aQ
+aQ
+aQ
+aQ
+ad
+ar
+bd
 cc
-bm
-cc
+cd
+bn
 cd
 ce
 cf
@@ -7695,12 +7707,13 @@ ci
 cj
 ck
 cl
-ck
-ck
-ck
 cm
+cl
+cl
+cl
 cn
 co
+cp
 OC
 OC
 OC
@@ -7711,32 +7724,32 @@ OC
 "}
 (25,1,1) = {"
 OC
-aa
-ae
-cp
-ac
-ac
-ac
-ac
+ab
+af
 cq
+ad
+ad
+ad
+ad
 cr
 cs
 ct
 cu
 cv
 cw
-bm
 cx
-bm
+bn
 cy
-bc
-aq
-ac
-ac
-ac
-ac
-ae
-aa
+bn
+cz
+bd
+ar
+ad
+ad
+ad
+ad
+af
+ab
 OC
 OC
 OC
@@ -7749,32 +7762,32 @@ OC
 "}
 (26,1,1) = {"
 OC
-aa
-ac
-ac
-ac
-ae
-ac
-ac
-cz
-bc
+ab
+ad
+ad
+ad
+af
+ad
+ad
 cA
-cc
-bm
-cc
+bd
 cB
-bm
-cx
-bm
-bz
-bc
+cd
+bn
+cd
 cC
-ac
-ac
-ac
-ac
-ar
-aa
+bn
+cy
+bn
+bA
+bd
+cD
+ad
+ad
+ad
+ad
+as
+ab
 OC
 OC
 OC
@@ -7787,32 +7800,32 @@ OC
 "}
 (27,1,1) = {"
 OC
-aa
-ac
-ac
-ac
-ac
-ac
-ac
-cD
-bc
+ab
+ad
+ad
+ad
+ad
+ad
+ad
 cE
-cc
-bm
+bd
 cF
+cd
+bn
 cG
-bm
-cx
-bm
-bt
-bc
-aq
-ac
-ac
-ac
-ac
-ac
-aa
+cH
+bn
+cy
+bn
+bu
+bd
+ar
+ad
+ad
+ad
+ad
+ad
+ab
 OC
 OC
 OC
@@ -7825,32 +7838,32 @@ OC
 "}
 (28,1,1) = {"
 OC
-aa
-aj
-ac
-ac
-ac
-ac
-ac
-cH
-bc
+ab
+ak
+ad
+ad
+ad
+ad
+ad
 cI
-cc
-bm
-cc
-bm
+bd
 cJ
-cx
-bm
+cd
+bn
+cd
+bn
 cK
-bc
+cy
+bn
 cL
-ac
-ac
-ac
-ac
-aC
-aa
+bd
+cM
+ad
+ad
+ad
+ad
+aD
+ab
 OC
 OC
 OC
@@ -7863,32 +7876,32 @@ OC
 "}
 (29,1,1) = {"
 OC
-aa
-ac
-ac
-ac
-ac
-ac
-ac
-aq
-bc
-cA
-cc
-bm
-cM
-bm
-bm
-cx
-bm
-bz
-bc
-aq
-ac
-ac
-ac
-ac
-ac
-aa
+ab
+ad
+ad
+ad
+ad
+ad
+ad
+ar
+bd
+cB
+cd
+bn
+cN
+bn
+bn
+cy
+bn
+bA
+bd
+ar
+ad
+ad
+ad
+ad
+ad
+ab
 OC
 OC
 OC
@@ -7901,32 +7914,32 @@ OC
 "}
 (30,1,1) = {"
 OC
-aa
-ai
-ac
-ac
-ac
-ac
-ac
-aq
-bc
-cE
-cN
+ab
+aj
+ad
+ad
+ad
+ad
+ad
+ar
+bd
+cF
 cO
 cP
-bm
-bm
-cx
-bm
 cQ
-bc
-aq
-ac
-ac
-ac
-ac
-ac
-aa
+bn
+bn
+cy
+bn
+cR
+bd
+ar
+ad
+ad
+ad
+ad
+ad
+ab
 OC
 OC
 OC
@@ -7939,32 +7952,32 @@ OC
 "}
 (31,1,1) = {"
 OC
-aa
-aR
-ak
+ab
+aS
 al
-al
-al
-cR
+am
+am
+am
 cS
-bc
 cT
+bd
 cU
 cV
 cW
 cX
-bm
 cY
+bn
 cZ
 da
-bc
 db
+bd
 dc
-ac
-ac
-aT
-ac
-aa
+dd
+ad
+ad
+aU
+ad
+ab
 OC
 OC
 OC
@@ -7977,32 +7990,32 @@ OC
 "}
 (32,1,1) = {"
 OC
-aa
-dd
+ab
 de
-df
-df
-df
-df
-df
-df
-df
-df
 df
 dg
-df
+dg
+dg
+dg
+dg
+dg
+dg
+dg
+dg
 dh
+dg
 di
+dj
+dg
+dg
+dg
+dg
 df
-df
-df
-df
-de
-aP
-aP
-aP
-aP
 aQ
+aQ
+aQ
+aQ
+aR
 OC
 OC
 OC
@@ -8015,11 +8028,10 @@ OC
 "}
 (33,1,1) = {"
 OC
-aa
-ac
-cD
-df
-dj
+ab
+ad
+cE
+dg
 dk
 dl
 dm
@@ -8034,13 +8046,14 @@ du
 dv
 dw
 dx
-df
-aq
-aP
-aZ
 dy
-dz
+dg
+ar
 aQ
+ba
+dz
+dA
+aR
 OC
 OC
 OC
@@ -8053,32 +8066,32 @@ OC
 "}
 (34,1,1) = {"
 OC
-aa
-aB
-aq
-df
-dA
+ab
+aC
+ar
+dg
 dB
 dC
 dD
-dD
 dE
-dC
+dE
 dF
+dD
 dG
 dH
 dI
-du
 dJ
+dv
 dK
 dL
-df
 dM
+dg
 dN
-ba
-ba
 dO
-aQ
+bb
+bb
+dP
+aR
 OC
 OC
 OC
@@ -8091,32 +8104,32 @@ OC
 "}
 (35,1,1) = {"
 OC
-aa
-aI
-aq
-df
-dP
-dB
-dE
+ab
+aJ
+ar
+dg
 dQ
-dQ
+dC
+dF
+dR
 dR
 dS
 dT
 dU
 dV
-dF
-du
 dW
+dG
+dv
 dX
 dY
-df
 dZ
+dg
 ea
-ba
-ba
 eb
-aQ
+bb
+bb
+ec
+aR
 OC
 OC
 OC
@@ -8129,13 +8142,12 @@ OC
 "}
 (36,1,1) = {"
 OC
-aa
-aI
-aq
-df
-ec
+ab
+aJ
+ar
+dg
 ed
-ed
+ee
 ee
 ef
 eg
@@ -8148,13 +8160,14 @@ em
 en
 eo
 ep
-df
-dZ
-aP
 eq
-bh
-er
+dg
+ea
 aQ
+er
+bi
+es
+aR
 OC
 OC
 OC
@@ -8167,32 +8180,32 @@ OC
 "}
 (37,1,1) = {"
 OC
-aa
-aI
-aq
-df
-es
+ab
+aJ
+ar
+dg
 et
-et
+eu
 eu
 ev
 ew
-ew
+ex
 ex
 ey
 ez
 eA
 eB
-ez
 eC
+eA
 eD
-df
-dZ
-aP
-aP
-aP
-aP
+eE
+dg
+ea
 aQ
+aQ
+aQ
+aQ
+aR
 OC
 OC
 OC
@@ -8205,32 +8218,32 @@ OC
 "}
 (38,1,1) = {"
 OC
-aa
-aI
-aq
-df
-eE
+ab
+aJ
+ar
+dg
 eF
-eF
+eG
 eG
 eH
 eI
-eI
-eI
 eJ
 eJ
+eJ
+eK
 eK
 eL
 eM
 eN
 eO
-df
-dZ
-aP
-ba
-ba
 eP
+dg
+ea
 aQ
+bb
+bb
+eQ
+aR
 OC
 OC
 OC
@@ -8243,32 +8256,32 @@ OC
 "}
 (39,1,1) = {"
 OC
-aa
-aI
-aq
-df
-eQ
-eF
+ab
+aJ
+ar
+dg
 eR
+eG
 eS
 eT
-eF
-eF
-eR
-eR
-eF
-eK
 eU
-dB
+eG
+eG
+eS
+eS
+eG
+eL
 eV
-dI
-df
+dC
 eW
+dJ
+dg
 eX
-ba
-ba
 eY
-aQ
+bb
+bb
+eZ
+aR
 OC
 OC
 OC
@@ -8281,32 +8294,32 @@ OC
 "}
 (40,1,1) = {"
 OC
-aa
-aI
-aq
-df
-eZ
-eK
+ab
+aJ
+ar
+dg
 fa
+eL
 fb
 fc
 fd
-fd
+fe
 fe
 ff
 fg
-eK
 fh
-dC
-eV
-dF
-df
-dZ
+eL
 fi
-ba
-bf
+dD
+eW
+dG
+dg
+ea
 fj
-aQ
+bb
+bg
+fk
+aR
 OC
 OC
 OC
@@ -8319,32 +8332,32 @@ OC
 "}
 (41,1,1) = {"
 OC
-aa
-aI
-aq
-df
-eQ
-eK
-eU
-fk
+ab
+aJ
+ar
+dg
+eR
+eL
+eV
 fl
 fm
 fn
-dB
 fo
-fg
-eK
-eU
-dB
-eV
-dI
-df
-dZ
-aP
-ba
+dC
 fp
-fq
+fh
+eL
+eV
+dC
+eW
+dJ
+dg
+ea
 aQ
+bb
+fq
+fr
+aR
 OC
 OC
 OC
@@ -8357,32 +8370,32 @@ OC
 "}
 (42,1,1) = {"
 OC
-aa
-aI
-aq
-df
-eQ
-eK
-eU
-fr
+ab
+aJ
+ar
+dg
+eR
+eL
+eV
 fs
 ft
 fu
-dB
-fo
-fg
-eF
 fv
-dP
-eV
+dC
+fp
+fh
+eG
 fw
-df
-dZ
-aP
-aZ
+dQ
+eW
+fx
+dg
+ea
+aQ
 ba
 bb
-aQ
+bc
+aR
 OC
 OC
 OC
@@ -8395,32 +8408,32 @@ OC
 "}
 (43,1,1) = {"
 OC
-aa
-aI
-fx
+ab
+aJ
 fy
-eQ
-eK
 fz
+eR
+eL
 fA
 fB
 fC
-fu
-dI
 fD
-eF
-eF
 fv
-dP
-eV
+dJ
 fE
-df
+eG
+eG
+fw
+dQ
+eW
 fF
-aP
-aP
-aP
-aP
+dg
+fG
 aQ
+aQ
+aQ
+aQ
+aR
 OC
 OC
 OC
@@ -8433,32 +8446,32 @@ OC
 "}
 (44,1,1) = {"
 OC
-aa
-aI
-fG
-df
+ab
+aJ
 fH
-eK
-eU
+dg
 fI
+eL
+eV
 fJ
 fK
 fL
-dB
-fo
-fg
-eK
-eU
-dB
+fM
+dC
+fp
+fh
+eL
 eV
-dI
-df
-dZ
-aP
-aZ
+dC
+eW
+dJ
+dg
+ea
+aQ
 ba
 bb
-aQ
+bc
+aR
 OC
 OC
 OC
@@ -8471,17 +8484,16 @@ OC
 "}
 (45,1,1) = {"
 OC
-aa
-aI
-aq
-df
-eZ
-eK
-eU
-dB
-dB
-dB
-fM
+ab
+aJ
+ar
+dg
+fa
+eL
+eV
+dC
+dC
+dC
 fN
 fO
 fP
@@ -8489,14 +8501,15 @@ fQ
 fR
 fS
 fT
-dF
-df
-dZ
 fU
-bi
-ba
+dG
+dg
+ea
 fV
-aQ
+bj
+bb
+fW
+aR
 OC
 OC
 OC
@@ -8509,32 +8522,32 @@ OC
 "}
 (46,1,1) = {"
 OC
-aa
-aI
-aq
-df
-eQ
-eK
-fW
-fX
-ew
-ew
-ew
+ab
+aJ
+ar
+dg
+eR
+eL
 fX
 fY
-fg
-eF
-fv
-dP
-dB
-dI
-df
-dZ
+ex
+ex
+ex
+fY
 fZ
-ba
-ba
+fh
+eG
+fw
+dQ
+dC
+dJ
+dg
+ea
 ga
-aQ
+bb
+bb
+gb
+aR
 OC
 OC
 OC
@@ -8547,32 +8560,32 @@ OC
 "}
 (47,1,1) = {"
 OC
-aa
-aI
-aq
-df
-eQ
-eF
-eI
-eI
-eI
-eI
-eI
-eI
-eI
-eF
-eF
-fv
-dP
-dB
-dI
-df
-gb
-aP
-ba
-ba
+ab
+aJ
+ar
+dg
+eR
+eG
+eJ
+eJ
+eJ
+eJ
+eJ
+eJ
+eJ
+eG
+eG
+fw
+dQ
+dC
+dJ
+dg
 gc
 aQ
+bb
+bb
+gd
+aR
 OC
 OC
 OC
@@ -8585,17 +8598,16 @@ OC
 "}
 (48,1,1) = {"
 OC
-aa
-bq
-aq
-df
-gd
+ab
+br
+ar
+dg
 ge
 gf
+gg
+gg
 gf
-ge
-gf
-gf
+gg
 gg
 gh
 gi
@@ -8606,11 +8618,12 @@ gm
 gn
 go
 gp
-aP
-bi
-ba
 gq
 aQ
+bj
+bb
+gr
+aR
 OC
 OC
 OC
@@ -8623,32 +8636,32 @@ OC
 "}
 (49,1,1) = {"
 OC
-aa
-bx
-aq
-df
-df
-df
-df
-df
-df
-df
-df
-gr
+ab
+by
+ar
+dg
+dg
+dg
+dg
+dg
+dg
+dg
+dg
 gs
 gt
+gu
+gt
 gs
-gr
-df
-df
-df
-df
-aq
-aP
-aP
-aP
-aP
+dg
+dg
+dg
+dg
+ar
 aQ
+aQ
+aQ
+aQ
+aR
 OC
 OC
 OC
@@ -8661,32 +8674,32 @@ OC
 "}
 (50,1,1) = {"
 OC
-aa
-ac
-gu
-al
-al
-dc
-ac
-ae
-ac
-ac
-ac
+ab
+ad
 gv
+am
+am
+dd
+ad
+af
+ad
+ad
+ad
 gw
 gx
 gy
-gv
-ac
-ac
-ac
-ac
-aq
-ac
-ac
-ac
-ac
-aa
+gz
+gw
+ad
+ad
+ad
+ad
+ar
+ad
+ad
+ad
+ad
+ab
 OC
 OC
 OC
@@ -8699,32 +8712,32 @@ OC
 "}
 (51,1,1) = {"
 OC
-gz
-gz
-gz
-gz
-ac
-aq
 gA
-gB
-ac
-ac
-ae
-gC
-gD
-gx
-gE
-gC
-aR
-ac
-ac
-ac
-aq
+gA
+gA
+gA
+ad
 ar
-gz
-gz
-gz
-gz
+gB
+gC
+ad
+ad
+af
+gD
+gE
+gy
+gF
+gD
+aS
+ad
+ad
+ad
+ar
+as
+gA
+gA
+gA
+gA
 OC
 OC
 OC
@@ -8737,32 +8750,32 @@ OC
 "}
 (52,1,1) = {"
 OC
-gz
-gF
-gF
-gz
-ac
-aq
-ar
-gC
-gC
-gC
-gC
-gC
-gs
+gA
 gG
-gs
-gC
-gC
-gC
-gC
-gC
-aq
-ac
-gz
-gF
-gF
-gz
+gG
+gA
+ad
+ar
+as
+gD
+gD
+gD
+gD
+gD
+gt
+gH
+gt
+gD
+gD
+gD
+gD
+gD
+ar
+ad
+gA
+gG
+gG
+gA
 OC
 OC
 OC
@@ -8775,32 +8788,32 @@ OC
 "}
 (53,1,1) = {"
 OC
-gz
-gF
-gF
-gz
-cp
-aq
-ac
-gH
+gA
+gG
+gG
+gA
+cq
+ar
+ad
 gI
 gJ
 gK
 gL
-gJ
-gx
 gM
+gK
+gy
 gN
 gO
 gP
 gQ
-gC
-aq
-ai
-gz
-gF
-gF
-gz
+gR
+gD
+ar
+aj
+gA
+gG
+gG
+gA
 OC
 OC
 OC
@@ -8813,32 +8826,32 @@ OC
 "}
 (54,1,1) = {"
 OC
-gz
-gF
-gF
-gz
-ac
-aq
-ac
-gR
+gA
+gG
+gG
+gA
+ad
+ar
+ad
 gS
-gx
-gx
 gT
-gx
-gx
-gx
-gx
+gy
+gy
 gU
+gy
+gy
+gy
+gy
 gV
 gW
-gC
-aq
-ai
-gz
-gF
-gF
-gz
+gX
+gD
+ar
+aj
+gA
+gG
+gG
+gA
 OC
 OC
 OC
@@ -8851,32 +8864,32 @@ OC
 "}
 (55,1,1) = {"
 OC
-gz
-gF
-gF
-gX
-aj
-aq
-aC
+gA
+gG
+gG
 gY
+ak
+ar
+aD
 gZ
-gx
-gx
 ha
-gx
-gx
-gx
-gx
+gy
+gy
 hb
-gx
-gW
-gC
-cL
-aC
+gy
+gy
+gy
+gy
+hc
+gy
 gX
-gF
-gF
-gz
+gD
+cM
+aD
+gY
+gG
+gG
+gA
 OC
 OC
 OC
@@ -8889,32 +8902,32 @@ OC
 "}
 (56,1,1) = {"
 OC
-gz
-gF
-gF
-gz
-ac
-aq
-ac
-hc
+gA
+gG
+gG
+gA
+ad
+ar
+ad
 hd
 he
-gx
 hf
-he
-gx
-gx
-gx
+gy
 hg
-he
-gW
-gC
-aq
-ac
-gz
-gF
-gF
-gz
+hf
+gy
+gy
+gy
+hh
+hf
+hi
+gD
+ar
+ad
+gA
+gG
+gG
+gA
 OC
 OC
 OC
@@ -8927,32 +8940,32 @@ OC
 "}
 (57,1,1) = {"
 OC
-gz
-gF
-gF
-gz
-ac
-cD
-ac
-hh
-hi
-gx
-gx
+gA
+gG
+gG
+gA
+ad
+cE
+ad
 hj
-gx
-gx
-gx
-gx
 hk
-gx
-gW
-gC
-aq
-ac
-gz
-gF
-gF
-gz
+gy
+gy
+hl
+gy
+gy
+gy
+gy
+hm
+gy
+gX
+gD
+ar
+ad
+gA
+gG
+gG
+gA
 OC
 OC
 OC
@@ -8965,32 +8978,32 @@ OC
 "}
 (58,1,1) = {"
 OC
-gz
-gF
-gF
-gz
-ac
-aq
-ac
-hl
-hm
-gx
-gx
+gA
+gG
+gG
+gA
+ad
+ar
+ad
 hn
-gx
-gx
-gx
-gx
 ho
-gx
+gy
+gy
 hp
-gC
-aq
-ac
-gz
-gF
-gF
-gz
+gy
+gy
+gy
+gy
+hq
+gy
+hr
+gD
+ar
+ad
+gA
+gG
+gG
+gA
 OC
 OC
 OC
@@ -9003,32 +9016,32 @@ OC
 "}
 (59,1,1) = {"
 OC
-gz
-gz
-gz
-gz
-ac
-aq
-af
-hq
-hr
-gx
-gx
-gx
-gx
-gx
-gx
-gx
+gA
+gA
+gA
+gA
+ad
+ar
+ag
 hs
 ht
+gy
+gy
+gy
+gy
+gy
+gy
+gy
 hu
-gC
-aq
-ac
-gz
-gz
-gz
-gz
+hv
+hw
+gD
+ar
+ad
+gA
+gA
+gA
+gA
 OC
 OC
 OC
@@ -9041,32 +9054,32 @@ OC
 "}
 (60,1,1) = {"
 OC
-aa
-ac
-ac
-ac
-ak
-hv
+ab
+ad
+ad
+ad
 al
-hw
 hx
+am
 hy
 hz
 hA
 hB
-gx
 hC
 hD
+gy
 hE
 hF
 hG
-gC
-gu
-al
-al
-dc
-ac
-aa
+hH
+hI
+gD
+gv
+am
+am
+dd
+ad
+ab
 OC
 OC
 OC
@@ -9079,32 +9092,32 @@ OC
 "}
 (61,1,1) = {"
 OC
-aa
-dd
-dd
-dd
+ab
 de
-hH
-hH
-gC
-gC
-gC
-gC
-hI
+de
+de
+df
 hJ
+hJ
+gD
+gD
+gD
+gD
 hK
 hL
-hI
-gC
-gC
 hM
-gC
 hN
-hN
-hN
+hK
+gD
+gD
+hO
+gD
+hP
+hP
+hP
+df
 de
-dd
-aa
+ab
 OC
 OC
 OC
@@ -9117,14 +9130,12 @@ OC
 "}
 (62,1,1) = {"
 OC
+aR
 aQ
-aP
-aP
-aP
-aq
-hH
-hO
-hP
+aQ
+aQ
+ar
+hJ
 hQ
 hR
 hS
@@ -9132,17 +9143,19 @@ hT
 hU
 hV
 hW
-hT
 hX
 hY
+hV
 hZ
 ia
 ib
 ic
-hN
-aq
-ac
-aa
+id
+ie
+hP
+ar
+ad
+ab
 OC
 OC
 OC
@@ -9155,32 +9168,32 @@ OC
 "}
 (63,1,1) = {"
 OC
+aR
+ba
+bc
 aQ
-aZ
-bb
-aP
-id
-hH
-ie
 if
+hJ
 ig
-if
 ih
-hT
 ii
+ih
 ij
+hV
 ik
 il
 im
 in
 io
 ip
-ip
 iq
-hN
-cD
-aB
-aa
+ir
+ir
+is
+hP
+cE
+aC
+ab
 OC
 OC
 OC
@@ -9193,32 +9206,32 @@ OC
 "}
 (64,1,1) = {"
 OC
-aQ
-ir
-is
-aP
+aR
 it
 iu
+aQ
 iv
 iw
 ix
-iw
 iy
 iz
+iy
 iA
 iB
-iA
-hT
 iC
 iD
+iC
+hV
 iE
 iF
-ip
-iq
-hN
-aq
-aI
-aa
+iG
+iH
+ir
+is
+hP
+ar
+aJ
+ab
 OC
 OC
 OC
@@ -9231,32 +9244,32 @@ OC
 "}
 (65,1,1) = {"
 OC
-aQ
-ba
-ba
-iG
-dZ
-hH
-iH
-if
-ig
-if
-if
+aR
+bb
+bb
 iI
+ea
+hJ
 iJ
-iB
+ih
+ii
+ih
+ih
 iK
 iL
+iD
 iM
-ip
-ip
-ip
-ip
-iq
-hN
-aq
-aI
-aa
+iN
+iO
+ir
+ir
+ir
+ir
+is
+hP
+ar
+aJ
+ab
 OC
 OC
 OC
@@ -9269,32 +9282,32 @@ OC
 "}
 (66,1,1) = {"
 OC
-aQ
-iN
-ba
-aP
-dZ
-hH
-iO
-if
+aR
 iP
-if
+bb
+aQ
+ea
+hJ
 iQ
-iz
-iA
-iB
+ih
 iR
-hT
+ih
 iS
+iB
+iC
+iD
 iT
+hV
 iU
 iV
 iW
 iX
 iY
-gp
-aI
-aa
+iZ
+ja
+gq
+aJ
+ab
 OC
 OC
 OC
@@ -9307,32 +9320,32 @@ OC
 "}
 (67,1,1) = {"
 OC
-aQ
-iZ
-ja
-aP
-dZ
-hH
+aR
 jb
-if
-if
-if
-ih
-hT
 jc
-iB
-iR
-hT
+aQ
+ea
+hJ
 jd
-jd
-jd
-jd
-jd
-jd
-jd
-aq
-aI
-aa
+ih
+ih
+ih
+ij
+hV
+je
+iD
+iT
+hV
+jf
+jf
+jf
+jf
+jf
+jf
+jf
+ar
+aJ
+ab
 OC
 OC
 OC
@@ -9345,32 +9358,32 @@ OC
 "}
 (68,1,1) = {"
 OC
+aR
 aQ
-aP
-aP
-aP
-dZ
-hH
-je
-jf
-jg
+aQ
+aQ
+ea
+hJ
 jg
 jh
-hT
-ii
-iB
 ji
-hT
+ji
 jj
+hV
+ik
+iD
 jk
+hV
 jl
 jm
 jn
 jo
-jd
-aq
-aI
-aa
+jp
+jq
+jf
+ar
+aJ
+ab
 OC
 OC
 OC
@@ -9383,32 +9396,32 @@ OC
 "}
 (69,1,1) = {"
 OC
+aR
 aQ
-aP
-aP
-aP
-jp
-jq
-jq
-jq
-jq
-jq
-jq
-hT
-iA
-iB
-iA
+aQ
+aQ
 jr
 js
-jt
-jt
-jt
+js
+js
+js
+js
+js
+hV
+iC
+iD
+iC
 jt
 ju
-jd
-cL
 jv
-aa
+jv
+jv
+jv
+jw
+jf
+cM
+jx
+ab
 OC
 OC
 OC
@@ -9421,32 +9434,32 @@ OC
 "}
 (70,1,1) = {"
 OC
+aR
+ba
+bc
 aQ
-aZ
-bb
-aP
-fF
-jq
-jw
-jx
+fG
+js
 jy
 jz
 jA
-hT
 jB
-iB
 jC
+hV
 jD
+iD
 jE
-jt
-jt
-jt
-jt
 jF
-jd
-aq
-aI
-aa
+jG
+jv
+jv
+jv
+jv
+jH
+jf
+ar
+aJ
+ab
 OC
 OC
 OC
@@ -9459,32 +9472,32 @@ OC
 "}
 (71,1,1) = {"
 OC
+aR
+bg
+bb
 aQ
-bf
-ba
-aP
-dZ
-jq
-jG
-jH
+ea
+js
 jI
-jH
 jJ
-hT
 jK
+jJ
 jL
+hV
 jM
 jN
 jO
 jP
-jP
 jQ
+jR
 jR
 jS
 jT
-gp
-bq
-aa
+jU
+jV
+gq
+br
+ab
 OC
 OC
 OC
@@ -9497,32 +9510,32 @@ OC
 "}
 (72,1,1) = {"
 OC
-aQ
-jU
-ba
-jV
-eW
-jq
+aR
 jW
-jI
-jH
-jI
+bb
 jX
-hT
+eX
+js
 jY
-iB
+jK
+jJ
+jK
 jZ
-hT
+hV
 ka
+iD
 kb
+hV
 kc
 kd
 ke
 kf
 kg
-aq
-aI
-aa
+kh
+ki
+ar
+aJ
+ab
 OC
 OC
 OC
@@ -9535,32 +9548,32 @@ OC
 "}
 (73,1,1) = {"
 OC
-aQ
-ba
-ba
-kh
-dZ
-jq
-ki
-jH
-jI
-jH
+aR
+bb
+bb
 kj
-hT
+ea
+js
 kk
-iB
-iR
-hT
+jJ
+jK
+jJ
 kl
-kl
-kl
-kl
-kl
-kl
-kl
-aq
-aI
-aa
+hV
+km
+iD
+iT
+hV
+kn
+kn
+kn
+kn
+kn
+kn
+kn
+ar
+aJ
+ab
 OC
 OC
 OC
@@ -9573,32 +9586,32 @@ OC
 "}
 (74,1,1) = {"
 OC
-aQ
-km
-ba
-aP
-it
-kn
+aR
 ko
+bb
+aQ
+iv
 kp
 kq
-kp
 kr
-hT
 ks
-iB
-ji
-hT
+kr
 kt
+hV
 ku
+iD
+jk
+hV
 kv
 kw
 kx
 ky
-kl
 kz
-aI
-aa
+kA
+kn
+kB
+aJ
+ab
 OC
 OC
 OC
@@ -9611,32 +9624,32 @@ OC
 "}
 (75,1,1) = {"
 OC
+aR
+kC
+iu
 aQ
-kA
-is
-aP
-dZ
-jq
-jG
-jH
+ea
+js
 jI
-jH
 jJ
-hT
-jZ
-iB
-iR
-hT
-kB
-kC
-kC
-kC
+jK
+jJ
+jL
+hV
+kb
+iD
+iT
+hV
 kD
 kE
-kl
-fG
-aI
-aa
+kE
+kE
+kF
+kG
+kn
+fH
+aJ
+ab
 OC
 OC
 OC
@@ -9649,32 +9662,32 @@ OC
 "}
 (76,1,1) = {"
 OC
+aR
 aQ
-aP
-aP
-aP
-kF
-jq
-jW
-jI
-jH
-jI
-kG
+aQ
+aQ
 kH
-iA
-iB
-iA
+js
+jY
+jK
+jJ
+jK
 kI
 kJ
-kK
-kK
+iC
+iD
+iC
 kK
 kL
 kM
+kM
+kM
 kN
 kO
-aI
-aa
+kP
+kQ
+aJ
+ab
 OC
 OC
 OC
@@ -9687,32 +9700,32 @@ OC
 "}
 (77,1,1) = {"
 OC
-aa
-ac
-ac
-ac
-dZ
-kP
-jI
-jH
-jI
-jH
-jI
-kQ
+ab
+ad
+ad
+ad
+ea
 kR
-iB
+jK
+jJ
+jK
+jJ
+jK
 kS
 kT
-kC
-kC
-kC
-kC
+iD
 kU
+kV
 kE
-kl
-fx
-aI
-aa
+kE
+kE
+kE
+kW
+kG
+kn
+fy
+aJ
+ab
 OC
 OC
 OC
@@ -9725,32 +9738,32 @@ OC
 "}
 (78,1,1) = {"
 OC
-aa
-ar
-ac
-ac
-dZ
-jq
-jW
-jI
-jH
-jI
-kG
-kV
-iA
-kW
-iA
+ab
+as
+ad
+ad
+ea
+js
+jY
+jK
+jJ
+jK
 kI
-kB
-kC
-kC
-kC
 kX
+iC
 kY
-kl
-aq
-aI
-aa
+iC
+kK
+kD
+kE
+kE
+kE
+kZ
+la
+kn
+ar
+aJ
+ab
 OC
 OC
 OC
@@ -9763,32 +9776,32 @@ OC
 "}
 (79,1,1) = {"
 OC
-aa
-ar
-ae
-ac
-dZ
-jq
-jG
-jH
+ab
+as
+af
+ad
+ea
+js
 jI
-jH
 jJ
-hT
-ii
-kZ
-la
-hT
-kB
-kC
-kC
-kC
+jK
+jJ
+jL
+hV
+ik
 lb
 lc
-kl
-aq
-bx
-aa
+hV
+kD
+kE
+kE
+kE
+ld
+le
+kn
+ar
+by
+ab
 OC
 OC
 OC
@@ -9801,32 +9814,32 @@ OC
 "}
 (80,1,1) = {"
 OC
-aa
-ld
-ac
-ac
-dZ
-jq
-le
+ab
 lf
+ad
+ad
+ea
+js
 lg
 lh
 li
-hT
-hU
 lj
-hW
-hT
 lk
+hV
+hW
 ll
+hY
+hV
 lm
 ln
 lo
 lp
-kl
-aq
-ac
-aa
+lq
+lr
+kn
+ar
+ad
+ab
 OC
 OC
 OC
@@ -9839,32 +9852,32 @@ OC
 "}
 (81,1,1) = {"
 OC
-aa
-ac
-ac
-ac
-dZ
-lq
-lq
-lq
-lq
-lq
-lq
-hT
-jB
-iB
-iA
-hT
-lq
-lq
-lq
-lq
-lq
-lq
-kl
-aq
-ac
-aa
+ab
+ad
+ad
+ad
+ea
+ls
+ls
+ls
+ls
+ls
+ls
+hV
+jD
+iD
+iC
+hV
+ls
+ls
+ls
+ls
+ls
+ls
+kn
+ar
+ad
+ab
 OC
 OC
 OC
@@ -9877,32 +9890,32 @@ OC
 "}
 (82,1,1) = {"
 OC
-aa
-ac
-ac
-ac
-lr
-ls
+ab
+ad
+ad
+ad
 lt
 lu
 lv
 lw
 lx
-hT
-jc
-iB
-iA
-hT
 ly
-lw
-lw
 lz
+hV
+je
+iD
+iC
+hV
 lA
-lq
-ak
-cS
-ac
-aa
+ly
+ly
+lB
+lC
+ls
+al
+cT
+ad
+ab
 OC
 OC
 OC
@@ -9915,32 +9928,32 @@ OC
 "}
 (83,1,1) = {"
 OC
-aa
-aa
-ac
-ac
-dZ
-lq
-lB
-lC
-lC
-lC
+ab
+ab
+ad
+ad
+ea
+ls
 lD
-hT
-ii
-iB
-la
-hT
-lB
-lC
-lC
-lC
+lE
+lE
+lE
+lF
+hV
+ik
+iD
+lc
+hV
 lD
-lq
-aq
-ac
-aa
-aa
+lE
+lE
+lE
+lF
+ls
+ar
+ad
+ab
+ab
 OC
 OC
 OC
@@ -9954,30 +9967,30 @@ OC
 (84,1,1) = {"
 OC
 OC
-aa
-ac
-ac
-dZ
-lq
-lE
-lC
-lC
-lC
-lF
-kI
-iA
-iB
-iA
-kI
+ab
+ad
+ad
+ea
+ls
 lG
-lC
-lC
-lC
+lE
+lE
+lE
 lH
-lq
-aq
-ac
-aa
+kK
+iC
+iD
+iC
+kK
+lI
+lE
+lE
+lE
+lJ
+ls
+ar
+ad
+ab
 OC
 OC
 OC
@@ -9992,30 +10005,30 @@ OC
 (85,1,1) = {"
 OC
 OC
-aa
-ac
-ac
-it
-ls
-lI
-lJ
-lC
-lC
-lC
+ab
+ad
+ad
+iv
+lu
 lK
 lL
-iB
-kS
-lK
-lC
-lC
-lC
+lE
+lE
+lE
 lM
 lN
-ls
-gp
-ac
-aa
+iD
+kU
+lM
+lE
+lE
+lE
+lO
+lP
+lu
+gq
+ad
+ab
 OC
 OC
 OC
@@ -10030,30 +10043,30 @@ OC
 (86,1,1) = {"
 OC
 OC
-aa
-ac
-ac
-dZ
-lq
-lO
-lC
-lC
-lC
-lP
-kI
-jZ
-iB
-iR
-kI
+ab
+ad
+ad
+ea
+ls
 lQ
-lC
-lC
-lC
-lH
-lq
-aq
-ae
-aa
+lE
+lE
+lE
+lR
+kK
+kb
+iD
+iT
+kK
+lS
+lE
+lE
+lE
+lJ
+ls
+ar
+af
+ab
 OC
 OC
 OC
@@ -10068,30 +10081,30 @@ OC
 (87,1,1) = {"
 OC
 OC
-aa
-ac
-ae
-lR
-lq
-lB
-lC
-lC
-lC
+ab
+ad
+af
+lT
+ls
 lD
-hT
-lS
-iB
-ji
-hT
-lB
-lC
-lC
-lC
+lE
+lE
+lE
+lF
+hV
+lU
+iD
+jk
+hV
 lD
-lq
-aq
-ac
-aa
+lE
+lE
+lE
+lF
+ls
+ar
+ad
+ab
 OC
 OC
 OC
@@ -10106,30 +10119,30 @@ OC
 (88,1,1) = {"
 OC
 OC
-aa
-ac
-ac
-aq
-lq
-lT
-lU
-lV
+ab
+ad
+ad
+ar
+ls
 lV
 lW
-hT
 lX
-iB
+lX
 lY
-hT
+hV
 lZ
-lV
-lV
-lU
+iD
 ma
-lq
-aq
-ac
-aa
+hV
+mb
+lX
+lX
+lW
+mc
+ls
+ar
+ad
+ab
 OC
 OC
 OC
@@ -10144,30 +10157,30 @@ OC
 (89,1,1) = {"
 OC
 OC
-aa
-mb
-mc
+ab
 md
-lq
-lq
-lq
-lq
-lq
-lq
-hT
 me
 mf
-hT
-hT
-lq
-lq
-lq
-lq
-lq
-lq
+ls
+ls
+ls
+ls
+ls
+ls
+hV
 mg
-mb
-aa
+mh
+hV
+hV
+ls
+ls
+ls
+ls
+ls
+ls
+mi
+md
+ab
 OC
 OC
 OC
@@ -10183,8 +10196,6 @@ OC
 OC
 OC
 OC
-mh
-mi
 mj
 mk
 ml
@@ -10204,7 +10215,9 @@ my
 mz
 mA
 mB
-mh
+mC
+mD
+mj
 OC
 OC
 OC
@@ -10221,28 +10234,28 @@ OC
 OC
 OC
 OC
-mh
-mC
-mr
-mr
-mr
-mr
-mr
-mr
-mp
-mp
-mr
-mr
-mr
-mr
-mr
-mr
-mr
-mr
-mr
-mD
+mj
 mE
-mh
+mt
+mt
+mt
+mt
+mt
+mt
+mr
+mr
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mF
+mG
+mj
 OC
 OC
 OC
@@ -10259,28 +10272,28 @@ OC
 OC
 OC
 OC
-mh
-mF
-mr
-mr
-mr
-mr
-mr
-mG
+mj
 mH
-mr
-mr
-mr
-mr
-mG
-mH
-mr
-mr
-mr
-mr
-mD
+mt
+mt
+mt
+mt
+mt
 mI
-mh
+mJ
+mt
+mt
+mt
+mt
+mI
+mJ
+mt
+mt
+mt
+mt
+mF
+mK
+mj
 OC
 OC
 OC
@@ -10297,28 +10310,28 @@ OC
 OC
 OC
 OC
-mh
-mh
-mJ
-mr
-mr
-mr
-mr
-mr
-mr
-mr
-mr
-mr
-mr
-mr
-mr
-mr
-mr
-mr
-mr
-mK
-mh
-mh
+mj
+mj
+mL
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mM
+mj
+mj
 OC
 OC
 OC
@@ -10336,26 +10349,26 @@ OC
 OC
 OC
 OC
-mh
-mL
-mr
-mM
+mj
 mN
+mt
 mO
 mP
-mr
-mr
-mr
-mr
-mr
-mr
-mP
-mM
 mQ
-mO
-mr
 mR
-mh
+mt
+mt
+mt
+mt
+mt
+mt
+mR
+mO
+mS
+mQ
+mt
+mT
+mj
 OC
 OC
 OC
@@ -10374,26 +10387,26 @@ OC
 OC
 OC
 OC
-mh
-mh
-mS
-mT
-mT
-mT
-mT
-mU
-mU
-mU
-mU
+mj
+mj
 mU
 mV
-mT
-mT
-mT
-mT
+mV
+mV
+mV
 mW
-mh
-mh
+mW
+mW
+mW
+mW
+mX
+mV
+mV
+mV
+mV
+mY
+mj
+mj
 OC
 OC
 OC
@@ -10413,24 +10426,24 @@ OC
 OC
 OC
 OC
-mh
-mX
-mY
-mT
-mT
-mT
-mU
-mU
-mU
-mU
-mU
-mU
-mT
-mT
-mT
+mj
 mZ
 na
-mh
+mV
+mV
+mV
+mW
+mW
+mW
+mW
+mW
+mW
+mV
+mV
+mV
+nb
+nc
+mj
 OC
 OC
 OC
@@ -10451,24 +10464,24 @@ OC
 OC
 OC
 OC
-mh
-mh
-nb
-mY
-mT
-mT
-nc
-mU
-mU
-mU
-mU
-nc
-mT
-mT
-mZ
+mj
+mj
 nd
-mh
-mh
+na
+mV
+mV
+ne
+mW
+mW
+mW
+mW
+ne
+mV
+mV
+nb
+nf
+mj
+mj
 OC
 OC
 OC
@@ -10490,22 +10503,22 @@ OC
 OC
 OC
 OC
-mh
-mh
-mX
-mY
-mT
-mT
-ne
-nf
-ng
-nh
-mT
-mT
+mj
+mj
 mZ
 na
-mh
-mh
+mV
+mV
+ng
+nh
+ni
+nj
+mV
+mV
+nb
+nc
+mj
+mj
 OC
 OC
 OC
@@ -10529,20 +10542,20 @@ OC
 OC
 OC
 OC
-mh
-mh
-nb
-mY
-mT
-ni
-nj
+mj
+mj
+nd
+na
+mV
 nk
 nl
-mT
-mZ
-nd
-mh
-mh
+nm
+nn
+mV
+nb
+nf
+mj
+mj
 OC
 OC
 OC
@@ -10568,18 +10581,18 @@ OC
 OC
 OC
 OC
-mh
-mh
-mX
-nm
-nn
+mj
+mj
+mZ
 no
+np
+nq
+nq
+np
 no
-nn
-nm
-na
-mh
-mh
+nc
+mj
+mj
 OC
 OC
 OC
@@ -10607,16 +10620,16 @@ OC
 OC
 OC
 OC
-mh
-mh
-mh
-mh
-mh
-mh
-mh
-mh
-mh
-mh
+mj
+mj
+mj
+mj
+mj
+mj
+mj
+mj
+mj
+mj
 OC
 OC
 OC
@@ -11012,7 +11025,7 @@ OC
 OC
 OC
 OC
-np
+nr
 OC
 "}
 (112,1,1) = {"
