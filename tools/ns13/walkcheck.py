@@ -18,7 +18,8 @@ for line in open(os.path.join(HERE, 'collision.txt'), encoding='utf8'):
 # новые типы, которых не было в снимке: плотность по предку
 NEW = (('/obj/structure/closet/walllocker', False), ('/obj/structure/closet', True), ('/obj/machinery/vending', True),
        ('/obj/machinery/computer', True), ('/obj/structure/table', True), ('/obj/machinery/fabricator', True),
-       ('/obj/structure/bookcase', True), ('/obj/structure/dispenser', True), ('/obj/machinery/portable_atmospherics', True))
+       ('/obj/structure/bookcase', True), ('/obj/structure/dispenser', True), ('/obj/machinery/portable_atmospherics', True),
+       ('/obj/machinery/disposal', True), ('/obj/structure/disposaloutlet', True))
 
 def is_dense(p):
     if p in dense:
