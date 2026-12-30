@@ -364,7 +364,7 @@
 
 /obj/structure/ns13_deck_lamp/Initialize()
 	. = ..()
-	set_light(3, 0.6, "#ffe9c4")
+	set_light(4, 0.65, "#ffe9c4")
 
 /obj/structure/ns13_deck_lamp/examine(mob/user, distance)
 	. = ..()
