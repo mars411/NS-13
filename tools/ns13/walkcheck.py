@@ -109,6 +109,7 @@ def analyse(g):
                         if s not in NICHES: bad.append(('door leads to a dead pocket', p, s))
     for p, objs in solid.items():
         for t in objs:
+            if p == (60, 27) and 'turbine_desk' in t: continue   # глухой угол пульта БЩУ без кнопок: перед ним стоит мусорка (замечание автора 30.12)
             if 'tank_glass' in t or '/grille' in t or '/window' in t or 'water_tank' in t: continue
             if not any(n in reach and can(n, p) for n in nbrs(p)):
                 bad.append(('cannot reach', p, t))
