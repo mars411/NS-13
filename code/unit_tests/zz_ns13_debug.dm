@@ -140,7 +140,7 @@
 	// поручень мостков перед кончиком носа: перелезть с него обратно на подиум
 	for(var/obj/structure/railing/C in world)
 		if(C.x == 100 && C.z == z && (C.y == 22 || C.y == 23))
-			spawn(0)
+			spawn(200)	// позже остальных: иначе тестовый человек из прошлой пробы стоит на клетке, куда перелезаем
 				var/mob/living/carbon/human/H = new(get_turf(C))
 				var/obj/structure/railing/ns13_podium/R = locate() in locate(99, C.y, C.z)
 				var/before = "[H.x],[H.y]"
