@@ -137,6 +137,17 @@
 					var/result = R.do_climb(H)
 					log_unit_test("NS13DBG climb [back ? "back" : "out"] y=[R.y] [before] -> [H.x],[H.y] [state] result=[result] stat_after=[H.stat] incap_after=[H.incapacitated()]")
 					qdel(H)
+	// поручень мостков перед кончиком носа: перелезть с него обратно на подиум
+	for(var/obj/structure/railing/C in world)
+		if(C.x == 100 && C.z == z && (C.y == 22 || C.y == 23))
+			spawn(0)
+				var/mob/living/carbon/human/H = new(get_turf(C))
+				var/obj/structure/railing/ns13_podium/R = locate() in locate(99, C.y, C.z)
+				var/before = "[H.x],[H.y]"
+				var/state = "can=[C.can_climb(H)] sees_podium_rail=[H.Adjacent(R)]"
+				var/result = C.do_climb(H)
+				log_unit_test("NS13DBG climb catwalkrail y=[C.y] dir=[C.dir] [before] -> [H.x],[H.y] [state] result=[result]")
+				qdel(H)
 	return 1
 
 /datum/unit_test/zz_ns13_debug/check_result()
