@@ -132,7 +132,7 @@
 							sleep(1)
 					var/before = "[H.x],[H.y]"
 					var/state = "stat=[H.stat] incap=[H.incapacitated()] can=[R.can_climb(H)]"
-					sleep(back ? 0 : 40)
+					sleep(0)
 					state += " stat_waited=[H.stat] losebreath=[H.losebreath] oxy=[H.getOxyLoss()] paralysis=[H.paralysis] sleeping=[H.sleeping]"
 					var/result = R.do_climb(H)
 					log_unit_test("NS13DBG climb [back ? "back" : "out"] y=[R.y] [before] -> [H.x],[H.y] [state] result=[result] stat_after=[H.stat] incap_after=[H.incapacitated()]")
