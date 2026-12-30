@@ -52,6 +52,27 @@
 	. = ..()
 	nsr_examine_ru(user, "Лавка из нержавеющей стали на чёрных ножках. Привинчена к палубе.")
 
+// Лавка на носу: спинка, подлокотники и подушка, сидят лицом к морю (замечание автора 29.12).
+/obj/structure/bed/chair/ns13_bench/bow
+	icon_state = "bowbench_a"
+
+/obj/structure/bed/chair/ns13_bench/bow/b
+	icon_state = "bowbench_b"
+	part = "b"
+
+/obj/structure/bed/chair/ns13_bench/bow/Initialize()
+	. = ..()
+	name = "promenade bench"
+	desc = "A steel bench with a backrest, armrests and worn blue cushions. It faces the sea."
+
+/obj/structure/bed/chair/ns13_bench/bow/on_update_icon()
+	ClearOverlays()
+	icon_state = "bowbench_[part]"
+
+/obj/structure/bed/chair/ns13_bench/bow/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Мягкая вставка на спинке и сиденье, деревянные подлокотники. Смотрит на море.")
+
 // ----------------------------------------------------------------------------
 // ДЕЗАКТИВАЦИОННЫЙ ДУШ
 // ----------------------------------------------------------------------------
@@ -292,11 +313,24 @@
 /obj/structure/railing/ns13_podium/on_update_icon()
 	// Родителя не зовём: стоковые перила красятся материалом и стыкуются своими спрайтами.
 	ClearOverlays()
-	icon_state = "rail"
+	icon_state = initial(icon_state)
 
 /obj/structure/railing/ns13_podium/examine(mob/user, distance)
 	. = ..()
 	nsr_examine_ru(user, "Низкий поручень на краю подиума. Через него можно перелезть.")
+
+// Поручень по дуге круглого конца подиума: клетка та же, только нарисован по краю плиты.
+/obj/structure/railing/ns13_podium/curve24
+	icon_state = "curve24"
+
+/obj/structure/railing/ns13_podium/curve23
+	icon_state = "curve23"
+
+/obj/structure/railing/ns13_podium/curve22
+	icon_state = "curve22"
+
+/obj/structure/railing/ns13_podium/curve21
+	icon_state = "curve21"
 
 // ----------------------------------------------------------------------------
 // АВАРИЙНЫЙ ШКАФ ЛОДКИ: без лёгкого скафандра, на глубине он не спасает (ревизия 103)
@@ -330,7 +364,7 @@
 
 /obj/structure/ns13_deck_lamp/Initialize()
 	. = ..()
-	set_light(5, 0.8, "#ffe9c4")
+	set_light(3, 0.6, "#ffe9c4")
 
 /obj/structure/ns13_deck_lamp/examine(mob/user, distance)
 	. = ..()
