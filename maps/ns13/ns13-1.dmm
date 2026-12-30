@@ -6774,6 +6774,9 @@
 /obj/structure/ns13_bow/rim{
 	dir = 4
 	},
+/obj/structure/railing/mapped{
+	dir = 8
+	},
 /obj/machinery/light{
 	dir = 4
 	},
@@ -6783,6 +6786,9 @@
 /obj/structure/catwalk,
 /obj/structure/ns13_bow/rim{
 	dir = 4
+	},
+/obj/structure/railing/mapped{
+	dir = 8
 	},
 /turf/simulated/floor/ns13_overlook,
 /area/ns13/deck3/bow)
