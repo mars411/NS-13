@@ -199,9 +199,9 @@ GLOBAL_LIST_EMPTY(known_overmap_sectors)
 	for (var/square in block(locate(1,1,GLOB.using_map.overmap_z), locate(GLOB.using_map.overmap_size,GLOB.using_map.overmap_size,GLOB.using_map.overmap_z)))
 		var/turf/T = square
 		if(T.x == 1 || T.y == 1 || T.x == GLOB.using_map.overmap_size || T.y == GLOB.using_map.overmap_size)
-			T = T.ChangeTurf(/turf/unsimulated/map/edge)
+			T = T.ChangeTurf(GLOB.using_map.overmap_edge_turf)
 		else
-			T = T.ChangeTurf(/turf/unsimulated/map)
+			T = T.ChangeTurf(GLOB.using_map.overmap_turf)
 		ChangeArea(T, A)
 
 	GLOB.using_map.sealed_levels |= GLOB.using_map.overmap_z
