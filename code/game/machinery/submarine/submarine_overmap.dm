@@ -165,6 +165,11 @@ GLOBAL_VAR(ns13_sub)
 	return NSR_SCREW_POWER * abs(S.gear()) ** 3 * (min(rpm_now, NST_RPM_TRIP_HI) / NST_RPM_RATED) ** 3
 
 // ---------------------------------------------------------------- пульт штурвала
+/// Своя плата: без неё игра не кладёт внутрь ни экран, ни блок питания, и пульт не включается.
+/obj/item/stock_parts/circuitboard/ns13_helm
+	name = "circuit board (submarine helm console)"
+	build_path = /obj/machinery/computer/ship/ns13_helm
+
 /obj/machinery/computer/ship/ns13_helm
 	name = "helm console"
 	desc = "Course, engine telegraph and the chart of the ocean."
