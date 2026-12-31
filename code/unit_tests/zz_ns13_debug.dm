@@ -28,7 +28,7 @@
 	log_unit_test("NS13DBG console [C.x],[C.y],[C.z] linked=[C.linked == S] inoperable=[C.inoperable()] contacts=[length(S.contacts)] sub=[S.x],[S.y]")
 	dump("start passive", C)
 	C.active = TRUE
-	C.ping()
+	C.send_ping()
 	dump("first ping", C)
 	var/first = C.last_ping
 	sleep(13 SECONDS)
