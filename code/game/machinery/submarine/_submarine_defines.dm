@@ -750,3 +750,5 @@
 #define NSR_SONAR_PING_DELAY     10   // с между пингами в активном режиме
 #define NSR_SONAR_ACTIVE_RANGE   10   // клеток карты берёт пинг
 #define NSR_SONAR_PASSIVE_RANGE  12   // клеток: самый громкий источник при тихой лодке
+#define NSR_SONAR_WAVE_TIME      4    // с: за столько круг пинга на карте доходит до границы действия
+#define NSR_SONAR_RINGS          3    // кругов на один пинг
