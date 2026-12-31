@@ -109,6 +109,9 @@ GLOBAL_VAR(ns13_sub)
 	/// Последний всплеск шума (пинг, взрыв) и когда он был.
 	var/noise_spike = 0
 	var/noise_spike_at = 0
+	/// Клетки, сквозь которые не проплыть: "x:y" = отметка на карте, пока не найдена null.
+	var/list/rocks = list()
+	var/last_crash = 0
 
 /obj/overmap/visitable/ship/ns13/Initialize()
 	. = ..()
@@ -123,6 +126,11 @@ GLOBAL_VAR(ns13_sub)
 	add_contact(/obj/overmap/ns13_mark/smoker, 26, 18)
 	add_contact(/obj/overmap/ns13_mark/outpost, 14, 13)
 	add_contact(/obj/overmap/ns13_mark/outpost, 22, 27)
+	make_rocks()
+	// Атоллы тоже камень, и они уже нанесены на карту.
+	for(var/datum/ns13_contact/C as anything in contacts)
+		if(C.mark_type == /obj/overmap/ns13_mark/atoll)
+			rocks["[C.x]:[C.y]"] = C.mark
 
 /obj/overmap/visitable/ship/ns13/Destroy()
 	if(GLOB.ns13_sub == src)
@@ -255,6 +263,9 @@ GLOBAL_VAR(ns13_sub)
 	rows += list(nsr_row(nsr_tr("Turbine shaft:", "Вал турбины:"), nsr_tr("[shaft] rpm (full way needs [NST_RPM_RATED])", "[shaft] об/мин (для полного хода нужно [NST_RPM_RATED])"), (shaft < NST_RPM_RATED * 0.3) ? "bad" : ""))
 	rows += list(nsr_row(nsr_tr("Screw takes:", "Винт берёт:"), nsr_tr("[round(nsr_screw_load(shaft) / 1000, 0.1)] kW", "[round(nsr_screw_load(shaft) / 1000, 0.1)] кВт")))
 	rows += list(S.noise_row())
+	if(S.last_crash && world.time - S.last_crash < 1 MINUTE)
+		rows += list(nsr_row(nsr_tr("Collision:", "Удар:"), nsr_tr("rock, [round((world.time - S.last_crash) / (1 SECOND))] s ago; back away or turn", \
+			"скала, [round((world.time - S.last_crash) / (1 SECOND))] с назад: отойди задним или отверни"), "bad"))
 	for(var/obj/overmap/ns13_mark/platform/P in S.marks)
 		var/dx = P.x - S.x
 		var/dy = P.y - S.y
