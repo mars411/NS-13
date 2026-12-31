@@ -5,6 +5,7 @@
 // а чем шумнее сама лодка, тем хуже слышно. Активный раз в NSR_SONAR_PING_DELAY секунд пингует:
 // точные пеленг и дальность, находки наносятся на карту, но лодку слышно всему океану.
 // Пинг виден на карте: из лодки расходятся круги, отметка загорается, когда волна до неё дошла.
+// Круг собран из дуг: дуга, упёршаяся в скалу, отражается назад (submarine_rocks.dm).
 // Два режима и три источника шума: решения автора 05.12, круги: 31.12. Числа: предложение ассистента.
 // ============================================================================
 
@@ -80,45 +81,64 @@
 		S.add_noise(range * NSR_NOISE_PER_RANGE)
 
 // ---------------------------------------------------------------- волна на карте
+/// Кусок круга: едет от лодки по своему пеленгу и растёт вместе с радиусом.
 /obj/effect/ns13_sonar_ring
 	name = "sonar wave"
-	icon = 'icons/obj/submarine_sonar_ring.dmi'
-	icon_state = "ring"
+	icon = 'icons/obj/submarine_sonar_wave.dmi'
+	icon_state = "arc"
 	color = "#7dffb0"
 	mouse_opacity = 0
 	layer = ABOVE_LIGHTING_LAYER
 	plane = EFFECTS_ABOVE_LIGHTING_PLANE
+	var/bearing = 0
+	/// Сколько клеток идёт от лодки и отразится ли там от скалы.
+	var/reach = 0
+	var/bounces = FALSE
+
+/// Где дуга на расстоянии away клеток: шире по радиусу, отодвинута и повёрнута на пеленг.
+/obj/effect/ns13_sonar_ring/proc/at_range(away)
+	var/matrix/M = matrix()
+	M.Scale(away / 10, 1)	// дуга нарисована для радиуса 10 клеток
+	M.Translate(0, away * world.icon_size)
+	M.Turn(bearing)
+	return M
 
 /// Расходится из центра после паузы delay и убирает себя.
 /obj/effect/ns13_sonar_ring/proc/spread(delay)
-	var/travel = NSR_SONAR_WAVE_TIME SECONDS
-	var/matrix/point = matrix()
-	point.Scale(0.05)
-	var/matrix/full = matrix()
-	full.Scale(NSR_SONAR_ACTIVE_RANGE / 10)	// спрайт нарисован под 10 клеток
-	transform = point
+	var/per_square = NSR_SONAR_WAVE_TIME SECONDS / NSR_SONAR_ACTIVE_RANGE
+	transform = at_range(0.3)
 	alpha = 0
 	animate(src, alpha = 0, time = delay)
 	animate(alpha = 230, time = 0)
-	animate(transform = full, alpha = 40, time = travel)
-	QDEL_IN(src, delay + travel)
+	animate(transform = at_range(reach), alpha = 230 - 190 * reach / NSR_SONAR_ACTIVE_RANGE, time = reach * per_square)
+	var/life = delay + reach * per_square
+	if(bounces)
+		var/back = max(reach - NSR_SONAR_BOUNCE, 0.3)
+		animate(transform = at_range(back), alpha = 0, color = "#ffe27a", time = (reach - back) * per_square)
+		life += (reach - back) * per_square
+	QDEL_IN(src, life)
 
 /obj/overmap/visitable/ship/ns13/proc/sonar_wave()
 	var/turf/T = get_turf(src)
 	if(!T)
 		return
-	for(var/i in 1 to NSR_SONAR_RINGS)
-		var/obj/effect/ns13_sonar_ring/R = new(T)
-		// Центр спрайта 672x672 ставим на значок лодки, где бы он ни был внутри клетки.
-		R.pixel_x = pixel_x - 320
-		R.pixel_y = pixel_y - 320
-		R.spread((i - 1) * 5)
+	for(var/step_number in 0 to NSR_SONAR_SEGMENTS - 1)
+		var/bearing = step_number * 360 / NSR_SONAR_SEGMENTS
+		var/reach = wave_reach(bearing, NSR_SONAR_ACTIVE_RANGE)
+		for(var/i in 1 to NSR_SONAR_RINGS)
+			var/obj/effect/ns13_sonar_ring/R = new(T)
+			// Середину спрайта 64x64 ставим на значок лодки, где бы он ни был внутри клетки.
+			R.pixel_x = pixel_x - 16
+			R.pixel_y = pixel_y - 16
+			R.bearing = bearing
+			R.reach = reach
+			R.bounces = reach < NSR_SONAR_ACTIVE_RANGE
+			R.spread((i - 1) * 5)
 
 /// Отметка загорается, когда круг до неё дошёл.
-/obj/overmap/visitable/ship/ns13/proc/flash_echo(datum/ns13_contact/C, fresh)
-	var/away = contact_distance(C)
-	C.mark.alpha = fresh ? 0 : 80
-	animate(C.mark, alpha = C.mark.alpha, time = away / NSR_SONAR_ACTIVE_RANGE * NSR_SONAR_WAVE_TIME SECONDS)
+/obj/overmap/visitable/ship/ns13/proc/flash_echo(obj/overmap/ns13_mark/mark, away, fresh)
+	mark.alpha = fresh ? 0 : 80
+	animate(mark, alpha = mark.alpha, time = away / NSR_SONAR_ACTIVE_RANGE * NSR_SONAR_WAVE_TIME SECONDS)
 	animate(alpha = 255, time = 3)
 
 // ---------------------------------------------------------------- пульт сонара
@@ -138,6 +158,8 @@
 	var/last_ping = 0
 	/// Эхо последнего пинга: list(контакт, пеленг, клеток).
 	var/list/echoes = list()
+	/// Ближайшая скала по последнему пингу: list(пеленг, клеток) или null.
+	var/list/nearest_rock
 
 /obj/machinery/computer/ship/ns13_sonar/examine(mob/user, distance)
 	. = ..()
@@ -164,19 +186,34 @@
 	playsound(src, NS_SND_SONAR_PING, 40, FALSE, 6)
 	echoes = list()
 	S.sonar_wave()
+	nearest_rock = null
+	for(var/key in S.rocks)
+		var/list/cell = splittext(key, ":")
+		var/tx = text2num(cell[1])
+		var/ty = text2num(cell[2])
+		var/away = sqrt((tx - S.x) ** 2 + (ty - S.y) ** 2)
+		if(away > NSR_SONAR_ACTIVE_RANGE || !S.echo_reaches(tx, ty))
+			continue
+		var/fresh = S.chart_rock(tx, ty)
+		if(S.rocks[key])
+			S.flash_echo(S.rocks[key], away, fresh)
+		if(!nearest_rock || away < nearest_rock[2])
+			nearest_rock = list(nsr_bearing(tx - S.x, ty - S.y), round(away, 0.1))
 	for(var/datum/ns13_contact/C as anything in S.contacts)
 		var/away = S.contact_distance(C)
-		if(away > NSR_SONAR_ACTIVE_RANGE)
+		if(away > NSR_SONAR_ACTIVE_RANGE || !S.echo_reaches(C.x, C.y))
 			continue
 		var/fresh = !C.mark
 		S.chart_contact(C)
 		if(C.mark)
-			S.flash_echo(C, fresh)
+			S.flash_echo(C.mark, away, fresh)
 		echoes += list(list(C, nsr_bearing(C.x - S.x, C.y - S.y), round(away, 0.1)))
 
 /// Строки активного режима: что вернулось от последнего пинга.
 /obj/machinery/computer/ship/ns13_sonar/proc/active_rows()
 	var/list/rows = list()
+	if(nearest_rock)
+		rows += list(nsr_row(nsr_tr("Nearest rock:", "Ближняя скала:"), nsr_tr("bearing [nearest_rock[1]]°, [nearest_rock[2]] squares", "пеленг [nearest_rock[1]]°, клеток: [nearest_rock[2]]"), "average"))
 	for(var/list/echo in echoes)
 		var/datum/ns13_contact/C = echo[1]
 		if(!C.mark)
