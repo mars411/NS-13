@@ -332,6 +332,9 @@
 	if(!environment || (MUTATION_SPACERES in mutations))
 		return
 
+	if(istype(loc, /turf/space/ns13_sea)) // NS-13: за бортом не пустота, а холодная вода
+		environment = nsr_sea_environment()
+
 	//Stuff like diona water absorbtion happens here.
 	species.handle_environment_special(src)
 
@@ -345,7 +348,7 @@
 			pl_effects()
 			break
 
-	if(istype(src.loc, /turf/space)) //being in a closet will interfere with radiation, may not make sense but we don't model radiation for atoms in general so it will have to do for now.
+	if(istype(src.loc, /turf/space) && !istype(src.loc, /turf/space/ns13_sea)) //being in a closet will interfere with radiation, may not make sense but we don't model radiation for atoms in general so it will have to do for now.
 		//Don't bother if the temperature drop is less than 0.1 anyways. Hopefully BYOND is smart enough to turn this constant expression into a constant
 		if(bodytemperature > (0.1 * HUMAN_HEAT_CAPACITY/(HUMAN_EXPOSED_SURFACE_AREA*STEFAN_BOLTZMANN_CONSTANT))**(1/4) + COSMIC_RADIATION_TEMPERATURE)
 

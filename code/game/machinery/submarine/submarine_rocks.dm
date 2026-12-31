@@ -87,6 +87,7 @@
 	speed[2] = 0
 	last_crash = world.time
 	add_noise(NSR_NOISE_CRASH + impact * (100 - NSR_NOISE_CRASH))
+	update_sea()
 	update_icon()
 	var/hard = impact >= NSR_CRASH_HARD
 	for(var/mob/living/M in GLOB.alive_mobs)

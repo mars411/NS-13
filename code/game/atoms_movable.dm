@@ -94,6 +94,9 @@
 	if(has_gravity())
 		return TRUE
 
+	if(istype(loc, /turf/space/ns13_sea)) // NS-13: в воде за бортом не уносит
+		return TRUE
+
 	if(pulledby)
 		return TRUE
 

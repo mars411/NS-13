@@ -112,6 +112,8 @@ GLOBAL_VAR(ns13_sub)
 	/// Клетки, сквозь которые не проплыть: "x:y" = отметка на карте, пока не найдена null.
 	var/list/rocks = list()
 	var/last_crash = 0
+	/// Как сейчас выглядит вода за бортом (nsr_set_sea).
+	var/sea_state = "sea"
 
 /obj/overmap/visitable/ship/ns13/Initialize()
 	. = ..()
@@ -174,12 +176,26 @@ GLOBAL_VAR(ns13_sub)
 /obj/overmap/visitable/ship/ns13/get_heading()
 	return angle2dir(heading)
 
+/// Вода бежит мимо корпуса по ходу лодки.
+/obj/overmap/visitable/ship/ns13/proc/update_sea()
+	var/wanted = "sea"
+	if(way > 0.5)
+		wanted = "fast"
+	else if(way > 0.05)
+		wanted = "flow"
+	else if(way < -0.05)
+		wanted = "back"
+	if(wanted != sea_state)
+		sea_state = wanted
+		nsr_set_sea(wanted, map_z)
+
 /obj/overmap/visitable/ship/ns13/Process()
 	var/dt = last_step ? min((world.time - last_step) / (1 SECOND), 5) : 0
 	last_step = world.time
 	var/target = gear() * shaft_ratio()
 	var/step = dt / NSR_SHIP_ACCEL_TIME
 	way += clamp(target - way, -step, step)
+	update_sea()
 	var/diff = course - heading
 	if(diff > 180)
 		diff -= 360
