@@ -97,14 +97,19 @@
 /obj/machinery/power/smes/buildable/submarine_battery_array/input_power(percentage)
 	var/to_input = clamp(target_load * (percentage / 100), 0, target_load)
 	input_available = 0
-	if(percentage == 100)
-		inputting = 2
-	else if(percentage)
-		inputting = 1
+	inputting = 0
 	for(var/obj/item/stock_parts/power/terminal/term in power_components)
-		var/inputted = term.use_power_oneoff(src, to_input, power_channel)
+		var/datum/powernet/net = term.terminal?.powernet
+		if(!net)
+			continue
+		// Батареи не заряжают друг друга и сами себя: берётся только то, что сверх нагрузки дают генераторы,
+		// а отданное в эту сеть накопителями (smes_avail) в избыток не входит.
+		var/surplus = max(0, net.avail - net.smes_avail - net.load)
+		var/inputted = term.use_power_oneoff(src, min(to_input, surplus), power_channel)
 		add_charge(inputted * NS_BATTERY_EFF)
 		input_available += inputted
+	if(input_available > 0)
+		inputting = (input_available >= target_load) ? 2 : 1
 
 /// Сколько свинцовых элементов стоит в массиве.
 /obj/machinery/power/smes/buildable/submarine_battery_array/proc/cell_count()

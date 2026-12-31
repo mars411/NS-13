@@ -729,6 +729,7 @@ var/global/list/nst_tab_alarms = list(
 	QDEL_NULL(sound_token)
 	fault_buzz_stop()
 	GLOB.submarine_turbines -= src
+	nsr_update_shaft(0)
 	hp = null
 	lp1 = null
 	lp2 = null
@@ -1165,6 +1166,7 @@ var/global/list/nst_tab_alarms = list(
 	if(!parts_intact())
 		find_parts()
 	var/rpm_now = shaft_rpm()
+	nsr_update_shaft(rpm_now)
 
 	// Регулятор оборотов (ревизия 73): ПИ с ограничением скорости открытия. Пропорциональная часть не даёт перерегулирования, интегральная держит
 	// уставку под нагрузкой. Интеграл копится только пока заслонка не упёрлась в предел. Пока стопорный клапан закрыт, регулятор стоит.

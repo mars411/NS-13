@@ -2318,7 +2318,11 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	var/pressure = air1.return_pressure() / NSR_KPA_PER_BAR
 	auto_pressure += (pressure - auto_pressure) * min(1, dt / NSR_COND_AUTO_FILTER)
 	var/error = auto_pressure - auto_set
-	auto_i = clamp(auto_i + NSR_COND_AUTO_KI * error * dt, 0, 100)
+	// Пока пара нет, ошибка отрицательная всё время, и без запаса регулятор уполз бы в ноль, а при раскрутке не успевал бы набрать охлаждение.
+	if(auto_pressure < NSR_COND_AUTO_IDLE)
+		auto_i = max(auto_i, NSR_COND_AUTO_STANDBY)
+	else
+		auto_i = clamp(auto_i + NSR_COND_AUTO_KI * error * dt, 0, 100)
 	cooling = clamp(auto_i + NSR_COND_AUTO_KP * error, 0, 100)
 
 /// Включает и выключает автоматику. При включении регулятор подхватывает текущую мощность без рывка, при выключении мощность остаётся как есть.
