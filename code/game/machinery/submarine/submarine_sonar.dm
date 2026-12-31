@@ -107,9 +107,9 @@
 		active = FALSE
 		return
 	if(world.time >= next_ping)
-		ping()
+		send_ping()
 
-/obj/machinery/computer/ship/ns13_sonar/proc/ping()
+/obj/machinery/computer/ship/ns13_sonar/proc/send_ping()
 	if(!linked)
 		sync_linked()
 	var/obj/overmap/visitable/ship/ns13/S = linked
@@ -218,7 +218,7 @@
 			var/was_active = active
 			active = (href_list["arg"] == "active")
 			if(active && !was_active && world.time >= next_ping)
-				ping()
+				send_ping()
 			return TOPIC_REFRESH
 		if("chart")
 			if(viewing_overmap(user))
