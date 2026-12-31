@@ -4258,7 +4258,7 @@
 	},
 /obj/structure/catwalk,
 /obj/structure/disposalpipe/segment{
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
@@ -4455,13 +4455,13 @@
 	dir = 2
 	},
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/radiation_lockers)
 "in" = (
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/wall/prepainted{
 	color = "#7a8591";
@@ -4474,13 +4474,13 @@
 	dir = 1
 	},
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
 "ip" = (
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/ns13/deck3/corridor)
@@ -4489,7 +4489,7 @@
 	dir = 2
 	},
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/corridor)
@@ -4502,7 +4502,7 @@
 	pixel_y = 26
 	},
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
@@ -4514,7 +4514,7 @@
 /area/ns13/deck3/storage)
 "it" = (
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
@@ -4525,13 +4525,13 @@
 	dir = 2
 	},
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/storage)
 "iv" = (
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/wall/prepainted{
 	color = "#6a665c";
@@ -4657,7 +4657,7 @@
 	},
 /obj/structure/catwalk,
 /obj/structure/disposalpipe/segment{
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
@@ -4937,7 +4937,7 @@
 	},
 /obj/structure/catwalk,
 /obj/structure/disposalpipe/segment{
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
@@ -5235,7 +5235,7 @@
 /obj/random/toolbox,
 /obj/structure/catwalk,
 /obj/structure/disposalpipe/segment{
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
@@ -5283,7 +5283,7 @@
 /obj/structure/largecrate,
 /obj/structure/catwalk,
 /obj/structure/disposalpipe/segment{
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
@@ -5360,7 +5360,7 @@
 	},
 /obj/structure/sign/warning/engineering_access,
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/wall/prepainted{
 	color = "#7a8591";
@@ -5385,7 +5385,7 @@
 	dir = 1
 	},
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
@@ -5396,7 +5396,7 @@
 	icon_state = "1-2"
 	},
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
@@ -5410,7 +5410,7 @@
 	dir = 4
 	},
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/ns13/deck3/workshop)
@@ -5421,7 +5421,7 @@
 	icon_state = "1-2"
 	},
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /obj/item/submarine_ore_sack/test,
 /turf/simulated/floor/tiled/steel_ridged,
@@ -5436,7 +5436,7 @@
 	dir = 2
 	},
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /obj/machinery/submarine_drain_pump{
 	fore = 1
@@ -5450,7 +5450,7 @@
 	icon_state = "1-2"
 	},
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/wall/prepainted{
 	color = "#6b6256";
@@ -5892,7 +5892,7 @@
 	},
 /obj/structure/catwalk,
 /obj/structure/disposalpipe/segment{
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
@@ -5920,7 +5920,7 @@
 "lV" = (
 /obj/structure/catwalk,
 /obj/structure/disposalpipe/segment{
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
@@ -6019,7 +6019,7 @@
 /obj/structure/closet/crate,
 /obj/structure/catwalk,
 /obj/structure/disposalpipe/segment{
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
@@ -6080,7 +6080,7 @@
 /obj/structure/closet/crate,
 /obj/structure/catwalk,
 /obj/structure/disposalpipe/segment{
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
@@ -6220,7 +6220,7 @@
 	icon_state = "4-8"
 	},
 /obj/structure/disposalpipe/segment{
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/floor/tiled,
 /area/ns13/deck3/bow)
@@ -6356,7 +6356,7 @@
 	},
 /obj/machinery/vending/cigarette,
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
@@ -6370,7 +6370,7 @@
 	pixel_x = -32
 	},
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
@@ -6388,7 +6388,7 @@
 	icon_state = "0-4"
 	},
 /obj/structure/disposalpipe/segment{
-	dir = 1
+	dir = 2
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/ns13/deck3/bow)
@@ -6533,7 +6533,7 @@
 /obj/decal/cleanable/dirt,
 /obj/structure/catwalk,
 /obj/structure/disposalpipe/segment{
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/ns13/deck3/tech)
