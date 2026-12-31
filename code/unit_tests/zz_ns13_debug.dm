@@ -1,5 +1,5 @@
 /datum/unit_test/zz_ns13_debug
-	name = "NS13 DEBUG: rev107 sonar"
+	name = "NS13 DEBUG: rev108 sonar rings"
 	async = 1
 	var/finished = 0
 
@@ -14,45 +14,28 @@
 	pass("done")
 	return 1
 
-/datum/unit_test/zz_ns13_debug/proc/dump(tag, obj/machinery/computer/ship/ns13_sonar/C)
-	var/obj/overmap/visitable/ship/ns13/S = GLOB.ns13_sub
-	log_unit_test("NS13DBG [tag]: noise=[round(S.noise(), 0.1)] turbine=[round(S.turbine_noise(), 0.1)] spike=[round(S.spike_noise(), 0.1)] marks=[length(S.marks)] active=[C.active]")
-	var/list/data = C.build_ui_data(null)
-	for(var/list/row in data["rows"])
-		log_unit_test("NS13DBG [tag] row: [row["label"]] | [row["text"]] | [row["cls"]]")
+/datum/unit_test/zz_ns13_debug/proc/count_rings(tag)
+	var/n = 0
+	for(var/obj/effect/ns13_sonar_ring/R in world)
+		n++
+		log_unit_test("NS13DBG [tag] ring at [R.x],[R.y],[R.z] px=[R.pixel_x],[R.pixel_y] alpha=[R.alpha] gone=[QDELETED(R)]")
+	log_unit_test("NS13DBG [tag] rings=[n]")
 
 /datum/unit_test/zz_ns13_debug/proc/run_all()
 	var/obj/overmap/visitable/ship/ns13/S = GLOB.ns13_sub
 	var/obj/machinery/computer/ship/ns13_sonar/C = locate() in world
 	C.sync_linked()
-	log_unit_test("NS13DBG console [C.x],[C.y],[C.z] linked=[C.linked == S] inoperable=[C.inoperable()] contacts=[length(S.contacts)] sub=[S.x],[S.y]")
-	dump("start passive", C)
+	log_unit_test("NS13DBG sub [S.x],[S.y],[S.z] px=[S.pixel_x],[S.pixel_y]")
 	C.active = TRUE
 	C.send_ping()
-	dump("first ping", C)
-	var/first = C.last_ping
-	sleep(13 SECONDS)
-	log_unit_test("NS13DBG auto ping again=[C.last_ping > first] noise=[round(S.noise())]")
+	count_rings("ping")
+	sleep(7 SECONDS)
+	count_rings("after 7s")
+	for(var/obj/overmap/ns13_mark/M in S.marks)
+		log_unit_test("NS13DBG mark [M.name] [M.x],[M.y] alpha=[M.alpha]")
+	sleep(9 SECONDS)
+	count_rings("auto")
 	C.active = FALSE
-	sleep(25 SECONDS)
-	dump("passive after 25s", C)
-	var/turf/far = locate(2, 2, C.z)
-	explosion(far, 2, adminlog = 0)
-	sleep(1 SECOND)
-	log_unit_test("NS13DBG after real explosion range 2: spike=[round(S.spike_noise())]")
-	nsr_noise_explosion(get_turf(C), 10)
-	dump("big blast", C)
-	sleep(35 SECONDS)
-	var/obj/machinery/power/submarine_turbine_generator/G = S.find_turbine()
-	for(var/rpm in list(3000, 7500, 10000))
-		for(var/i in 1 to 10)
-			G.shaft_energy = 0.5 * NST_SHAFT_INERTIA * (rpm / NST_RPM_PER_RADS) ** 2
-			sleep(1 SECOND)
-		log_unit_test("NS13DBG rpm=[round(G.shaft_rpm())] vib=[round(G.vibration, 0.1)] noise=[round(S.noise())]")
-	dump("loud passive", C)
-	var/obj/machinery/computer/ship/ns13_helm/H = locate() in world
-	H.sync_linked()
-	var/list/data = H.build_ui_data(null)
-	for(var/list/row in data["rows"])
-		log_unit_test("NS13DBG helm row: [row["label"]] | [row["text"]]")
+	sleep(8 SECONDS)
+	count_rings("off")
 	finished = 1
