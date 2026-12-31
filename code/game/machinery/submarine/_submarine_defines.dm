@@ -741,7 +741,7 @@
 #define NSR_SHIP_KNOTS       12      // узлов полным ходом (только для показа)
 
 // Сонар и шум лодки (ревизия 107). Шум в условных единицах 0..100.
-#define NSR_NOISE_PER_VIB        6    // за 1 мм/с вибрации турбины
+#define NSR_NOISE_PER_VIB        10   // за 1 мм/с вибрации турбины (рабочие 7500 об/мин: 17, «слышно»)
 #define NSR_NOISE_PING           60   // всплеск от активного пинга
 #define NSR_NOISE_PER_RANGE      10   // всплеск от взрыва за единицу его range (реактор, range 10: все 100)
 #define NSR_NOISE_DECAY          3    // всплеск гаснет на столько в секунду
@@ -750,3 +750,5 @@
 #define NSR_SONAR_PING_DELAY     10   // с между пингами в активном режиме
 #define NSR_SONAR_ACTIVE_RANGE   10   // клеток карты берёт пинг
 #define NSR_SONAR_PASSIVE_RANGE  12   // клеток: самый громкий источник при тихой лодке
+#define NSR_SONAR_WAVE_TIME      4    // с: за столько круг пинга на карте доходит до границы действия
+#define NSR_SONAR_RINGS          3    // кругов на один пинг

@@ -4,7 +4,8 @@
 // Пассивный сонар только слушает: не шумит, даёт примерный пеленг и дальность, молчащее не слышит,
 // а чем шумнее сама лодка, тем хуже слышно. Активный раз в NSR_SONAR_PING_DELAY секунд пингует:
 // точные пеленг и дальность, находки наносятся на карту, но лодку слышно всему океану.
-// Два режима и три источника шума: решения автора 05.12. Числа: предложение ассистента.
+// Пинг виден на карте: из лодки расходятся круги, отметка загорается, когда волна до неё дошла.
+// Два режима и три источника шума: решения автора 05.12, круги: 31.12. Числа: предложение ассистента.
 // ============================================================================
 
 /datum/ns13_contact
@@ -78,6 +79,48 @@
 	if(S && epicenter && range > 0 && (epicenter.z in S.map_z))
 		S.add_noise(range * NSR_NOISE_PER_RANGE)
 
+// ---------------------------------------------------------------- волна на карте
+/obj/effect/ns13_sonar_ring
+	name = "sonar wave"
+	icon = 'icons/obj/submarine_sonar_ring.dmi'
+	icon_state = "ring"
+	color = "#7dffb0"
+	mouse_opacity = 0
+	layer = ABOVE_LIGHTING_LAYER
+	plane = EFFECTS_ABOVE_LIGHTING_PLANE
+
+/// Расходится из центра после паузы delay и убирает себя.
+/obj/effect/ns13_sonar_ring/proc/spread(delay)
+	var/travel = NSR_SONAR_WAVE_TIME SECONDS
+	var/matrix/point = matrix()
+	point.Scale(0.05)
+	var/matrix/full = matrix()
+	full.Scale(NSR_SONAR_ACTIVE_RANGE / 10)	// спрайт нарисован под 10 клеток
+	transform = point
+	alpha = 0
+	animate(src, alpha = 0, time = delay)
+	animate(alpha = 230, time = 0)
+	animate(transform = full, alpha = 40, time = travel)
+	QDEL_IN(src, delay + travel)
+
+/obj/overmap/visitable/ship/ns13/proc/sonar_wave()
+	var/turf/T = get_turf(src)
+	if(!T)
+		return
+	for(var/i in 1 to NSR_SONAR_RINGS)
+		var/obj/effect/ns13_sonar_ring/R = new(T)
+		// Центр спрайта 672x672 ставим на значок лодки, где бы он ни был внутри клетки.
+		R.pixel_x = pixel_x - 320
+		R.pixel_y = pixel_y - 320
+		R.spread((i - 1) * 5)
+
+/// Отметка загорается, когда круг до неё дошёл.
+/obj/overmap/visitable/ship/ns13/proc/flash_echo(datum/ns13_contact/C, fresh)
+	var/away = contact_distance(C)
+	C.mark.alpha = fresh ? 0 : 80
+	animate(C.mark, alpha = C.mark.alpha, time = away / NSR_SONAR_ACTIVE_RANGE * NSR_SONAR_WAVE_TIME SECONDS)
+	animate(alpha = 255, time = 3)
+
 // ---------------------------------------------------------------- пульт сонара
 /obj/item/stock_parts/circuitboard/ns13_sonar
 	name = "circuit board (sonar console)"
@@ -120,11 +163,15 @@
 	S.add_noise(NSR_NOISE_PING)
 	playsound(src, NS_SND_SONAR_PING, 40, FALSE, 6)
 	echoes = list()
+	S.sonar_wave()
 	for(var/datum/ns13_contact/C as anything in S.contacts)
 		var/away = S.contact_distance(C)
 		if(away > NSR_SONAR_ACTIVE_RANGE)
 			continue
+		var/fresh = !C.mark
 		S.chart_contact(C)
+		if(C.mark)
+			S.flash_echo(C, fresh)
 		echoes += list(list(C, nsr_bearing(C.x - S.x, C.y - S.y), round(away, 0.1)))
 
 /// Строки активного режима: что вернулось от последнего пинга.
