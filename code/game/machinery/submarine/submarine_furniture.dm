@@ -297,40 +297,32 @@
 
 /obj/structure/railing/ns13_podium
 	name = "podium rail"
-	desc = "A low polished rail at the edge of the podium. You could climb over it."
+	desc = "A polished steel railing around the edge of the podium. You could climb over it."
 	icon = 'icons/obj/submarine_bow_rail.dmi'
-	icon_state = "rail"
+	icon_state = "p0_0"
 	anchored = TRUE
 	material = MATERIAL_ALUMINIUM
 	obj_flags = 0
+	/// Какой кусок сплошного перила нарисован на этой клетке (колонка_ряд на подиуме): берётся из icon_state с карты.
+	var/piece
 
 /obj/structure/railing/ns13_podium/Initialize()
+	piece = icon_state
 	. = ..()
 	name = "podium rail"
-	desc = "A low polished rail at the edge of the podium. You could climb over it."
+	desc = "A polished steel railing around the edge of the podium. You could climb over it."
 	color = null
+	if(dir == SOUTH)
+		layer = ABOVE_HUMAN_LAYER
 
 /obj/structure/railing/ns13_podium/on_update_icon()
 	// Родителя не зовём: стоковые перила красятся материалом и стыкуются своими спрайтами.
 	ClearOverlays()
-	icon_state = initial(icon_state)
+	icon_state = piece
 
 /obj/structure/railing/ns13_podium/examine(mob/user, distance)
 	. = ..()
-	nsr_examine_ru(user, "Низкий поручень на краю подиума. Через него можно перелезть.")
-
-// Поручень по дуге круглого конца подиума: клетка та же, только нарисован по краю плиты.
-/obj/structure/railing/ns13_podium/curve24
-	icon_state = "curve24"
-
-/obj/structure/railing/ns13_podium/curve23
-	icon_state = "curve23"
-
-/obj/structure/railing/ns13_podium/curve22
-	icon_state = "curve22"
-
-/obj/structure/railing/ns13_podium/curve21
-	icon_state = "curve21"
+	nsr_examine_ru(user, "Стальные перила по краю подиума. Через них можно перелезть.")
 
 // ----------------------------------------------------------------------------
 // АВАРИЙНЫЙ ШКАФ ЛОДКИ: без лёгкого скафандра, на глубине он не спасает (ревизия 103)
