@@ -3,7 +3,7 @@
 // За основу взят стоковый овермап Бэя (code/modules/overmap): клетки, движение, вид карты с пульта.
 // Своё: у лодки нет тяги и инерции космоса. Винт крутится от вала турбины и берёт с него мощность,
 // скорость зависит от машинного телеграфа и оборотов, руль поворачивает постепенно.
-// Сонар и шум лодки: следующие ревизии. Числа: предложение ассистента (_submarine_defines.dm).
+// Сонар и шум лодки: submarine_sonar.dm. Числа: предложение ассистента (_submarine_defines.dm).
 // ============================================================================
 
 GLOBAL_VAR(ns13_sub)
@@ -27,6 +27,10 @@ GLOBAL_VAR(ns13_sub)
 	icon = 'icons/obj/submarine_overmap.dmi'
 	color = "#aacc99"
 	var/name_ru = "отметка"
+	/// Насколько источник слышен пассивному сонару (0 молчит, слышно только эхо пинга) и что именно слышно.
+	var/loudness = 0
+	var/sound_en
+	var/sound_ru
 
 /obj/overmap/ns13_mark/platform
 	name = "Platform Alpha"
@@ -34,12 +38,36 @@ GLOBAL_VAR(ns13_sub)
 	desc = "The Surface Platform, chained to a bare rock."
 	icon_state = "platform"
 	color = "#c8e1ff"
+	loudness = 0.8
+	sound_en = "machinery and chains"
+	sound_ru = "механизмы и цепи"
 
 /obj/overmap/ns13_mark/atoll
 	name = "rocky atoll"
 	name_ru = "скалистый атолл"
 	desc = "A few rocks left above the water."
 	icon_state = "atoll"
+
+// Этих на карте нет, пока их не нащупает активный пинг.
+/obj/overmap/ns13_mark/outpost
+	name = "ruined outpost"
+	name_ru = "разрушенный аванпост"
+	desc = "An early NanoTrasen seabed base, half collapsed."
+	icon_state = "outpost"
+	color = "#d8b98a"
+	loudness = 0.5
+	sound_en = "creaking metal, a faint hum"
+	sound_ru = "скрип металла, слабый гул"
+
+/obj/overmap/ns13_mark/smoker
+	name = "black smoker"
+	name_ru = "чёрный курильщик"
+	desc = "A hot vent on the seabed."
+	icon_state = "smoker"
+	color = "#e08860"
+	loudness = 1
+	sound_en = "a roar of boiling water"
+	sound_ru = "рёв кипящей воды"
 
 /obj/overmap/ns13_mark/MouseEntered(location, control, params)
 	openToolTip(user = usr, tip_src = src, params = params, title = (nsr_lang_code(usr) == "en") ? name : name_ru)
@@ -76,18 +104,25 @@ GLOBAL_VAR(ns13_sub)
 	var/last_step = 0
 	var/obj/machinery/power/submarine_turbine_generator/turbine
 	var/list/marks = list()
+	/// Всё, что есть в океане (datum/ns13_contact), нанесённое на карту и нет.
+	var/list/contacts = list()
+	/// Последний всплеск шума (пинг, взрыв) и когда он был.
+	var/noise_spike = 0
+	var/noise_spike_at = 0
 
 /obj/overmap/visitable/ship/ns13/Initialize()
 	. = ..()
 	GLOB.ns13_sub = src
 	dir = angle2dir(heading)
-	// Карта первой версии: Платформа рядом с местом старта и несколько атоллов.
-	for(var/list/spot in list(list(/obj/overmap/ns13_mark/platform, 7, 8), list(/obj/overmap/ns13_mark/atoll, 18, 22),
-		list(/obj/overmap/ns13_mark/atoll, 24, 11), list(/obj/overmap/ns13_mark/atoll, 11, 25)))
-		var/path = spot[1]
-		var/turf/T = locate(spot[2], spot[3], GLOB.using_map.overmap_z)
-		if(T)
-			marks += new path(T)
+	// Карта первой версии: Платформа и атоллы нанесены сразу, аванпосты и курильщиков надо найти сонаром.
+	add_contact(/obj/overmap/ns13_mark/platform, 7, 8, TRUE)
+	add_contact(/obj/overmap/ns13_mark/atoll, 18, 22, TRUE)
+	add_contact(/obj/overmap/ns13_mark/atoll, 24, 11, TRUE)
+	add_contact(/obj/overmap/ns13_mark/atoll, 11, 25, TRUE)
+	add_contact(/obj/overmap/ns13_mark/smoker, 12, 5)
+	add_contact(/obj/overmap/ns13_mark/smoker, 26, 18)
+	add_contact(/obj/overmap/ns13_mark/outpost, 14, 13)
+	add_contact(/obj/overmap/ns13_mark/outpost, 22, 27)
 
 /obj/overmap/visitable/ship/ns13/Destroy()
 	if(GLOB.ns13_sub == src)
@@ -219,6 +254,7 @@ GLOBAL_VAR(ns13_sub)
 	var/shaft = G ? round(G.rpm) : 0
 	rows += list(nsr_row(nsr_tr("Turbine shaft:", "Вал турбины:"), nsr_tr("[shaft] rpm (full way needs [NST_RPM_RATED])", "[shaft] об/мин (для полного хода нужно [NST_RPM_RATED])"), (shaft < NST_RPM_RATED * 0.3) ? "bad" : ""))
 	rows += list(nsr_row(nsr_tr("Screw takes:", "Винт берёт:"), nsr_tr("[round(nsr_screw_load(shaft) / 1000, 0.1)] kW", "[round(nsr_screw_load(shaft) / 1000, 0.1)] кВт")))
+	rows += list(S.noise_row())
 	for(var/obj/overmap/ns13_mark/platform/P in S.marks)
 		var/dx = P.x - S.x
 		var/dy = P.y - S.y
