@@ -10,6 +10,7 @@
 	UNLINT(src = null)	//so we don't abort once src is deleted
 	epicenter = get_turf(epicenter)
 	if(!epicenter) return
+	nsr_noise_explosion(epicenter, range) // NS-13: взрыв на лодке слышен в океане
 
 	/// Range, in tiles, of `EX_ACT_DEVASTATING` damage.
 	var/devastation_range = 0
