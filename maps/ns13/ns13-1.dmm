@@ -756,17 +756,8 @@
 	},
 /area/ns13/deck3/tech)
 "cA" = (
-/obj/structure/cable{
-	d2 = 8;
-	icon_state = "0-8"
-	},
-/obj/structure/cable{
-	d2 = 4;
-	icon_state = "0-4"
-	},
-/obj/structure/cable{
-	d2 = 1;
-	icon_state = "0-1"
+/obj/machinery/atmospherics/binary/submarine_turbine_section/lp2{
+	dir = 8
 	},
 /obj/structure/submarine_shaft/tunnel,
 /turf/simulated/floor/tiled/techmaint,
@@ -814,7 +805,6 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
-/obj/structure/submarine_shaft/tunnel,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
 "cG" = (
@@ -852,17 +842,18 @@
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
 "cJ" = (
-/obj/machinery/atmospherics/binary/submarine_turbine_section/lp1{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/turbine_hall)
-"cK" = (
 /obj/structure/cable{
 	d2 = 8;
 	icon_state = "0-8"
 	},
 /obj/machinery/power/submarine_turbine_generator,
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/turbine_hall)
+"cK" = (
+/obj/machinery/atmospherics/binary/submarine_turbine_section/lp1{
+	dir = 8
+	},
+/obj/structure/submarine_shaft/tunnel,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
 "cL" = (
@@ -918,6 +909,7 @@
 /obj/machinery/atmospherics/binary/submarine_turbine_section/hp{
 	dir = 8
 	},
+/obj/structure/submarine_shaft/tunnel,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
 "cR" = (
@@ -1014,55 +1006,55 @@
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
 "ca" = (
-/obj/machinery/atmospherics/pipe/manifold/visible{
+/obj/machinery/atmospherics/pipe/manifold/hidden{
 	dir = 8
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/ns13/deck3/turbine_hall)
-"cb" = (
-/obj/machinery/atmospherics/pipe/simple/visible{
-	dir = 1
 	},
 /obj/structure/submarine_shaft/tunnel,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cc" = (
+"cb" = (
 /obj/machinery/atmospherics/binary/submarine_condenser{
 	dir = 2
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cd" = (
+"cc" = (
 /obj/machinery/atmospherics/pipe/simple/visible/submarine_water{
 	dir = 5
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"ce" = (
+"cd" = (
 /obj/structure/submarine_cooling_part/radiator{
 	dir = 4
 	rank = 0.5
 	},
 /turf/space/ns13_sea,
 /area/space)
-"cf" = (
+"ce" = (
 /obj/floor_decal/industrial/warning{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"cg" = (
+"cf" = (
 /obj/machinery/atmospherics/pipe/simple/visible{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
-"ch" = (
+"cg" = (
 /obj/structure/cable{
 	d2 = 4;
 	icon_state = "0-4"
 	},
 /obj/machinery/power/submarine_load_bank,
+/turf/simulated/floor/tiled/techmaint,
+/area/ns13/deck3/turbine_hall)
+"ch" = (
+/obj/machinery/atmospherics/pipe/simple/hidden{
+	dir = 8
+	},
 /obj/structure/submarine_shaft/tunnel,
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
@@ -1231,13 +1223,17 @@
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
 "cz" = (
-/obj/machinery/atmospherics/binary/submarine_turbine_section/lp2{
-	dir = 8
+/obj/structure/cable{
+	d2 = 8;
+	icon_state = "0-8"
 	},
 /obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
+	d2 = 4;
+	icon_state = "0-4"
+	},
+/obj/structure/cable{
+	d2 = 1;
+	icon_state = "0-1"
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/ns13/deck3/turbine_hall)
@@ -1452,7 +1448,7 @@
 /area/ns13/deck3/reactor_hall)
 "da" = (
 /obj/machinery/atmospherics/pipe/manifold/visible{
-	dir = 2
+	dir = 8
 	},
 /obj/structure/cable{
 	d1 = 1;
@@ -1476,6 +1472,9 @@
 /obj/structure/cable{
 	d2 = 1;
 	icon_state = "0-1"
+	},
+/obj/machinery/atmospherics/pipe/simple/visible{
+	dir = 9
 	},
 /obj/floor_decal/industrial/warning{
 	dir = 4
@@ -7964,10 +7963,10 @@ be
 bB
 bY
 bZ
+bZ
 ca
 cb
 cc
-cd
 bv
 bC
 be
@@ -7979,7 +7978,7 @@ ae
 ae
 ab
 OC
-ce
+cd
 OC
 OC
 OC
@@ -7999,8 +7998,8 @@ aR
 ae
 as
 be
+ce
 cf
-cg
 bv
 cg
 ch
@@ -8076,10 +8075,10 @@ ae
 cD
 be
 cE
-cg
+cf
 bv
-cg
 cF
+ch
 bv
 cB
 bv
@@ -8114,7 +8113,7 @@ ae
 cH
 be
 cI
-cg
+cf
 bv
 cJ
 cK
@@ -8152,10 +8151,10 @@ ae
 cL
 be
 cM
-cg
+cf
 bv
-cg
 bv
+ch
 cN
 cB
 bv
@@ -8190,10 +8189,10 @@ ae
 as
 be
 cE
-cg
+cf
+bv
 bv
 cQ
-bv
 bv
 cB
 bv
@@ -8230,8 +8229,8 @@ be
 cI
 cR
 cS
+bZ
 cT
-bv
 bv
 cB
 bv
