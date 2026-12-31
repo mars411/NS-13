@@ -1,5 +1,5 @@
 /datum/unit_test/zz_ns13_debug
-	name = "NS13 DEBUG: rev109 rocks"
+	name = "NS13 DEBUG: rev110 sea water"
 	async = 1
 	var/finished = 0
 
@@ -14,67 +14,39 @@
 	pass("done")
 	return 1
 
-/datum/unit_test/zz_ns13_debug/proc/state(tag)
-	var/obj/overmap/visitable/ship/ns13/S = GLOB.ns13_sub
-	log_unit_test("NS13DBG [tag]: at [S.x],[S.y] pos=[S.position[1]],[S.position[2]] way=[round(S.way, 0.01)] tg=[S.telegraph] noise=[round(S.noise())] crash=[S.last_crash]")
+/datum/unit_test/zz_ns13_debug/proc/who(tag, mob/living/carbon/human/H)
+	log_unit_test("NS13DBG [tag]: stat=[H.stat] oxy=[round(H.getOxyLoss(), 0.1)] losebreath=[H.losebreath] temp=[round(H.bodytemperature, 0.1)] burn=[round(H.getFireLoss(), 0.1)] brute=[round(H.getBruteLoss(), 0.1)] drown=[H.can_drown()] float=[H.floatiness]")
 
 /datum/unit_test/zz_ns13_debug/proc/run_all()
 	var/obj/overmap/visitable/ship/ns13/S = GLOB.ns13_sub
-	var/obj/machinery/computer/ship/ns13_sonar/C = locate() in world
-	C.sync_linked()
-	var/charted = 0
-	for(var/key in S.rocks)
-		if(S.rocks[key])
-			charted++
-	log_unit_test("NS13DBG rocks=[length(S.rocks)] charted=[charted] marks=[length(S.marks)]")
-	C.active = TRUE
-	C.send_ping()
-	var/rings = 0
-	var/bounced = 0
-	for(var/obj/effect/ns13_sonar_ring/R in world)
-		rings++
-		if(R.bounces)
-			bounced++
-	charted = 0
-	for(var/key in S.rocks)
-		if(S.rocks[key])
-			charted++
-			log_unit_test("NS13DBG seen rock [key]")
-	log_unit_test("NS13DBG rings=[rings] bounced=[bounced] charted=[charted]")
-	var/list/data = C.build_ui_data(null)
-	for(var/list/row in data["rows"])
-		log_unit_test("NS13DBG row: [row["label"]] | [row["text"]]")
-	C.active = FALSE
-	sleep(9 SECONDS)
-	rings = 0
-	for(var/obj/effect/ns13_sonar_ring/R in world)
-		rings++
-	log_unit_test("NS13DBG rings left=[rings]")
-	var/mob/living/carbon/human/H = new(get_turf(C))
-	// Перед скалой (14,8): носом на восток, полным ходом.
-	S.forceMove(locate(13, 8, S.z))
-	S.position[1] = 0.25
-	S.position[2] = 0
-	S.set_course(90)
-	S.heading = 90
-	S.telegraph = 3
-	S.way = 1
-	var/obj/machinery/power/submarine_turbine_generator/G = S.find_turbine()
-	for(var/i in 1 to 8)
-		G.shaft_energy = 0.5 * NST_SHAFT_INERTIA * (7500 / NST_RPM_PER_RADS) ** 2
-		sleep(1 SECOND)
-	state("after crash")
-	log_unit_test("NS13DBG human weakened=[H.weakened]")
-	S.telegraph = -1
-	for(var/i in 1 to 25)
-		G.shaft_energy = 0.5 * NST_SHAFT_INERTIA * (7500 / NST_RPM_PER_RADS) ** 2
-		sleep(1 SECOND)
-	state("astern 25s")
-	S.telegraph = 0
-	var/obj/machinery/computer/ship/ns13_helm/Q = locate() in world
-	Q.sync_linked()
-	data = Q.build_ui_data(null)
-	for(var/list/row in data["rows"])
-		log_unit_test("NS13DBG helm row: [row["label"]] | [row["text"]]")
+	var/turf/space/ns13_sea/A = locate(3, 3, S.map_z[1])
+	var/turf/space/ns13_sea/B = locate(3, 6, S.map_z[1])
+	var/seas = 0
+	var/flood_objects = 0
+	for(var/turf/space/ns13_sea/T in world)
+		seas++
+		if(T.flood_object)
+			flood_objects++
+	log_unit_test("NS13DBG seas=[seas] flood_objects=[flood_objects] a=[A] state=[A?.icon_state] flooded=[A?.is_flooded()] depth=[A?.get_fluid_depth()] overlays=[length(A?.overlays)]")
+	var/mob/living/carbon/human/H = new(A)
+	var/mob/living/carbon/human/D = new(B)
+	var/obj/item/clothing/mask/breath/M = new(B)
+	D.equip_to_slot_or_del(M, slot_wear_mask)
+	var/obj/item/tank/oxygen/O = new(D)
+	D.equip_to_slot_or_del(O, slot_r_hand)
+	D.set_internals(O)
+	log_unit_test("NS13DBG move delay=[H.movement_delay()] spacemove=[H.Process_Spacemove()] footing=[H.check_space_footing()] internals=[D.internal == O] pressure=[nsr_sea_environment().return_pressure()]")
+	who("bare start", H)
+	for(var/i in 1 to 4)
+		sleep(10 SECONDS)
+		who("bare [i * 10]s", H)
+		who("tank [i * 10]s", D)
+	log_unit_test("NS13DBG bare still at [H.x],[H.y] tank at [D.x],[D.y]")
+	var/turf/W = locate(/turf/simulated/floor/ns13_overlook) in world
+	for(var/speed in list(1, 0.3, -0.3, 0))
+		S.way = speed
+		S.update_sea()
+		log_unit_test("NS13DBG way=[speed] state=[S.sea_state] a=[A.icon_state] b=[B.icon_state] walkway=[W?.icon_state] overlays=[length(A.overlays)]")
 	qdel(H)
+	qdel(D)
 	finished = 1
