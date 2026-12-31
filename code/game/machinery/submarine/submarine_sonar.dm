@@ -114,7 +114,8 @@
 	var/life = delay + reach * per_square
 	if(bounces)
 		var/back = max(reach - NSR_SONAR_BOUNCE, 0.3)
-		animate(transform = at_range(back), alpha = 0, color = "#ffe27a", time = (reach - back) * per_square)
+		animate(color = "#ffe27a", alpha = 255, time = 0)	// эхо: жёлтым и ярко
+		animate(transform = at_range(back), alpha = 30, time = (reach - back) * per_square)
 		life += (reach - back) * per_square
 	QDEL_IN(src, life)
 
