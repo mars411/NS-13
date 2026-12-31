@@ -234,7 +234,7 @@
 				. = AM
 
 /mob/proc/check_space_footing()	//checks for gravity or maglockable turfs to prevent space related movement
-	if(has_gravity() || anchored || buckled)
+	if(has_gravity() || anchored || buckled || istype(loc, /turf/space/ns13_sea)) // NS-13: вода держит
 		return 1
 
 	if(Check_Shoegrip())

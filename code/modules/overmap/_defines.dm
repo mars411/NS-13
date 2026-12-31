@@ -70,6 +70,8 @@ var/global/list/moving_levels = list()
 
 		var/list/spaceturfs = block(locate(1, 1, zlevel), locate(world.maxx, world.maxy, zlevel))
 		for(var/turf/space/T in spaceturfs)
+			if(istype(T, /turf/space/ns13_sea)) // NS-13: у воды своё движение (nsr_set_sea)
+				continue
 			if(!gen_dir)
 				T.icon_state = "white"
 			else
