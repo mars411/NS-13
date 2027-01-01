@@ -188,12 +188,18 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	if(is_open && !(locate(/obj/structure/submarine_reactor_plate) in range(1, hull)))
 		to_chat(user, SPAN_WARNING(nsr_trf(user, "The armour plate has to lie next to \the [hull] to bolt it back on.", "Чтобы прикрутить плиту обратно, она должна лежать рядом с [hull].")))
 		return FALSE
+	// Под давлением первого контура плиту не отвернуть (ревизия 112). Поставить на место можно всегда.
+	if(!is_open && nsr_casing_blocked(hull, user))
+		return FALSE
 	hull.nsr_visible(SPAN_NOTICE("\The [user] starts [is_open ? "securing" : "unbolting"] the armour plate of \the [hull]."), SPAN_NOTICE("[user] начинает [is_open ? "закреплять" : "откручивать"] броневую плиту [hull]."))
 	playsound(hull, NS_SND_WRENCH, 50, TRUE)
 	if(!NSR_DO_AFTER(user, NSR_CASING_TIME, hull))
 		return FALSE
 	// Ревизия 70: состояние плиты могло измениться за время работы (другой клик или другой человек), иначе плиты множились.
 	if(!hull.vars["casing_open"] != !is_open)
+		return FALSE
+	// Давление могли поднять, пока крутили болты.
+	if(!is_open && nsr_casing_blocked(hull, user))
 		return FALSE
 	if(is_open)
 		var/obj/structure/submarine_reactor_plate/plate = locate(/obj/structure/submarine_reactor_plate) in range(1, hull)
@@ -204,6 +210,21 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	else
 		new /obj/structure/submarine_reactor_plate(get_turf(user))
 	hull.nsr_visible(SPAN_NOTICE("\The [user] [is_open ? "secures" : "removes"] the armour plate of \the [hull]."), SPAN_NOTICE("[user] [is_open ? "закрепляет" : "снимает"] броневую плиту [hull]."))
+	return TRUE
+
+/// Не даёт ли давление в первом контуре отвернуть плиту (ревизия 112, просьба автора): компенсатор держит давление во всём контуре,
+/// значит и в корпусе реактора. Порог тот же, что для замены ТВЭЛов. Разрушенный реактор давления не держит. TRUE: нельзя, игроку сказано почему.
+/proc/nsr_casing_blocked(obj/machinery/hull, mob/living/user)
+	var/obj/machinery/submarine_reactor_core/core = hull
+	if(istype(hull, /obj/machinery/submarine_reactor_section))
+		var/obj/machinery/submarine_reactor_section/section = hull
+		core = section.core
+	if(!istype(core) || QDELETED(core) || core.is_dead() || !core.two_circuit || !core.pressurizer || QDELETED(core.pressurizer))
+		return FALSE
+	if(core.primary_pressure <= NSR_FUEL_SWAP_PRESSURE)
+		return FALSE
+	var/bar = round(core.primary_pressure, 0.1)
+	to_chat(user, SPAN_WARNING(nsr_trf(user, "The bolts will not give: the primary circuit holds [bar] bar, it has to drop below [NSR_FUEL_SWAP_PRESSURE] bar. Switch the pressure automation off, set the heaters to zero and open the relief valve.", "Болты не поддаются: в первом контуре [bar] бар, нужно ниже [NSR_FUEL_SWAP_PRESSURE] бар. Выключите автоматику давления, поставьте нагреватели в ноль и откройте клапан сброса.")))
 	return TRUE
 
 // ----------------------------------------------------------------------------
@@ -2324,12 +2345,24 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	else
 		auto_i = clamp(auto_i + NSR_COND_AUTO_KI * error * dt, 0, 100)
 	cooling = clamp(auto_i + NSR_COND_AUTO_KP * error, 0, 100)
+	// Пар копится, а насос стоит: пускаем его (ревизия 112).
+	if(error > 0)
+		start_idle_pumps()
+
+/// Пускает остановленные насосы охлаждения этой турбины. Насос с целым контуром: с порванным или треснувшим не трогаем, его чинят на стоячем.
+/obj/machinery/atmospherics/binary/submarine_condenser/proc/start_idle_pumps()
+	for(var/obj/machinery/submarine_cooling_pump/P in GLOB.submarine_cooling_pumps)
+		if(P.turbine_id == turbine_id && !P.speed && !P.burst_parts && !P.crack_parts && !P.nsr_is_broken())
+			P.speed = 100
 
 /// Включает и выключает автоматику. При включении регулятор подхватывает текущую мощность без рывка, при выключении мощность остаётся как есть.
 /obj/machinery/atmospherics/binary/submarine_condenser/proc/toggle_auto()
 	auto = !auto
 	auto_i = cooling
 	auto_pressure = air1.return_pressure() / NSR_KPA_PER_BAR
+	// Без насоса охлаждения автоматике нечем охлаждать: включая её, пускаем и насос (ревизия 112).
+	if(auto)
+		start_idle_pumps()
 
 /// Сдвиг охлаждения вручную на amount процентов. Зовут и окно пульта турбины, и кнопки на столе (ревизия 41). Возвращает TRUE, если сдвинуто.
 /// Язык игрока уже выбран вызывающим.

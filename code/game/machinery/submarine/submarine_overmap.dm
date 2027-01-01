@@ -193,6 +193,10 @@ GLOBAL_VAR(ns13_sub)
 	var/dt = last_step ? min((world.time - last_step) / (1 SECOND), 5) : 0
 	last_step = world.time
 	var/target = gear() * shaft_ratio()
+	// Аварийный электромотор (ревизия 112): если он тянет сильнее турбины, ход даёт он.
+	var/obj/machinery/power/ns13_aux_motor/motor = nsr_motor()
+	if(motor && abs(motor.drive) > abs(target))
+		target = motor.drive
 	var/step = dt / NSR_SHIP_ACCEL_TIME
 	way += clamp(target - way, -step, step)
 	update_sea()
@@ -220,6 +224,10 @@ GLOBAL_VAR(ns13_sub)
 /proc/nsr_screw_load(rpm_now)
 	var/obj/overmap/visitable/ship/ns13/S = GLOB.ns13_sub
 	if(!S || !S.telegraph)
+		return 0
+	// Пока винт крутит электромотор, муфта турбины разомкнута (ревизия 112).
+	var/obj/machinery/power/ns13_aux_motor/motor = nsr_motor()
+	if(motor?.drive)
 		return 0
 	return NSR_SCREW_POWER * abs(S.gear()) ** 3 * (min(rpm_now, NST_RPM_TRIP_HI) / NST_RPM_RATED) ** 3
 
@@ -260,8 +268,8 @@ GLOBAL_VAR(ns13_sub)
 	var/list/data = list()
 	data["langLabel"] = nsr_tr("Русский", "English")
 	data["title"] = nsr_tr("Helm", "Штурвал")
-	data["note"] = nsr_tr("The screw turns off the turbine shaft: no steam, no way. The faster the telegraph, the more power it takes from the generator.", \
-		"Винт крутится от вала турбины: нет пара, нет хода. Чем больше ход на телеграфе, тем больше мощности он отбирает у генератора.")
+	data["note"] = nsr_tr("The screw turns off the turbine shaft: the faster the telegraph, the more power it takes from the generator. Without steam, the auxiliary electric motor gives a slow way from the batteries.", \
+		"Винт крутится от вала турбины: чем больше ход на телеграфе, тем больше мощности он отбирает у генератора. Без пара малый ход даёт аварийный электромотор от батарей.")
 	data["hasProgress"] = FALSE
 	var/list/rows = list()
 	var/obj/overmap/visitable/ship/ns13/S = linked
@@ -278,6 +286,9 @@ GLOBAL_VAR(ns13_sub)
 	var/shaft = G ? round(G.rpm) : 0
 	rows += list(nsr_row(nsr_tr("Turbine shaft:", "Вал турбины:"), nsr_tr("[shaft] rpm (full way needs [NST_RPM_RATED])", "[shaft] об/мин (для полного хода нужно [NST_RPM_RATED])"), (shaft < NST_RPM_RATED * 0.3) ? "bad" : ""))
 	rows += list(nsr_row(nsr_tr("Screw takes:", "Винт берёт:"), nsr_tr("[round(nsr_screw_load(shaft) / 1000, 0.1)] kW", "[round(nsr_screw_load(shaft) / 1000, 0.1)] кВт")))
+	var/obj/machinery/power/ns13_aux_motor/motor = nsr_motor()
+	if(motor)
+		rows += list(nsr_row(nsr_tr("Electric motor:", "Электромотор:"), motor.state_text(), motor.drive ? "good" : ""))
 	rows += list(S.noise_row())
 	if(S.last_crash && world.time - S.last_crash < 1 MINUTE)
 		rows += list(nsr_row(nsr_tr("Collision:", "Удар:"), nsr_tr("rock, [round((world.time - S.last_crash) / (1 SECOND))] s ago; back away or turn", \
@@ -295,6 +306,8 @@ GLOBAL_VAR(ns13_sub)
 	var/list/orders = list("3" = nsr_tr("Full ahead", "Полный вперёд"), "2" = nsr_tr("Half ahead", "Средний вперёд"), "1" = nsr_tr("Slow ahead", "Малый вперёд"), "0" = nsr_tr("Stop", "Стоп"), "-1" = nsr_tr("Slow astern", "Малый назад"))
 	for(var/order in orders)
 		buttons += list(nsr_button(orders[order], "telegraph", order, FALSE, S.telegraph == text2num(order)))
+	if(motor)
+		buttons += list(nsr_button(motor.enabled ? nsr_tr("Electric motor: stop", "Электромотор: выключить") : nsr_tr("Electric motor: start", "Электромотор: включить"), "motor", "", FALSE, motor.enabled))
 	buttons += list(nsr_button(viewing_overmap(user) ? nsr_tr("Close the chart", "Убрать карту") : nsr_tr("Look at the chart", "Смотреть карту"), "chart", "", FALSE, viewing_overmap(user)))
 	data["buttons"] = buttons
 	return data
@@ -319,6 +332,10 @@ GLOBAL_VAR(ns13_sub)
 			return TOPIC_REFRESH
 		if("telegraph")
 			S.telegraph = clamp(round(text2num(href_list["arg"])), -1, 3)
+			return TOPIC_REFRESH
+		if("motor")
+			var/obj/machinery/power/ns13_aux_motor/motor = nsr_motor()
+			motor?.toggle(user)
 			return TOPIC_REFRESH
 		if("chart")
 			if(viewing_overmap(user))
