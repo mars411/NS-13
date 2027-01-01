@@ -95,7 +95,6 @@
 	r = W.use_tool(torch, M)
 	sleep(2 SECONDS)
 	log_unit_test("NS13DBG weld: handled=[r] [where(P)] [water_total()] stat=[M.stat]")
-	M.examinate(W)
 	var/before = P.inner.get_fluid_depth()
 	sleep(10 SECONDS)
 	log_unit_test("NS13DBG after weld 10s: depth [before] -> [P.inner.get_fluid_depth()] [where(P)] [water_total()]")
