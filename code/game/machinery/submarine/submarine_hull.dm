@@ -162,10 +162,7 @@ GLOBAL_VAR(nsr_hull)	// /datum/ns13_hull
 	area_warned[key] = world.time
 	var/name_en = A.name
 	name_en = replacetext(name_en, "\improper ", "")
-	var/name_ru = name_en
-	if(istype(A, /area/ns13))
-		var/area/ns13/N = A
-		name_ru = N.nsr_ru_name || name_en
+	var/name_ru = A.nsr_ru_name || name_en
 	var/obj/overmap/visitable/ship/ns13/S = GLOB.ns13_sub
 	for(var/mob/M in GLOB.player_list)
 		if(!M.client || !S || !(get_z(M) in S.map_z))
