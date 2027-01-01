@@ -33,6 +33,10 @@ GLOBAL_VAR(submarine_shaft_state)
 		speed = (rpm_now < NST_RPM_RATED * 0.5) ? 1 : 2
 	var/obj/overmap/visitable/ship/ns13/S = GLOB.ns13_sub
 	var/way = S ? sign(S.telegraph) : 1        // на картах без овермапы редуктор всегда включён на передний ход
+	// На аварийном электромоторе вал крутится медленно, даже если турбина стоит (ревизия 112).
+	var/obj/machinery/power/ns13_aux_motor/motor = nsr_motor()
+	if(motor?.drive && !speed)
+		speed = 1
 	var/key = "[speed]:[way]"
 	if(key == GLOB.submarine_shaft_state)
 		return
