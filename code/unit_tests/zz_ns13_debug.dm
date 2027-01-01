@@ -36,6 +36,7 @@
 	G.find_parts()
 	var/obj/machinery/power/ns13_aux_motor/M = nsr_motor()
 	var/obj/structure/turbine_part/lamp/sync/lamp = locate() in world
+	var/obj/machinery/submarine_reactor_core/core0 = locate() in world
 	sleep(10 SECONDS)
 	log_unit_test("NS13DBG motor at [M?.x],[M?.y] net=[M?.powernet == G.powernet]")
 	power("turbine off", G)
@@ -60,17 +61,17 @@
 	log_unit_test("NS13DBG auto on: pump [before] -> [P.speed]")
 	G.governor_on = TRUE
 	G.governor_set = 7500
-	var/boosted = FALSE
 	var/lit = list()
+	log_unit_test("NS13DBG desk powered=[lamp.desk_powered()] pressure0=[round(core0.primary_pressure, 0.1)]")
 	for(var/i in 1 to 30)
-		hp.air1.adjust_gas_temp(GAS_STEAM, 100, 560)
+		hp.air1.adjust_gas_temp(GAS_STEAM, 60, 560)
 		hp.network1.update = 1
+		var/rpm_now = G.shaft_rpm()
+		if(rpm_now > 200 && !G.breaker_closed)
+			G.shaft_energy *= ((G.grid_ref_rpm() + 5) / rpm_now) ** 2
 		sleep(2 SECONDS)
-		if(!boosted && G.shaft_rpm() > 200)
-			G.shaft_energy *= (7300 / G.shaft_rpm()) ** 2
-			boosted = TRUE
 		lamp.refresh()
-		lit += "[G.breaker_closed ? "B" : (lamp.icon_state == "lamp_off" ? "." : "r")][lamp.icon_state == "lamp_amber" ? "#" : (lamp.icon_state == "lamp_amber_blink" ? "*" : "-")]"
+		lit += "[G.breaker_closed ? "B" : "."][lamp.icon_state == "lamp_amber" ? "#" : (lamp.icon_state == "lamp_amber_blink" ? "*" : "-")]"
 	log_unit_test("NS13DBG lamp [jointext(lit, " ")]")
 	log_unit_test("NS13DBG rpm=[round(G.shaft_rpm())] brk=[G.breaker_closed] cond=[round(C.air1.return_pressure() / 100, 0.01)] cool=[round(C.cooling)]")
 	power("turbine on", G)
@@ -91,9 +92,15 @@
 	core.use_tool(W, H)
 	sleep(6 SECONDS)
 	log_unit_test("NS13DBG lid at 120 bar: open=[core.casing_open] pressure=[round(core.primary_pressure)]")
-	core.primary_pressure = 1
+	var/holding = TRUE
+	spawn(0)
+		while(holding)
+			core.primary_pressure = 1
+			sleep(2)
+	sleep(3)
 	core.use_tool(W, H)
 	sleep(6 SECONDS)
-	log_unit_test("NS13DBG lid at 1 bar: open=[core.casing_open] pressure=[round(core.primary_pressure, 0.1)] stat=[H.stat]")
+	holding = FALSE
+	log_unit_test("NS13DBG lid at 1 bar: open=[core.casing_open] stat=[H.stat]")
 	qdel(H)
 	finished = 1
