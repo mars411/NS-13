@@ -20,6 +20,7 @@ GLOBAL_VAR(nsr_hull)	// /datum/ns13_hull
 	var/level = NSR_LEAK_NONE
 	var/plate = NSR_PLATE_NONE
 	var/next_sound = 0
+	var/pending = 0		// набежавшая вода, ещё не вылитая порцией
 	var/obj/effect/ns13_leak/visual
 
 /// Доля урона 0..1; 1 значит дыра.
@@ -117,8 +118,11 @@ GLOBAL_VAR(nsr_hull)	// /datum/ns13_hull
 	var/amount = nsr_leak_rate(new_level) * dt
 	if(P.plate == NSR_PLATE_FITTED)
 		amount *= NSR_LEAK_PLATE_FACTOR
-	if(amount > 0)
-		target.add_fluid(round(amount))
+	// Мелкие порции копятся и выливаются разом: тонкий слой (до 3) Бэй удаляет сам (замечание автора 14.12).
+	P.pending += amount
+	if(P.pending >= NSR_FLUID_MIN_CHUNK)
+		target.add_fluid(round(P.pending))
+		P.pending = 0
 	if(world.time >= P.next_sound)
 		if(new_level == NSR_LEAK_DRIP)
 			playsound(target, 'sound/effects/slosh.ogg', 15, TRUE, -3)
