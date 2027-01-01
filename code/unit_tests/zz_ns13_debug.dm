@@ -30,6 +30,11 @@
 	G.sync_phase_time = world.time
 	lamp.refresh()
 	log_unit_test("NS13DBG ready: lamp=[lamp.icon_state] ready=[G.sync_ready()] brk=[G.breaker_closed] powernet=[G.powernet ? 1 : 0]")
+	G.shaft_energy *= (G.grid_ref_rpm() / G.shaft_rpm()) ** 2
+	G.rpm = G.shaft_rpm()
+	G.sync_phase = 0
+	G.sync_slip = 0
+	G.sync_phase_time = world.time
 	G.try_close_breaker(null)
 	lamp.refresh()
 	log_unit_test("NS13DBG closed: lamp=[lamp.icon_state] brk=[G.breaker_closed]")
