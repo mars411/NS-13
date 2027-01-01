@@ -232,7 +232,9 @@
 		/obj/item/clothing/gloves/insulated,
 		/obj/item/clothing/glasses/meson,
 		/obj/item/device/flashlight,
-		/obj/item/device/multitool)
+		/obj/item/device/multitool,
+		/obj/item/weldingtool/electric,	// не гаснет в воде: для заделки течей (ревизия 111)
+		/obj/item/clothing/head/welding)
 
 /obj/structure/closet/ns13_engineer/examine(mob/user, distance)
 	. = ..()

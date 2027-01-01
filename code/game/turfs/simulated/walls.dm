@@ -136,6 +136,7 @@
 		to_chat(user, SPAN_NOTICE("It has a coat of paint applied."))
 	if(locate(/obj/overlay/wallrot) in src)
 		to_chat(user, SPAN_WARNING("There is fungus growing on [src]."))
+	nsr_hull_examine(src, user)
 
 //Damage
 

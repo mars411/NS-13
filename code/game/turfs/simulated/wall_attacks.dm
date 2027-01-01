@@ -215,6 +215,10 @@
 
 	var/turf/T = user.loc	//get user's location for delay checks
 
+	// NS-13: пробитую обшивку, из которой идёт вода, сначала закрывают листом стали (ревизия 111).
+	if(nsr_hull_patch(src, W, user))
+		return TRUE
+
 	var/damage = get_damage_value()
 	if(damage && istype(W, /obj/item/weldingtool))
 		var/obj/item/weldingtool/WT = W

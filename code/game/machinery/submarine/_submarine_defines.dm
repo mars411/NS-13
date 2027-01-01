@@ -763,3 +763,32 @@
 #define NSR_HULL_REACH           0.35 // клеток от середины лодки до носа и кормы
 #define NSR_NOISE_CRASH          30   // шум от самого мягкого касания; на полном ходу 100
 #define NSR_CRASH_HARD           0.3  // с этой доли полного хода удар валит с ног
+
+// Обшивка, течи и заплаты (ревизия 111, этап C). Все числа предложение ассистента [TBD].
+#define NSR_LEAK_NONE           0
+#define NSR_LEAK_DRIP           1
+#define NSR_LEAK_STREAM         2
+#define NSR_LEAK_TORRENT        3
+#define NSR_LEAK_HOLE           4
+#define NSR_LEAK_AT_DRIP        0.5    // доля урона клетки обшивки, с которой капает
+#define NSR_LEAK_AT_STREAM      0.75   // струя
+#define NSR_LEAK_AT_TORRENT     0.9    // поток
+#define NSR_LEAK_RATE_DRIP      10     // единиц воды в секунду (одна помпа отсека тянет 20)
+#define NSR_LEAK_RATE_STREAM    40
+#define NSR_LEAK_RATE_TORRENT   150
+#define NSR_LEAK_RATE_HOLE      400
+#define NSR_LEAK_EROSION        0.0013 // доля прочности стены, которую течь съедает за секунду
+#define NSR_LEAK_ERODE_STOP     0.95   // дальше этой доли урона течь сама не растёт
+#define NSR_LEAK_PLATE_FACTOR   0.25   // сколько течёт из-под приставленного, но не приваренного листа
+#define NSR_LEAK_WARN_COOLDOWN  (30 SECONDS) // об одном отсеке объявляем не чаще
+#define NSR_PLATE_NONE          0
+#define NSR_PLATE_FITTED        1
+#define NSR_PLATE_WELDED        2
+#define NSR_PATCH_SHEETS        2
+#define NSR_PATCH_FIT_TIME      (3 SECONDS)
+#define NSR_PATCH_WELD_TIME     (5 SECONDS)
+#define NSR_PATCH_FUEL          2
+#define NSR_CRASH_FULL          0.8    // с этой доли полного хода удар бьёт по трём клеткам, а не по двум
+#define NSR_CRASH_DAMAGE        0.35   // прибавка к урону 0,5 на полном ходу
+#define NSR_CRASH_END_DEPTH     12     // на сколько клеток от носа или кормы достаёт удар
+#define NSR_ADMIN_HIT_RANGE     10     // админская команда бьёт по ближайшей обшивке в этом радиусе

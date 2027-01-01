@@ -917,6 +917,7 @@
 #include "code\game\machinery\submarine\submarine_water.dm"
 #include "code\game\machinery\submarine\submarine_wires.dm"
 #include "code\game\machinery\submarine\submarine_desk.dm"
+#include "code\game\machinery\submarine\submarine_hull.dm"
 #include "code\game\machinery\submarine\submarine_hum.dm"
 #include "code\game\machinery\submarine\submarine_overmap.dm"
 #include "code\game\machinery\submarine\submarine_rocks.dm"
