@@ -27,9 +27,8 @@
 			pac_on++
 	var/apc = 0
 	for(var/obj/machinery/power/apc/A in world)
-		if(A.terminal?.powernet == N)
-			apc += A.lastused_total
-	log_unit_test("NS13DBG power [tag]: viewload=[round(N.viewload)] viewavail=[round(N.viewavail)] apc=[round(apc)] gen=[round(G.last_output)] batteries [smes.Join("; ")] pacman=[pac_on]/[pac]")
+		apc += A.lastused_total
+	log_unit_test("NS13DBG power [tag]: viewload=[round(N.viewload)] avail=[round(N.avail)] load=[round(N.load)] apc=[round(apc)] gen=[round(G.last_output)] batteries [smes.Join("; ")] pacman=[pac_on]/[pac]")
 
 /datum/unit_test/zz_ns13_debug/proc/run_all()
 	var/obj/overmap/visitable/ship/ns13/S = GLOB.ns13_sub
