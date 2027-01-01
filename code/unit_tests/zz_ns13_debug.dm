@@ -1,5 +1,5 @@
 /datum/unit_test/zz_ns13_debug
-	name = "NS13 DEBUG: rev110 sea water"
+	name = "NS13 DEBUG: rev111 hull leaks"
 	async = 1
 	var/finished = 0
 
@@ -14,44 +14,139 @@
 	pass("done")
 	return 1
 
-/datum/unit_test/zz_ns13_debug/proc/who(tag, mob/living/carbon/human/H)
-	log_unit_test("NS13DBG [tag]: stat=[H.stat] oxy=[round(H.getOxyLoss(), 0.1)] losebreath=[H.losebreath] temp=[round(H.bodytemperature, 0.1)] burn=[round(H.getFireLoss(), 0.1)] brute=[round(H.getBruteLoss(), 0.1)] drown=[H.can_drown()] float=[H.floatiness]")
+/datum/unit_test/zz_ns13_debug/proc/where(datum/ns13_hull_point/P)
+	var/area/A = get_area(P.turf)
+	var/turf/I = P.inner
+	return "[P.turf.x],[P.turf.y] [P.turf.type] area=[A.type] level=[P.level] plate=[P.plate] dmg=[round(P.damage_fraction(), 0.01)] vis=[P.visual?.icon_state] inner=[I?.x],[I?.y] depth=[I?.get_fluid_depth()] turfdepth=[P.turf.get_fluid_depth()]"
+
+/datum/unit_test/zz_ns13_debug/proc/water_total()
+	var/total = 0
+	var/count = 0
+	var/on_sea = 0
+	for(var/obj/fluid/F in SSfluids.active_fluids)
+		if(istype(F.loc, /turf/space))
+			on_sea++
+	for(var/obj/fluid/F in world)
+		total += F.fluid_amount
+		count++
+		if(istype(F.loc, /turf/space))
+			on_sea++
+	return "water=[round(total)] tiles=[count] on_sea=[on_sea]"
+
+/datum/unit_test/zz_ns13_debug/proc/air(turf/T)
+	var/datum/gas_mixture/G = T.return_air()
+	return "[round(G.return_pressure(), 0.1)] kPa [round(G.temperature)] K"
 
 /datum/unit_test/zz_ns13_debug/proc/run_all()
 	var/obj/overmap/visitable/ship/ns13/S = GLOB.ns13_sub
-	var/turf/space/ns13_sea/A = locate(3, 3, S.map_z[1])
-	var/turf/space/ns13_sea/B = locate(3, 6, S.map_z[1])
-	var/seas = 0
-	var/flood_objects = 0
-	for(var/turf/space/ns13_sea/T in world)
-		seas++
-		if(T.flood_object)
-			flood_objects++
-	log_unit_test("NS13DBG seas=[seas] flood_objects=[flood_objects] a=[A] state=[A?.icon_state] flooded=[A?.is_flooded()] depth=[A?.get_fluid_depth()] overlays=[length(A?.overlays)]")
-	var/mob/living/carbon/human/H = new(A)
-	var/mob/living/carbon/human/D = new(B)
-	var/obj/item/clothing/mask/breath/M = new(B)
-	D.equip_to_slot_or_del(M, slot_wear_mask)
-	var/obj/item/tank/oxygen/O = new(D)
-	D.equip_to_slot_or_del(O, slot_back)
-	D.set_internals(O)
-	log_unit_test("NS13DBG move delay=[H.movement_delay()] spacemove=[H.Process_Spacemove()] footing=[H.check_space_footing()] internals=[D.internal == O] pressure=[nsr_sea_environment().return_pressure()]")
-	var/turf/floor_turf = locate(/turf/simulated/floor/ns13_overlook) in world
-	var/in_water = H.movement_delay()
-	H.forceMove(floor_turf)
-	log_unit_test("NS13DBG delay water=[in_water] floor=[H.movement_delay()] tank_on_back=[D.back == O]")
-	H.forceMove(A)
-	who("bare start", H)
-	for(var/i in 1 to 5)
-		sleep(10 SECONDS)
-		who("bare [i * 10]s", H)
-		who("tank [i * 10]s", D)
-	log_unit_test("NS13DBG bare still at [H.x],[H.y] tank at [D.x],[D.y]")
-	var/turf/W = locate(/turf/simulated/floor/ns13_overlook) in world
-	for(var/speed in list(1, 0.3, -0.3, 0))
-		S.way = speed
-		S.update_sea()
-		log_unit_test("NS13DBG way=[speed] state=[S.sea_state] a=[A.icon_state] b=[B.icon_state] walkway=[W?.icon_state] overlays=[length(A.overlays)]")
-	qdel(H)
-	qdel(D)
+	var/datum/ns13_hull/H = nsr_hull()
+	var/walls = 0
+	var/windows = 0
+	var/with_inner = 0
+	var/damaged = 0
+	var/list/tech = list()
+	var/datum/ns13_hull_point/window_point
+	for(var/turf/T in H.points)
+		var/datum/ns13_hull_point/P = H.points[T]
+		if(istype(T, /turf/simulated/wall))
+			walls++
+		else
+			windows++
+			if(!window_point && P.inner)
+				window_point = P
+		if(P.inner)
+			with_inner++
+			if(istype(T, /turf/simulated/wall) && istype(get_area(T), /area/ns13/deck3/tech))
+				tech += P
+		if(P.damage_fraction() > 0)
+			damaged++
+	log_unit_test("NS13DBG points=[length(H.points)] walls=[walls] windows=[windows] inner=[with_inner] damaged_at_start=[damaged] tech=[length(tech)] [water_total()]")
+
+	var/datum/ns13_hull_point/P = tech[round(length(tech) / 2)]
+	log_unit_test("NS13DBG air before [air(P.inner)]")
+	nsr_hull_hit(P, NSR_LEAK_AT_DRIP + 0.05)
+	sleep(6 SECONDS)
+	log_unit_test("NS13DBG drip: [where(P)] [water_total()]")
+	nsr_hull_hit(P, NSR_LEAK_AT_STREAM + 0.02)
+	sleep(10 SECONDS)
+	log_unit_test("NS13DBG stream: [where(P)] [water_total()]")
+
+	var/mob/living/carbon/human/M = new(P.inner)
+	M.teleop = M
+	var/obj/item/stack/material/steel/sheets = new(M, 10)
+	var/obj/item/weldingtool/electric/torch = new(M)
+	var/turf/simulated/wall/W = P.turf
+	M.put_in_active_hand(torch)
+	torch.setWelding(1, M)
+	log_unit_test("NS13DBG torch on=[torch.welding] stat=[M.stat] dmg_before=[W.get_damage_value()]")
+	var/r = W.use_tool(torch, M)
+	log_unit_test("NS13DBG weld without sheet: handled=[r] dmg=[W.get_damage_value()] plate=[P.plate]")
+	M.drop_from_inventory(torch)
+	torch.forceMove(M)
+	M.put_in_active_hand(sheets)
+	r = W.use_tool(sheets, M)
+	sleep(4 SECONDS)
+	log_unit_test("NS13DBG sheet: handled=[r] left=[sheets.get_amount()] [where(P)] stat=[M.stat]")
+	M.drop_from_inventory(sheets)
+	sheets.forceMove(M)
+	M.put_in_active_hand(torch)
+	torch.setWelding(1, M)
+	log_unit_test("NS13DBG torch on=[torch.welding] held=[M.get_active_hand() == torch]")
+	r = W.use_tool(torch, M)
+	sleep(2 SECONDS)
+	log_unit_test("NS13DBG weld: handled=[r] [where(P)] [water_total()] stat=[M.stat]")
+	M.examinate(W)
+	var/before = P.inner.get_fluid_depth()
+	sleep(10 SECONDS)
+	log_unit_test("NS13DBG after weld 10s: depth [before] -> [P.inner.get_fluid_depth()] [where(P)] [water_total()]")
+
+	var/datum/ns13_hull_point/Q = tech[1]
+	log_unit_test("NS13DBG breach target [where(Q)] air=[air(Q.inner)]")
+	nsr_hull_hit(Q, 1)
+	sleep(3 SECONDS)
+	log_unit_test("NS13DBG breach 3s: [where(Q)] [water_total()] air=[air(Q.inner)] hole_air=[air(Q.turf)]")
+	sleep(15 SECONDS)
+	log_unit_test("NS13DBG breach 18s: [where(Q)] [water_total()] air=[air(Q.inner)]")
+	Q.turf.ChangeTurf(/turf/simulated/wall/r_wall/prepainted)
+	sleep(5 SECONDS)
+	log_unit_test("NS13DBG rebuilt: [where(Q)] [water_total()]")
+
+	log_unit_test("NS13DBG window before [where(window_point)] full=[nsr_has_full_window(window_point.turf)]")
+	nsr_hull_hit(window_point, NSR_LEAK_AT_STREAM + 0.02)
+	sleep(4 SECONDS)
+	log_unit_test("NS13DBG window stream: [where(window_point)]")
+
+	var/list/was = list()
+	for(var/turf/T in H.points)
+		var/datum/ns13_hull_point/R = H.points[T]
+		was[T] = R.damage_fraction()
+	nsr_hull_crash(FALSE, 1)
+	for(var/turf/T in H.points)
+		var/datum/ns13_hull_point/R = H.points[T]
+		if(R.damage_fraction() > was[T])
+			log_unit_test("NS13DBG crash bow: [T.x],[T.y] [T.type] [round(R.damage_fraction(), 0.01)]")
+	S.way = -1
+	S.collide()
+	sleep(3 SECONDS)
+	for(var/turf/T in H.points)
+		var/datum/ns13_hull_point/R = H.points[T]
+		if(R.damage_fraction() > was[T] && T.x < world.maxx / 2)
+			log_unit_test("NS13DBG collide astern: [T.x],[T.y] [round(R.damage_fraction(), 0.01)] level=[R.level]")
+
+	var/pumps = 0
+	for(var/obj/machinery/submarine_drain_pump/pump in world)
+		pumps++
+		pump.set_on(TRUE)
+	log_unit_test("NS13DBG pumps=[pumps] [water_total()]")
+	sleep(20 SECONDS)
+	var/list/states = list()
+	for(var/obj/machinery/submarine_drain_pump/pump in world)
+		states[pump.status] = (states[pump.status] || 0) + 1
+	var/summary = ""
+	for(var/key in states)
+		summary += "[key]=[states[key]] "
+	log_unit_test("NS13DBG pumps after 20s: [summary] [water_total()]")
+	var/obj/structure/closet/ns13_engineer/locker = locate() in world
+	log_unit_test("NS13DBG locker welder=[!!(locate(/obj/item/weldingtool/electric) in locker)] count=[length(locker.contents)]")
+	qdel(M)
 	finished = 1
