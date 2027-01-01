@@ -1,5 +1,5 @@
 /datum/unit_test/zz_ns13_debug
-	name = "NS13 DEBUG: rev111 drip puddle"
+	name = "NS13 DEBUG: rev111 stream rise"
 	async = 1
 	var/finished = 0
 
@@ -22,13 +22,13 @@
 		if(Q.inner && istype(T, /turf/simulated/wall) && istype(get_area(T), /area/ns13/deck3/tech))
 			P = Q
 			break
-	nsr_hull_hit(P, NSR_LEAK_AT_DRIP + 0.05)
-	for(var/i in 1 to 6)
+	nsr_hull_hit(P, NSR_LEAK_AT_STREAM + 0.02)
+	for(var/i in 1 to 9)
 		sleep(10 SECONDS)
 		var/total = 0
 		var/count = 0
 		for(var/obj/fluid/F in world)
 			total += F.fluid_amount
 			count++
-		log_unit_test("NS13DBG drip [i * 10]s: water=[round(total)] tiles=[count] level=[P.level] dmg=[round(P.damage_fraction(), 0.01)]")
+		log_unit_test("NS13DBG stream [i * 10]s: water=[round(total)] tiles=[count] level=[P.level] dmg=[round(P.damage_fraction(), 0.01)]")
 	finished = 1
