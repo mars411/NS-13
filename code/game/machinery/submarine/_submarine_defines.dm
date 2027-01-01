@@ -773,7 +773,7 @@
 #define NSR_LEAK_AT_DRIP        0.5    // доля урона клетки обшивки, с которой капает
 #define NSR_LEAK_AT_STREAM      0.75   // струя
 #define NSR_LEAK_AT_TORRENT     0.9    // поток
-#define NSR_LEAK_RATE_DRIP      10     // единиц воды в секунду (одна помпа отсека тянет 20)
+#define NSR_LEAK_RATE_DRIP      15     // единиц воды в секунду (одна помпа отсека тянет 20)
 #define NSR_LEAK_RATE_STREAM    40
 #define NSR_LEAK_RATE_TORRENT   150
 #define NSR_LEAK_RATE_HOLE      400
@@ -789,6 +789,6 @@
 #define NSR_PATCH_WELD_TIME     (5 SECONDS)
 #define NSR_PATCH_FUEL          2
 #define NSR_CRASH_FULL          0.8    // с этой доли полного хода удар бьёт по трём клеткам, а не по двум
-#define NSR_CRASH_DAMAGE        0.35   // прибавка к урону 0,5 на полном ходу
+#define NSR_CRASH_DAMAGE        0.3    // прибавка к урону 0,5 на полном ходу
 #define NSR_CRASH_END_DEPTH     12     // на сколько клеток от носа или кормы достаёт удар
 #define NSR_ADMIN_HIT_RANGE     10     // админская команда бьёт по ближайшей обшивке в этом радиусе
