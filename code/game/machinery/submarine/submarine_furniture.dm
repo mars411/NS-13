@@ -224,6 +224,7 @@
 	name = "engineer's gear locker"
 	desc = "Working kit of a boat engineer."
 
+// Дуговой сварочный не гаснет в воде: им заделывают течи (ревизия 111).
 /obj/structure/closet/ns13_engineer/WillContain()
 	return list(
 		/obj/item/clothing/head/hardhat,
@@ -233,7 +234,7 @@
 		/obj/item/clothing/glasses/meson,
 		/obj/item/device/flashlight,
 		/obj/item/device/multitool,
-		/obj/item/weldingtool/electric,	// не гаснет в воде: для заделки течей (ревизия 111)
+		/obj/item/weldingtool/electric,
 		/obj/item/clothing/head/welding)
 
 /obj/structure/closet/ns13_engineer/examine(mob/user, distance)
