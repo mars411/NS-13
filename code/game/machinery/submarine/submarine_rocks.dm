@@ -81,6 +81,7 @@
 /// Лодка встала о скалу: ход и телеграф на стоп, грохот, людей трясёт, быстрый удар валит с ног.
 /obj/overmap/visitable/ship/ns13/proc/collide()
 	var/impact = abs(way)
+	var/astern = way < 0
 	way = 0
 	telegraph = 0
 	speed[1] = 0
@@ -90,6 +91,8 @@
 	update_sea()
 	update_icon()
 	var/hard = impact >= NSR_CRASH_HARD
+	if(hard)
+		nsr_hull_crash(astern, impact)
 	for(var/mob/living/M in GLOB.alive_mobs)
 		var/turf/T = get_turf(M)
 		if(!T || !(T.z in map_z))
