@@ -794,7 +794,7 @@
 #define NSR_LIMIT_WINDOW          500    // ревизия 114: какой перепад воды (единицы жидкости, 300 выше головы) держит окно
 #define NSR_LIMIT_DOOR            700    // обычная дверь
 #define NSR_LIMIT_HATCH           1400   // переборочный люк
-#define NSR_LIMIT_WALL            2000   // внутренняя стена
+#define NSR_LIMIT_WALL            3000   // внутренняя стена
 #define NSR_LIMIT_SHUTTER         2800   // гермозатвор
 #define NSR_PRESSURE_HOLD         20     // сколько секунд преграда трещит перед тем, как не выдержать
 #define NSR_CRUSH_DAMAGE          5      // ревизия 114: урон за бортом без водолазного костюма за 2 секунды
