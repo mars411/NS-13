@@ -59,13 +59,17 @@ GLOBAL_VAR(nsr_hull)	// /datum/ns13_hull
 /datum/ns13_hull
 	var/list/points = list()	// клетка обшивки -> /datum/ns13_hull_point
 	var/last_step = 0
+	var/list/hull_levels
 
 /datum/ns13_hull/New(list/levels)
 	..()
+	hull_levels = levels.Copy()
 	for(var/z in levels)
 		for(var/turf/T as anything in block(locate(1, 1, z), locate(world.maxx, world.maxy, z)))
 			if(istype(T, /turf/space))
 				continue
+			if(!istype(T, /turf/simulated/floor/beach))
+				inner_turfs += T
 			var/turf/inside
 			var/outer = FALSE
 			for(var/direction in GLOB.cardinal)
@@ -90,6 +94,8 @@ GLOBAL_VAR(nsr_hull)	// /datum/ns13_hull
 /datum/ns13_hull/Process()
 	var/dt = clamp((world.time - last_step) / (1 SECOND), 0, 5)
 	last_step = world.time
+	check_pressure(dt)
+	crush(dt)
 	for(var/turf/T as anything in points.Copy())
 		var/datum/ns13_hull_point/P = points[T]
 		if(P.floor_hole && !istype(T, /turf/space))

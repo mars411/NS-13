@@ -244,11 +244,18 @@
 /// Место под инженерные скафандры: пока пустой, скафандр появится позже.
 /obj/structure/closet/ns13_suit_locker
 	name = "engineering suit locker"
-	desc = "A tall locker reserved for an engineer's protective suit. No suit has been issued yet."
+	desc = "A tall locker with a deep diving suit, its helmet and an air tank."
+
+/obj/structure/closet/ns13_suit_locker/WillContain()
+	return list(
+		/obj/item/clothing/suit/space/ns13_diving,
+		/obj/item/clothing/head/helmet/space/ns13_diving,
+		/obj/item/tank/oxygen,
+		/obj/item/clothing/mask/breath)
 
 /obj/structure/closet/ns13_suit_locker/examine(mob/user, distance)
 	. = ..()
-	nsr_examine_ru(user, "Высокий шкаф под инженерный скафандр. Скафандры пока не выданы.")
+	nsr_examine_ru(user, "Высокий шкаф с водолазным костюмом, шлемом и баллоном.")
 
 // ----------------------------------------------------------------------------
 // ТАБЛИЧКИ ТЕХНИЧЕСКИХ КОМНАТ
