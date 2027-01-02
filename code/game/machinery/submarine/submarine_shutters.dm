@@ -43,8 +43,7 @@ GLOBAL_LIST_EMPTY(ns13_shutters)
 	if(!shut)
 		closing_soon = FALSE
 		if(density)
-			spawn(0)
-				src.open()
+			addtimer(new Callback(src, TYPE_PROC_REF(/obj/machinery/door, open)), 0)
 		return TRUE
 	if(density || closing_soon)
 		return TRUE
@@ -63,8 +62,7 @@ GLOBAL_LIST_EMPTY(ns13_shutters)
 		playsound(loc, NS_SND_DENIED, 50, FALSE)
 		nsr_visible(SPAN_WARNING("\The [src] stops: someone is in the way."), SPAN_WARNING("[src] не опускается: в проёме кто-то стоит."))
 		return
-	spawn(0)
-		src.close()
+	addtimer(new Callback(src, TYPE_PROC_REF(/obj/machinery/door, close)), 0)
 
 /// Названия отсеков по обе стороны проёма, на текущем языке.
 /obj/machinery/door/blast/regular/ns13_shutter/proc/place_name()

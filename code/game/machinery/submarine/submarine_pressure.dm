@@ -91,8 +91,7 @@
 		pane.shatter()
 	else if(istype(B, /obj/machinery/door/blast))
 		var/obj/machinery/door/blast/shutter = B
-		spawn(0)
-			shutter.force_open()
+		addtimer(new Callback(shutter, TYPE_PROC_REF(/obj/machinery/door/blast, force_open)), 0)
 	else
 		var/obj/machinery/door/D = B
 		if(istype(D, /obj/machinery/door/airlock))
@@ -100,5 +99,4 @@
 			lock.locked = FALSE
 			lock.welded = null
 			lock.autoclose = FALSE
-		spawn(0)
-			D.open(1)
+		addtimer(new Callback(D, TYPE_PROC_REF(/obj/machinery/door, open), 1), 0)
