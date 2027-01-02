@@ -21,6 +21,12 @@
 			n++
 	return n
 
+/datum/unit_test/zz_ns13_debug/proc/walls()
+	var/n = 0
+	for(var/turf/simulated/wall/W in world)
+		n++
+	return n
+
 /datum/unit_test/zz_ns13_debug/proc/fill(list/turfs, depth, seconds)
 	for(var/i = 1 to seconds * 2)
 		for(var/turf/simulated/floor/T in turfs)
@@ -105,9 +111,9 @@
 			if(side != S.loc && istype(side, /turf/simulated/floor) && !side.density)
 				turfs += side
 		fill(turfs, 2300, 12)
-		log_unit_test("NS13DBG  12s: wet=[wet.get_fluid_depth()] dry=[dry.get_fluid_depth()] shutter=[S.density] hatch=[hatch.density] stress=[length(H.stress)]")
+		log_unit_test("NS13DBG  12s: wet=[wet.get_fluid_depth()] dry=[dry.get_fluid_depth()] shutter=[S.density] hatch=[hatch.density] stress=[length(H.stress)] walls=[walls()]")
 		fill(turfs, 2300, 16)
-		log_unit_test("NS13DBG  28s: wet=[wet.get_fluid_depth()] dry=[dry.get_fluid_depth()] shutter=[S.density] hatch=[hatch.density] stress=[length(H.stress)]")
+		log_unit_test("NS13DBG  28s: wet=[wet.get_fluid_depth()] dry=[dry.get_fluid_depth()] shutter=[S.density] hatch=[hatch.density] stress=[length(H.stress)] walls=[walls()]")
 		sleep(2 SECONDS)
 		for(var/turf/simulated/floor/F in world)
 			if(F.z == S.z && F.get_fluid_depth())
