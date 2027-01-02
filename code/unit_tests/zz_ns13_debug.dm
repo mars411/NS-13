@@ -49,7 +49,7 @@
 	log_unit_test("NS13DBG deleted floor in [R.name]: now [hole.type] icon=[hole.icon_state] point=[H.points[hole] ? 1 : 0]")
 	sleep(8 SECONDS)
 	var/datum/ns13_hull_point/P = H.points[hole]
-	log_unit_test("NS13DBG hole level=[P?.level] water=[target.water] wet=[target.wet] danger=[target.danger_level] pumps=[pumps_of(R)] on_sea=[locate(/obj/effect/fluid) in hole ? 1 : 0]")
+	log_unit_test("NS13DBG hole level=[P?.level] water=[target.water] wet=[target.wet] danger=[target.danger_level] pumps=[pumps_of(R)] on_sea=[locate(/obj/fluid) in hole ? 1 : 0]")
 	for(var/list/row in nsr_compartment_report())
 		log_unit_test("NS13DBG report [row["name"]]: [row["text"]] ([row["cls"]])")
 	hole.ChangeTurf(/turf/simulated/floor/plating)
