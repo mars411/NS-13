@@ -791,6 +791,13 @@
 #define NSR_PLATE_WELDED        2
 #define NSR_ALARM_WATER           5      // ревизия 113: с какой глубины лужи air alarm считает отсек затопленным
 #define NSR_ALARM_DRY_TIME        (10 SECONDS) // сколько должно быть сухо, чтобы он отозвал помпы
+#define NSR_LIMIT_WINDOW          500    // ревизия 114: какой перепад воды (единицы жидкости, 300 выше головы) держит окно
+#define NSR_LIMIT_DOOR            700    // обычная дверь
+#define NSR_LIMIT_HATCH           1400   // переборочный люк
+#define NSR_LIMIT_WALL            2000   // внутренняя стена
+#define NSR_LIMIT_SHUTTER         2800   // гермозатвор
+#define NSR_PRESSURE_HOLD         20     // сколько секунд преграда трещит перед тем, как не выдержать
+#define NSR_CRUSH_DAMAGE          5      // ревизия 114: урон за бортом без водолазного костюма за 2 секунды
 #define NSR_PATCH_SHEETS        2
 #define NSR_PATCH_FIT_TIME      (3 SECONDS)
 #define NSR_PATCH_WELD_TIME     (5 SECONDS)
