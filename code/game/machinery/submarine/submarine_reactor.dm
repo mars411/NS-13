@@ -387,6 +387,8 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	var/alarm_last_damage = 0
 	/// Повреждение топлива, 0-100% (ревизия 16). Растёт, пока зона горячее NSR_DAMAGE_TEMP, и необратимо. При 100% зона плавится.
 	var/core_damage = 0
+	/// Наведённая активность теплоносителя 0..1 (ревизия 113): появляется только в работающем реакторе и медленно спадает.
+	var/activity = 0
 	/// Течь первичного контура: сосуд лопнул без взрыва (холодный гидравлический разрыв). Вода уходит, пока есть давление. Заваривается сваркой в холодном сосуде без давления.
 	var/leaking = FALSE
 	/// Сколько «полных разрывов» течёт сейчас в физических трубах первичного контура (ревизия 18), 0 если труб нет или все целы.
@@ -1351,6 +1353,12 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		return
 
 	update_alarm()
+	// Вода первого контура фонит, только если реактор на ней работал (ревизия 113, замечание автора 01.01).
+	var/activity_target = clamp(flux * NSR_ACTIVITY_GAIN, 0, 1)
+	if(activity_target > activity)
+		activity = min(activity_target, activity + NSR_ACTIVITY_RISE * dt)
+	else
+		activity = max(activity_target, activity - NSR_ACTIVITY_DECAY * dt)
 	emit_radiation()
 
 /// Ревизия 76: разрушенное или расплавленное ядро больше не считается моделью, но не замирает: пробитый контур сбрасывает давление, вода вытекает, остов остывает.
@@ -1939,6 +1947,10 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 		loop_contamination = min(loop_source, loop_contamination + NSR_LOOP_CONTAM_RATE * dt)
 	loop_contamination = clamp(loop_contamination - NSR_LOOP_CONTAM_DECAY * dt, 0, 100)
 
+/// Насколько радиоактивна вода первого контура, 0..1: от работы реактора и от повреждённого топлива.
+/obj/machinery/submarine_reactor_core/proc/coolant_activity()
+	return clamp(max(activity, core_damage / 100), 0, 1)
+
 /obj/machinery/submarine_reactor_core/proc/emit_radiation()
 	// Заражённые парогенераторы фонят сами по себе (ревизия 17).
 	if(two_circuit && steam_gens)
@@ -1960,7 +1972,7 @@ GLOBAL_LIST_EMPTY(submarine_condensers)
 	for(var/obj/item/submarine_fuel_element/E in fuel_elements)
 		rads += E.burnup / 100 * NSR_RADS_SPENT_MAX / NSR_FUEL_SLOTS
 	if(leaking)
-		rads += NSR_RADS_LEAK * clamp((primary_pressure - 1) / NSR_PRIMARY_PRESSURE, 0, 1)
+		rads += NSR_RADS_LEAK * clamp((primary_pressure - 1) / NSR_PRIMARY_PRESSURE, 0, 1) * coolant_activity()
 	if(rads <= 0.01)
 		return
 	if(count_open_casings())

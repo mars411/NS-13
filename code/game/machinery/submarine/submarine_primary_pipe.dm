@@ -17,7 +17,7 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 
 /obj/structure/submarine_primary_pipe
 	name = "primary coolant pipe"
-	desc = "A thick steel pipe of the reactor's primary circuit. Whatever flows inside it is hot and radioactive."
+	desc = "A thick steel pipe of the reactor's primary circuit. Whatever flows inside it is hot and, once the reactor has run, radioactive."
 	icon = 'icons/atmos/pipes.dmi'
 	icon_state = "intact"
 	color = "#d4872f"
@@ -112,9 +112,12 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 	if(silent)
 		return
 	if(new_stage == 2)
-		nsr_visible(SPAN_DANGER("\The [src] bursts open! Radioactive water and steam gush out of it!"), SPAN_DANGER("[src] разрывается! Из неё хлещут радиоактивная вода и пар!"))
-		playsound(src, NS_SND_RELIEF, 90, TRUE)
 		var/obj/machinery/submarine_reactor_core/R = get_core()
+		if(R && R.primary_pressure > NSR_PIPE_BANG_PRESSURE && R.primary_inventory > 0.5)
+			burst_bang()
+		else
+			nsr_visible(SPAN_DANGER("\The [src] splits open!"), SPAN_DANGER("[src] лопается по шву!"))
+			playsound(src, NS_SND_SPARKS, 60, TRUE)
 		if(R)
 			R.sound_alarm(NS_SND_TRIP, 80)
 	else if(new_stage == 1 && old_stage == 0)
@@ -122,6 +125,27 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 		playsound(src, NS_SND_SPARKS, 40, TRUE)
 	else if(new_stage == 0)
 		nsr_visible(SPAN_NOTICE("\The [src] is sound again."), SPAN_NOTICE("[src] снова цела."))
+
+/// Разрыв под давлением (ревизия 113): хлопок, пар, осколки, тряска; кто стоит вплотную, того сбивает с ног.
+/obj/structure/submarine_primary_pipe/proc/burst_bang()
+	var/turf/T = get_turf(src)
+	if(!T)
+		return
+	nsr_visible(SPAN_DANGER("BANG! \The [src] bursts, pieces of it fly apart and water and steam gush out!"), SPAN_DANGER("БАХ! [src] разрывается, куски летят в стороны, хлещут вода и пар!"))
+	playsound(T, 'sound/effects/Explosion1.ogg', 90, TRUE)
+	playsound(T, NS_SND_RELIEF, 100, TRUE)
+	var/datum/effect/steam_spread/steam = new
+	steam.set_up(8, 0, T)
+	steam.start()
+	for(var/i = 1 to 3)
+		var/obj/item/material/shard/shrapnel/steel/piece = new(T)
+		var/turf/aim = locate(clamp(T.x + pick(-4, -3, 3, 4), 1, world.maxx), clamp(T.y + rand(-4, 4), 1, world.maxy), T.z)
+		piece.throw_at(aim, 5, 3)
+	for(var/mob/living/M in range(7, T))
+		shake_camera(M, 6, 1)
+		if(get_dist(M, T) <= 1)
+			M.Weaken(3)
+			M.apply_damage(12, DAMAGE_BRUTE)
 
 /obj/structure/submarine_primary_pipe/proc/update_look()
 	switch(leak_stage)
@@ -166,7 +190,7 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 	while(spill_acc >= NSR_PUDDLE_STEP)
 		spill_acc -= NSR_PUDDLE_STEP
 		spawn_puddle(R)
-	var/rads = NSR_RADS_PIPE_BREAK * pressure_frac * weight
+	var/rads = NSR_RADS_PIPE_BREAK * pressure_frac * weight * R.coolant_activity()
 	if(rads > 0.01)
 		SSradiation.radiate(src, rads)
 	if(leak_stage >= 2 && world.time >= next_hiss)
@@ -185,7 +209,9 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 		return
 	var/turf/spot = pick(spots)
 	var/obj/decal/cleanable/submarine_coolant/P = new(spot)
-	P.strength = NSR_PUDDLE_RADS * (1 + R.core_damage / 20)
+	P.strength = NSR_PUDDLE_RADS * R.coolant_activity() * (1 + R.core_damage / 20)
+	if(P.strength < NSR_PUDDLE_MIN)
+		P.make_clean()
 	P.source_pipe = src
 	LAZYADD(puddles, P)
 
@@ -217,10 +243,10 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 
 /obj/structure/submarine_primary_pipe/examine(mob/user, distance)
 	. = ..()
-	nsr_examine_ru(user, "Толстая стальная труба первого контура реактора. То, что течёт внутри, горячее и радиоактивное.")
+	nsr_examine_ru(user, "Толстая стальная труба первого контура реактора. Пока реактор работает, вода внутри горячая и радиоактивная.")
 	nsr_lang_for(user)
 	if(leak_stage == 1)
-		to_chat(user, SPAN_WARNING(nsr_tr("It has a crack and weeps hot, radioactive water.", "В ней трещина, из неё сочится горячая радиоактивная вода.")))
+		to_chat(user, SPAN_WARNING(nsr_tr("It has a crack and weeps water.", "В ней трещина, из неё сочится вода.")))
 	else if(leak_stage == 2)
 		to_chat(user, SPAN_DANGER(nsr_tr("It has burst open. The primary circuit is losing its water here.", "Она разорвана. Первый контур теряет здесь воду.")))
 	else if(get_current_health() < health_max)
@@ -243,6 +269,8 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 	persistent = FALSE
 	/// Сила излучения в «лёгкой радиации»; с временем падает.
 	var/strength = NSR_PUDDLE_RADS
+	var/clean = FALSE
+	var/dry_at = 0
 	var/obj/structure/submarine_primary_pipe/source_pipe
 
 /obj/decal/cleanable/submarine_coolant/Initialize()
@@ -256,7 +284,23 @@ GLOBAL_LIST_EMPTY(submarine_primary_pipes)
 		source_pipe = null
 	return ..()
 
+/// Вода из контура, на котором реактор не работал: не фонит и не светится (ревизия 113).
+/obj/decal/cleanable/submarine_coolant/proc/make_clean()
+	clean = TRUE
+	strength = 0
+	dry_at = world.time + NSR_CLEAN_PUDDLE_TIME
+	name = "coolant water"
+	desc = "Water from the primary circuit. The circuit has not been irradiated, so it is just water."
+	color = "#9fb8c8"
+	alpha = 150
+	set_light(0)
+
 /obj/decal/cleanable/submarine_coolant/Process(wait)
+	if(clean)
+		if(world.time >= dry_at)
+			qdel(src)
+			return PROCESS_KILL
+		return
 	var/dt = 2
 	if(wait > 0)
 		dt = clamp(wait / 10, 0.5, 5)

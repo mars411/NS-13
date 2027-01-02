@@ -35,6 +35,9 @@
 	haze.layer = ABOVE_HUMAN_LAYER
 	haze.mouse_opacity = 0
 	AddOverlays(haze)
+	// Море открылось внутри лодки: это дыра (ревизия 113).
+	var/datum/ns13_hull/hull = GLOB.nsr_hull
+	hull?.add_hole(src)
 
 /turf/space/ns13_sea/examine(mob/user, distance)
 	. = ..()

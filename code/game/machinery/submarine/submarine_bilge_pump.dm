@@ -37,6 +37,10 @@ GLOBAL_LIST_EMPTY(submarine_drain_pumps)
 	var/next_gurgle = 0
 	/// TRUE: помпу при включённой автоматике переключили рукой, автоматика её не трогает.
 	var/manual = FALSE
+	/// TRUE: помпу выключили рукой, air alarm не включает её, пока отсек не высохнет (ревизия 113).
+	var/hand_off = FALSE
+	/// TRUE: помпу включил air alarm, он же её и выключит.
+	var/by_alarm = FALSE
 
 /obj/machinery/submarine_drain_pump/Initialize()
 	. = ..()
@@ -82,6 +86,8 @@ GLOBAL_LIST_EMPTY(submarine_drain_pumps)
 /obj/machinery/submarine_drain_pump/physical_attack_hand(mob/user)
 	set_on(!on)
 	manual = GLOB.submarine_drain_auto.enabled
+	hand_off = !on
+	by_alarm = FALSE
 	playsound(src, NS_SND_WRENCH, 40, TRUE)
 	to_chat(user, SPAN_NOTICE(nsr_trf(user, "You switch [src] [on ? "on" : "off"].", "Вы [on ? "включаете" : "выключаете"] помпу.")))
 	return TRUE
@@ -198,6 +204,7 @@ GLOBAL_TYPED_NEW(submarine_drain_auto, /datum/submarine_drain_auto)
 	retry_after.Cut()
 	for(var/obj/machinery/submarine_drain_pump/P in GLOB.submarine_drain_pumps)
 		P.manual = FALSE
+		P.hand_off = FALSE
 	START_PROCESSING(SSprocessing, src)
 
 /datum/submarine_drain_auto/proc/disable()

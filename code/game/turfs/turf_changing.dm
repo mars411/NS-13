@@ -24,6 +24,10 @@
 	if(isturf(N) && !N.flooded && N.flood_object)
 		QDEL_NULL(flood_object)
 
+	// NS-13 (ревизия 113): на уровнях подлодки космоса не бывает: снятый или удалённый пол открывает море.
+	if(N == /turf/space && nsr_submarine_level(z))
+		N = /turf/space/ns13_sea
+
 	// This makes sure that turfs are not changed to space when one side is part of a zone
 	if(N == /turf/space)
 		var/turf/below = GetBelow(src)
