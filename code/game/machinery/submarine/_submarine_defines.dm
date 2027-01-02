@@ -305,6 +305,11 @@
 #define NSR_PIPE_REPAIR_PRESSURE  5      // бар, ниже этого трубу можно варить
 #define NSR_PIPE_WELD_TIME        (10 SECONDS) // время ремонта сегмента сваркой
 #define NSR_PIPE_WELD_FUEL        5      // топлива сварщика на ремонт
+#define NSR_ACTIVITY_GAIN         3      // ревизия 113: при каком потоке (доля от полного, умноженная на это) вода первого контура «грязная» в полную силу
+#define NSR_ACTIVITY_RISE         0.0167 // ревизия 113: рост активности в секунду (до полной за минуту работы)
+#define NSR_ACTIVITY_DECAY        0.00056 // ревизия 113: спад активности в секунду после остановки (с полной до нуля за 30 минут)
+#define NSR_PIPE_BANG_PRESSURE    10     // ревизия 113: бар, выше этого разрыв трубы это хлопок с осколками
+#define NSR_CLEAN_PUDDLE_TIME     (5 MINUTES) // ревизия 113: сколько лежит нерадиоактивная лужа из трубы
 #define NSR_RADS_PIPE_BREAK       6      // «лёгкая радиация» от разорванной трубы при давлении NSR_PRIMARY_PRESSURE (пропорционально давлению)
 #define NSR_PUDDLE_STEP           3      // % запаса первичной воды, которые должны вытечь, чтобы появилась ещё лужа
 #define NSR_PUDDLE_MAX            10     // лужи у одной трубы не больше стольких
@@ -784,6 +789,8 @@
 #define NSR_PLATE_NONE          0
 #define NSR_PLATE_FITTED        1
 #define NSR_PLATE_WELDED        2
+#define NSR_ALARM_WATER           5      // ревизия 113: с какой глубины лужи air alarm считает отсек затопленным
+#define NSR_ALARM_DRY_TIME        (10 SECONDS) // сколько должно быть сухо, чтобы он отозвал помпы
 #define NSR_PATCH_SHEETS        2
 #define NSR_PATCH_FIT_TIME      (3 SECONDS)
 #define NSR_PATCH_WELD_TIME     (5 SECONDS)

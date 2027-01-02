@@ -968,6 +968,8 @@ GLOBAL_LIST_EMPTY(nsr_water_stub_icons)
 	for(var/obj/machinery/submarine_drain_pump/P in GLOB.submarine_drain_pumps)
 		P.set_on(any_off)
 		P.manual = GLOB.submarine_drain_auto.enabled
+		P.hand_off = !any_off
+		P.by_alarm = FALSE
 	playsound(src, NS_SND_WRENCH, 40, TRUE)
 	to_chat(user, SPAN_NOTICE(nsr_tr("All compartment pumps are now [any_off ? "on" : "off"].", "Все помпы отсеков теперь [any_off ? "включены" : "выключены"].")))
 
@@ -1054,6 +1056,8 @@ GLOBAL_LIST_EMPTY(nsr_water_stub_icons)
 		"bilgeFore" = nsr_tr("Forward bilge", "Носовой трюм"),
 		"pumps" = nsr_tr("Compartment pumps", "Помпы отсеков"),
 		"drainAuto" = nsr_tr("Drain automation", "Автоматика откачки"),
+		"comps" = nsr_tr("WATER IN THE COMPARTMENTS", "ВОДА В ОТСЕКАХ"),
+		"compsDry" = nsr_tr("All compartments are dry, no leaks.", "Все отсеки сухие, течей нет."),
 		"drainAutoHint" = nsr_tr("Arms all pumps and pumps a bilge overboard from [NSR_BILGE_AUTO_START]% until empty, closing the deck drains for that time. A pump clicked by hand is left alone.", "Взводит все помпы и с [NSR_BILGE_AUTO_START]% сама откачивает трюм за борт до пустого, закрывая на это время сливы. Помпу, нажатую рукой, не трогает."),
 		"autoHint" = nsr_tr("Opens below [NSR_AUTOFILL_OPEN]% of feed water, closes from [NSR_AUTOFILL_CLOSE]%.", "Открывается ниже [NSR_AUTOFILL_OPEN]% питательной воды, закрывается с [NSR_AUTOFILL_CLOSE]%."),
 		"units" = nsr_tr("units", "ед."),
@@ -1184,6 +1188,9 @@ GLOBAL_LIST_EMPTY(nsr_water_stub_icons)
 			data["drainAutoText"] = nsr_tr("ON, NO POWER", "ВКЛЮЧЕНА, НЕТ ПИТАНИЯ")
 			data["drainAutoClass"] = "bad"
 		data["drainAutoBtn"] = drain_auto.enabled ? nsr_tr("Switch automation off", "Выключить автоматику") : nsr_tr("Switch automation on", "Включить автоматику")
+	var/list/comps = nsr_compartment_report()
+	data["comps"] = comps
+	data["compsCount"] = length(comps)
 	data["hasMakeup"] = !!mk
 	if(mk)
 		var/mst = mk.get_state_text()

@@ -42,6 +42,16 @@
 {{if data.wreckCount > 0}}
 <div class="nsrAlert"><b>{{:data.tr.wrecked}} ({{:data.wreckCount}}):</b> {{:data.wreckText}}</div>
 {{/if}}
+<div class="nsrInfo" style="font-style: normal;">
+	<div class="nsrCap">{{:data.tr.comps}}</div>
+	{{if data.compsCount}}
+		{{for data.comps}}
+			<div>{{:value.name}}: <span class="nsrV_{{:value.cls}}"><b>{{:value.text}}</b></span></div>
+		{{/for}}
+	{{else}}
+		<div class="nsrV_good">{{:data.tr.compsDry}}</div>
+	{{/if}}
+</div>
 {{if !data.hasTank}}
 <div class="nsrAlert">{{:data.tr.noTank}}</div>
 {{else}}

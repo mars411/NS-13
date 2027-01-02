@@ -234,7 +234,7 @@
 		/obj/item/clothing/glasses/meson,
 		/obj/item/device/flashlight,
 		/obj/item/device/multitool,
-		/obj/item/weldingtool/electric,
+		/obj/item/weldingtool/electric/ns13_underwater,
 		/obj/item/clothing/head/welding)
 
 /obj/structure/closet/ns13_engineer/examine(mob/user, distance)

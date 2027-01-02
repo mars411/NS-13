@@ -8,8 +8,12 @@
 	закрытые двери её держат, помпы отсеков откачивают в трюм.
 
 	Заделка стены: лист стали на течь (течь слабеет), потом сварка. Обычный сварочный аппарат гаснет в воде по пояс,
-	дуговой (в шкафу инженера) нет. Окна чинятся как в игре: лист стекла и сварка. Дыру закрывают стройкой стены заново.
+	подводный резак (в шкафу инженера) нет. Окна чинятся как в игре: лист стекла и сварка. Дыру закрывают стройкой стены заново.
 	Все числа в _submarine_defines.dm, предложение ассистента.
+
+	Ревизия 113 (замечания автора 01.01): общего объявления в чат нет, течь видят и слышат только те, кто рядом,
+	а издалека про воду узнают по air alarm отсека и по пульту воды. Снятый или удалённый пол внутри лодки
+	открывает море: это такая же дыра, вода идёт из неё на соседний пол, пока пол не настелят заново.
 */
 
 GLOBAL_VAR(nsr_hull)	// /datum/ns13_hull
@@ -20,6 +24,8 @@ GLOBAL_VAR(nsr_hull)	// /datum/ns13_hull
 	var/level = NSR_LEAK_NONE
 	var/plate = NSR_PLATE_NONE
 	var/next_sound = 0
+	var/next_warn = 0
+	var/floor_hole = FALSE	// дыра в полу: точка пропадает, когда пол настелили заново
 	var/pending = 0		// набежавшая вода, ещё не вылитая порцией
 	var/obj/effect/ns13_leak/visual
 
@@ -44,15 +50,14 @@ GLOBAL_VAR(nsr_hull)	// /datum/ns13_hull
 		return NSR_LEAK_DRIP
 	return NSR_LEAK_NONE
 
-/// Куда течёт вода: в дыру прямо, иначе на пол перед клеткой.
+/// Куда течёт вода: в дыру прямо, иначе на пол перед клеткой. В само море воду не льём.
 /datum/ns13_hull_point/proc/water_turf()
-	if(level == NSR_LEAK_HOLE && !turf.density)
+	if(level == NSR_LEAK_HOLE && !turf.density && !istype(turf, /turf/space))
 		return turf
 	return inner
 
 /datum/ns13_hull
 	var/list/points = list()	// клетка обшивки -> /datum/ns13_hull_point
-	var/list/area_warned = list()	// отсек -> когда о нём в последний раз объявляли
 	var/last_step = 0
 
 /datum/ns13_hull/New(list/levels)
@@ -85,8 +90,30 @@ GLOBAL_VAR(nsr_hull)	// /datum/ns13_hull
 /datum/ns13_hull/Process()
 	var/dt = clamp((world.time - last_step) / (1 SECOND), 0, 5)
 	last_step = world.time
-	for(var/turf/T as anything in points)
-		update_point(points[T], dt)
+	for(var/turf/T as anything in points.Copy())
+		var/datum/ns13_hull_point/P = points[T]
+		if(P.floor_hole && !istype(T, /turf/space))
+			QDEL_NULL(P.visual)
+			points -= T
+			continue
+		// Пол перед клеткой сняли: ищем соседний.
+		if(P.inner && istype(P.inner, /turf/space))
+			P.inner = nsr_inner_floor(T)
+			QDEL_NULL(P.visual)
+		update_point(P, dt)
+
+/// Внутри лодки открылось море (сняли или удалили пол): это дыра, из неё заливает соседний пол.
+/datum/ns13_hull/proc/add_hole(turf/T)
+	if(points[T])
+		return
+	var/turf/inside = nsr_inner_floor(T)
+	if(!inside)
+		return
+	var/datum/ns13_hull_point/P = new
+	P.turf = T
+	P.inner = inside
+	P.floor_hole = TRUE
+	points[T] = P
 
 /datum/ns13_hull/proc/update_point(datum/ns13_hull_point/P, dt)
 	var/fraction = P.damage_fraction()
@@ -150,29 +177,17 @@ GLOBAL_VAR(nsr_hull)	// /datum/ns13_hull
 		P.visual = new /obj/effect/ns13_leak(where, P)
 	P.visual.show_state(state, get_dir(where, P.turf), P.level)
 
-/// Объявление всем на лодке: где потекло.
+/// Течь слышат и видят только те, кто рядом (ревизия 113).
 /datum/ns13_hull/proc/warn(datum/ns13_hull_point/P, level)
-	var/area/A = get_area(P.inner || P.turf)
-	if(!A)
+	var/turf/where = P.inner
+	if(!where || world.time < P.next_warn)
 		return
-	var/hole = level == NSR_LEAK_HOLE
-	var/key = "[A.type]-[hole]"
-	if(area_warned[key] && world.time < area_warned[key] + NSR_LEAK_WARN_COOLDOWN)
-		return
-	area_warned[key] = world.time
-	var/name_en = A.name
-	name_en = replacetext(name_en, "\improper ", "")
-	var/name_ru = A.nsr_ru_name || name_en
-	var/obj/overmap/visitable/ship/ns13/S = GLOB.ns13_sub
-	for(var/mob/M in GLOB.player_list)
-		if(!M.client || !S || !(get_z(M) in S.map_z))
-			continue
-		if(hole)
-			to_chat(M, SPAN_DANGER(nsr_trf(M, "HULL BREACH: [name_en]! Water is pouring in!", "ПРОБОИНА: [name_ru]! Внутрь хлещет вода!")))
-		else
-			to_chat(M, SPAN_DANGER(nsr_trf(M, "Hull leak: [name_en].", "Течь корпуса: [name_ru].")))
-		if(!isdeaf(M))
-			sound_to(M, sound(hole ? NS_SND_ALARM_CRIT : NS_SND_ALARM_WARN, volume = 40))
+	P.next_warn = world.time + NSR_LEAK_WARN_COOLDOWN
+	if(level == NSR_LEAK_HOLE)
+		where.nsr_visible(SPAN_DANGER("The hull gives way! Water bursts in!"), SPAN_DANGER("Корпус не выдерживает! Внутрь врывается вода!"))
+		playsound(where, pick(NS_SND_HULL_CREAKS), 100)
+	else
+		where.nsr_visible(SPAN_WARNING("Water starts leaking through the hull!"), SPAN_WARNING("Сквозь обшивку начинает сочиться вода!"))
 
 /// Обшивка лодки; строится при первом обращении.
 /proc/nsr_hull()
@@ -182,6 +197,18 @@ GLOBAL_VAR(nsr_hull)	// /datum/ns13_hull
 			return null
 		GLOB.nsr_hull = new /datum/ns13_hull(S.map_z)
 	return GLOB.nsr_hull
+
+/// Уровень карты, на котором стоит подлодка.
+/proc/nsr_submarine_level(z)
+	var/obj/overmap/visitable/ship/ns13/S = GLOB.ns13_sub
+	return S && (z in S.map_z)
+
+/// Соседняя по стороне клетка пола внутри лодки.
+/proc/nsr_inner_floor(turf/T)
+	for(var/direction in GLOB.cardinal)
+		var/turf/next = get_step(T, direction)
+		if(istype(next, /turf/simulated/floor) && !nsr_has_full_window(next))
+			return next
 
 /proc/nsr_has_full_window(turf/T)
 	for(var/obj/structure/window/G in T)
@@ -388,3 +415,31 @@ GLOBAL_VAR(nsr_hull)	// /datum/ns13_hull
 /// Стоковая вода за борт не разливается: иначе заполняла бы всё море объектами.
 /turf/space/ns13_sea/CanFluidPass(coming_from)
 	return FALSE
+
+// ---------------------------------------------------------------- подводная сварка (ревизия 113, просьба автора 01.01)
+/obj/item/weldingtool/electric/ns13_underwater
+	name = "underwater welding torch"
+	desc = "A sealed electric welding torch made for working in flooded compartments. It runs on its own power cell."
+	icon = 'icons/obj/submarine_welder.dmi'
+	icon_state = "torch"
+	toolspeed = 0.8
+
+/obj/item/weldingtool/electric/ns13_underwater/examine(mob/user, distance)
+	. = ..()
+	nsr_examine_ru(user, "Герметичный электрический сварочный резак: горит и под водой. Питается от своего аккумулятора.")
+
+/obj/item/weldingtool/electric/ns13_underwater/on_update_icon()
+	underlays.Cut()
+	if(welding)
+		icon_state = "torch1"
+		set_light(0.6, 0.5, 2.5, l_color = COLOR_LIGHT_CYAN)
+	else
+		icon_state = "torch"
+		set_light(0)
+	if(cell)
+		underlays += image(icon = icon, icon_state = "torch_cell")
+	item_state = welding ? "welder1" : "welder"
+	var/mob/M = loc
+	if(istype(M))
+		M.update_inv_l_hand()
+		M.update_inv_r_hand()

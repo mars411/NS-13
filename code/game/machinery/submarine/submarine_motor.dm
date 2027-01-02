@@ -3,14 +3,14 @@
 
 	Если реактор или турбина встали, винт крутит электромотор у коробки передач. Ток берёт из кабеля под собой,
 	то есть из сети лодки: без генератора это свинцовые батареи. Ход сильно урезан (NSR_MOTOR_WAY от полного),
-	направление задаёт машинный телеграф. Пока турбина тянет быстрее, мотор не берёт ничего. Когда тянет мотор, муфта
-	отцепляет турбину: винт не тормозит её раскрутку. Мотор почти не шумит: лодка на нём идёт тихо.
+	направление задаёт машинный телеграф. Или мотор, или турбина (ревизия 113, решение автора 01.01): пока мотор
+	включён, муфта турбины разомкнута, даже если тока у мотора нет. Мотор почти не шумит: лодка на нём идёт тихо.
 	Все числа предложение ассистента.
 */
 
 /obj/machinery/power/ns13_aux_motor
 	name = "auxiliary propulsion motor"
-	desc = "An electric motor coupled to the gearbox. It turns the screw from the ship's batteries when the turbine cannot, but only slowly."
+	desc = "An electric motor coupled to the gearbox. It turns the screw from the ship's batteries when the turbine cannot, but only slowly. While it is switched on, the turbine is disconnected from the screw."
 	icon = 'icons/obj/submarine_motor.dmi'
 	icon_state = "off"
 	density = TRUE
@@ -40,9 +40,8 @@
 	var/obj/overmap/visitable/ship/ns13/S = GLOB.ns13_sub
 	if(S && enabled && S.telegraph && !nsr_is_broken())
 		var/wanted = min(abs(S.gear()), NSR_MOTOR_WAY)
-		if(wanted > abs(S.gear()) * S.shaft_ratio())
-			drawn = draw_power(NSR_MOTOR_POWER)
-			drive = sign(S.gear()) * wanted * clamp(drawn / NSR_MOTOR_POWER, 0, 1)
+		drawn = draw_power(NSR_MOTOR_POWER)
+		drive = sign(S.gear()) * wanted * clamp(drawn / NSR_MOTOR_POWER, 0, 1)
 	var/new_state = drive ? "on" : "off"
 	if(icon_state != new_state)
 		icon_state = new_state
@@ -68,8 +67,6 @@
 	var/obj/overmap/visitable/ship/ns13/S = GLOB.ns13_sub
 	if(!S?.telegraph)
 		return nsr_tr("on, waiting for the telegraph", "включён, ждёт хода на телеграфе")
-	if(abs(S.gear()) * S.shaft_ratio() >= min(abs(S.gear()), NSR_MOTOR_WAY))
-		return nsr_tr("on, standing by: the turbine is faster", "включён, в запасе: турбина тянет быстрее")
 	return nsr_tr("on, NO POWER", "включён, НЕТ ТОКА")
 
 /obj/machinery/power/ns13_aux_motor/physical_attack_hand(mob/user)
@@ -86,10 +83,17 @@
 
 /obj/machinery/power/ns13_aux_motor/examine(mob/user, distance)
 	. = ..()
-	nsr_examine_ru(user, "Электромотор, соединённый с коробкой передач. Крутит винт от батарей лодки, когда турбина не может, но только медленно. Клик рукой включает и выключает.")
+	nsr_examine_ru(user, "Электромотор, соединённый с коробкой передач. Крутит винт от батарей лодки, когда турбина не может, но только медленно. Пока он включён, турбина от винта отключена. Клик рукой включает и выключает.")
 	if(distance <= 3)
 		nsr_lang_for(user)
 		to_chat(user, nsr_tr("It is [state_text()].", "Мотор [state_text()]."))
+
+/// Включён ли мотор: тогда винт принадлежит ему, а турбина отцеплена.
+/proc/nsr_motor_engaged()
+	for(var/obj/machinery/power/ns13_aux_motor/M as anything in GLOB.ns13_aux_motors)
+		if(M.enabled && !M.nsr_is_broken())
+			return TRUE
+	return FALSE
 
 /// Мотор, который сейчас сильнее всех тянет (на лодке он один).
 /proc/nsr_motor()

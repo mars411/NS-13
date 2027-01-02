@@ -192,10 +192,11 @@ GLOBAL_VAR(ns13_sub)
 /obj/overmap/visitable/ship/ns13/Process()
 	var/dt = last_step ? min((world.time - last_step) / (1 SECOND), 5) : 0
 	last_step = world.time
+	nsr_hull()	// обшивка следит за собой с начала раунда (ревизия 113)
 	var/target = gear() * shaft_ratio()
-	// Аварийный электромотор (ревизия 112): если он тянет сильнее турбины, ход даёт он.
-	var/obj/machinery/power/ns13_aux_motor/motor = nsr_motor()
-	if(motor && abs(motor.drive) > abs(target))
+	// Или мотор, или турбина (ревизия 113): с включённым мотором ход даёт только он.
+	if(nsr_motor_engaged())
+		var/obj/machinery/power/ns13_aux_motor/motor = nsr_motor()
 		target = motor.drive
 	var/step = dt / NSR_SHIP_ACCEL_TIME
 	way += clamp(target - way, -step, step)
@@ -225,9 +226,8 @@ GLOBAL_VAR(ns13_sub)
 	var/obj/overmap/visitable/ship/ns13/S = GLOB.ns13_sub
 	if(!S || !S.telegraph)
 		return 0
-	// Пока винт крутит электромотор, муфта турбины разомкнута (ревизия 112).
-	var/obj/machinery/power/ns13_aux_motor/motor = nsr_motor()
-	if(motor?.drive)
+	// Мотор включён: муфта турбины разомкнута (ревизия 113).
+	if(nsr_motor_engaged())
 		return 0
 	return NSR_SCREW_POWER * abs(S.gear()) ** 3 * (min(rpm_now, NST_RPM_TRIP_HI) / NST_RPM_RATED) ** 3
 
@@ -268,8 +268,8 @@ GLOBAL_VAR(ns13_sub)
 	var/list/data = list()
 	data["langLabel"] = nsr_tr("Русский", "English")
 	data["title"] = nsr_tr("Helm", "Штурвал")
-	data["note"] = nsr_tr("The screw turns off the turbine shaft: the faster the telegraph, the more power it takes from the generator. Without steam, the auxiliary electric motor gives a slow way from the batteries.", \
-		"Винт крутится от вала турбины: чем больше ход на телеграфе, тем больше мощности он отбирает у генератора. Без пара малый ход даёт аварийный электромотор от батарей.")
+	data["note"] = nsr_tr("The screw turns off the turbine shaft: the faster the telegraph, the more power it takes from the generator. Without steam, the auxiliary electric motor gives a slow way from the batteries; while it is on, the turbine is disconnected.", \
+		"Винт крутится от вала турбины: чем больше ход на телеграфе, тем больше мощности он отбирает у генератора. Без пара малый ход даёт аварийный электромотор от батарей; пока он включён, турбина отключена.")
 	data["hasProgress"] = FALSE
 	var/list/rows = list()
 	var/obj/overmap/visitable/ship/ns13/S = linked
@@ -285,6 +285,7 @@ GLOBAL_VAR(ns13_sub)
 	var/obj/machinery/power/submarine_turbine_generator/G = S.find_turbine()
 	var/shaft = G ? round(G.rpm) : 0
 	rows += list(nsr_row(nsr_tr("Turbine shaft:", "Вал турбины:"), nsr_tr("[shaft] rpm (full way needs [NST_RPM_RATED])", "[shaft] об/мин (для полного хода нужно [NST_RPM_RATED])"), (shaft < NST_RPM_RATED * 0.3) ? "bad" : ""))
+	rows += list(nsr_row(nsr_tr("Screw drive:", "Привод винта:"), nsr_motor_engaged() ? nsr_tr("ELECTRIC MOTOR, turbine disconnected", "ЭЛЕКТРОМОТОР, турбина отключена") : nsr_tr("turbine", "турбина")))
 	rows += list(nsr_row(nsr_tr("Screw takes:", "Винт берёт:"), nsr_tr("[round(nsr_screw_load(shaft) / 1000, 0.1)] kW", "[round(nsr_screw_load(shaft) / 1000, 0.1)] кВт")))
 	var/obj/machinery/power/ns13_aux_motor/motor = nsr_motor()
 	if(motor)
